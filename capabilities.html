@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>能力全景 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 全部开发能力按通信、人机接口、计算、存储、电源运维、开发支持六类展开，每项标注前提条件与限制，并列出做不到的事。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <a class="topbar__id" href="index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false" style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav">
+    <a href="index.html">首页</a>
+    <a href="国外.html">国外</a>
+    <a href="创意发明.html">创意发明</a>
+    <a href="变现.html">变现</a>
+    <a href="capabilities.html" aria-current="page">能力全景</a>
+    <a href="models.html">型号对照</a>
+    <a href="resources.html">资源库</a>
+    <a href="文献库.html">文献库</a>
+    <a href="docs/91-对接准备-协议与数据帧.html">对接协议</a>
+    <a href="docs/README.html">文档</a>
+  </nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+  <div class="sidebar__group">
+    <p class="sidebar__label">本页</p>
+    <a href="#comm">一、通信</a>
+    <a href="#hmi">二、人机接口</a>
+    <a href="#compute">三、计算</a>
+    <a href="#storage">四、存储与数据</a>
+    <a href="#runtime">五、电源与运维</a>
+    <a href="#devtool">六、开发支持</a>
+    <a href="#cannot">七、做不到的事</a>
+    <a href="#choose">八、按需求反查</a>
+  </div>
+  <div class="sidebar__group">
+    <p class="sidebar__label">其它页</p>
+    <a href="index.html">首页</a>
+    <a href="models.html">型号对照</a>
+    <a href="resources.html">资源库</a>
+    <a href="docs/README.html">文档目录</a>
+  </div>
+</nav>
+
+<main id="main">
+<article class="read">
+
+<section class="hero">
+  <span class="kicker">能力矩阵</span>
+<h1>能力全景</h1>
+<p class="lede">
+  下面六张表把 ESP32 能做的事铺开。每一项都写了三件事：需要什么前提、主要限制在哪、
+  详细说明在哪个文档。看到「需核实」的地方说明这一条随型号而变，去
+  <a href="models.html">型号对照</a> 确认。
+</p>
+</section>
+
+<!-- ==================== 通信 ==================== -->
+<section class="sect"><div class="sect__head"><span class="idx">01</span><h2>通信</h2></div>
+<p class="sect__lead">能不能连出去、用什么物理层连。这一节决定你的板子能不能接现有设备。</p>
+
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>能力</th><th>需要什么</th><th>主要限制</th><th>详见</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>WiFi 站点 / 热点</strong></td>
+      <td>天线净空、2.4GHz 环境</td>
+      <td>只支持 2.4GHz，不支持 5GHz。ADC2 在 WiFi 开启时不可用</td>
+      <td><a href="docs/02-WiFi与网络.html">02</a></td>
+    </tr>
+    <tr>
+      <td><strong>WiFi 配网</strong></td>
+      <td>SmartConfig / 蓝牙配网 / 热点配网三选一</td>
+      <td>SmartConfig 对路由器加密方式敏感；产品上要准备配网失败的退路</td>
+      <td><a href="docs/02-WiFi与网络.html">02</a></td>
+    </tr>
+    <tr>
+      <td><strong>TCP / UDP / HTTP / WebSocket</strong></td>
+      <td>lwIP 协议栈，IDF 自带</td>
+      <td>并发连接数受内存限制，每连接约 2–4KB</td>
+      <td><a href="docs/02-WiFi与网络.html">02</a></td>
+    </tr>
+    <tr>
+      <td><strong>MQTT</strong></td>
+      <td>esp-mqtt 组件</td>
+      <td>TLS 握手吃内存和时间；QoS2 开销明显</td>
+      <td><a href="docs/91-对接准备-协议与数据帧.html">91</a></td>
+    </tr>
+    <tr>
+      <td><strong>BLE 从机 / 主机 / 广播</strong></td>
+      <td>默认 MTU 23，实际可用载荷 20 字节</td>
+      <td>默认 MTU 不协商就传不了长包，要显式请求 247</td>
+      <td><a href="docs/03-BLE蓝牙.html">03</a></td>
+    </tr>
+    <tr>
+      <td><strong>经典蓝牙 A2DP / SPP</strong></td>
+      <td>需核实型号，仅经典 ESP32 支持</td>
+      <td>S3、C3、C6 没有经典蓝牙，做不了音频与串口透传</td>
+      <td><a href="models.html">型号对照</a></td>
+    </tr>
+    <tr>
+      <td><strong>ESP-NOW</strong></td>
+      <td>无需路由器，点对点或一对多</td>
+      <td>单包 250 字节上限，不跨网段，需先建立配对</td>
+      <td><a href="docs/07-进阶能力清单.html">07</a></td>
+    </tr>
+    <tr>
+      <td><strong>以太网</strong></td>
+      <td>需核实型号，外接 PHY</td>
+      <td>仅经典 ESP32 与 P4 有 MAC，其余型号没有这条路</td>
+      <td><a href="docs/07-进阶能力清单.html">07</a></td>
+    </tr>
+    <tr>
+      <td><strong>CAN / TWAI</strong></td>
+      <td>需核实型号，外接收发器</td>
+      <td>七款都有 TWAI 控制器，需外接收发器；这条常被误传成「S3 没有」</td>
+      <td><a href="docs/07-进阶能力清单.html">07</a></td>
+    </tr>
+    <tr>
+      <td><strong>RS485 / Modbus</strong></td>
+      <td>UART + 外部收发器</td>
+      <td>半双工要控方向脚，时序靠软件，高波特率下容易丢帧</td>
+      <td><a href="docs/91-对接准备-协议与数据帧.html">91 附录</a></td>
+    </tr>
+    <tr>
+      <td><strong>LoRa / 433M</strong></td>
+      <td>外挂射频芯片（SX127x、SX126x）</td>
+      <td>芯片本身的能力，不是 ESP32 的；走 SPI</td>
+      <td><a href="resources.html">资源库 · RadioLib</a></td>
+    </tr>
+    <tr>
+      <td><strong>802.15.4 / Thread / Zigbee</strong></td>
+      <td>需核实型号，仅 C6 / H2 支持</td>
+      <td>经典、S3、C3 都没有射频，做 Matter 要选 C6</td>
+      <td><a href="docs/07-进阶能力清单.html">07</a></td>
+    </tr>
+    <tr>
+      <td><strong>USB Host / Device</strong></td>
+      <td>需核实型号，仅 S3 / S2 / P4 有 OTG</td>
+      <td>接 U 盘、键盘、摄像头只有这条路；C3 的 USB 只能烧录和 JTAG</td>
+      <td><a href="models.html">型号对照</a></td>
+    </tr>
+    <tr>
+      <td><strong>WiFi CSI 感知</strong></td>
+      <td>官方 esp-csi 组件</td>
+      <td>能用信号变化判断有人移动，但精度受环境影响大，不适合精确测距</td>
+      <td><a href="resources.html">资源库 · esp-csi</a></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ==================== 人机接口 ==================== -->
+</section><section class="sect"><div class="sect__head"><span class="idx">02</span><h2>人机接口</h2></div>
+<p class="sect__lead">能不能和人交互。屏、键、触摸、语音都算在内。</p>
+
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>能力</th><th>需要什么</th><th>主要限制</th><th>详见</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>GPIO 输入输出</strong></td>
+      <td>注意启动脚、Flash 脚、只能输入的脚</td>
+      <td>3.3V 电平，直连 5V 会烧。上电瞬间部分引脚有电平跳变</td>
+      <td><a href="docs/04-外设与引脚.html">04</a></td>
+    </tr>
+    <tr>
+      <td><strong>PWM（LEDC）</strong></td>
+      <td>任意输出脚</td>
+      <td>通道数有限，多路高分辨率会互相挤占</td>
+      <td><a href="docs/04-外设与引脚.html">04</a></td>
+    </tr>
+    <tr>
+      <td><strong>RMT 精确时序</strong></td>
+      <td>任意输出脚</td>
+      <td>专为红外、WS2812 这类协议设计，通道数少</td>
+      <td><a href="docs/04-外设与引脚.html">04</a></td>
+    </tr>
+    <tr>
+      <td><strong>ADC 模拟采样</strong></td>
+      <td>需核实通道分配</td>
+      <td>非线性明显，需校准；经典 ESP32 的 ADC2 与 WiFi 冲突</td>
+      <td><a href="docs/04-外设与引脚.html">04</a></td>
+    </tr>
+    <tr>
+      <td><strong>DAC 模拟输出</strong></td>
+      <td>需核实型号，仅经典 ESP32 / S2 有</td>
+      <td>8 位分辨率，做音频要外接功放与滤波</td>
+      <td><a href="models.html">型号对照</a></td>
+    </tr>
+    <tr>
+      <td><strong>电容触摸</strong></td>
+      <td>需核实型号，S3 通道最多</td>
+      <td>C3、C6 无触摸。灵敏度受外壳材质与厚度影响，需现场调阈值</td>
+      <td><a href="docs/04-外设与引脚.html">04</a></td>
+    </tr>
+    <tr>
+      <td><strong>I2C / SPI / UART</strong></td>
+      <td>任意可复用脚</td>
+      <td>数量受引脚矩阵限制；I2C 上拉电阻必装</td>
+      <td><a href="docs/04-外设与引脚.html">04</a></td>
+    </tr>
+    <tr>
+      <td><strong>I2S 音频</strong></td>
+      <td>外接编解码芯片或功放（如 MAX98357A）</td>
+      <td>采样率与主频要匹配，时钟配置错会变调或爆音</td>
+      <td><a href="docs/07-进阶能力清单.html">07</a></td>
+    </tr>
+    <tr>
+      <td><strong>SPI / RGB 屏</strong></td>
+      <td>需核实型号，RGB 并口仅 S3 / P4</td>
+      <td>SPI 屏刷新率受总线带宽限制；大屏要 PSRAM 做帧缓冲</td>
+      <td><a href="docs/07-进阶能力清单.html">07</a></td>
+    </tr>
+    <tr>
+      <td><strong>LVGL 图形界面</strong></td>
+      <td>屏 + 输入设备 + 约 40KB 起的内存</td>
+      <td>没 PSRAM 时帧缓冲放不下大分辨率，界面会卡</td>
+      <td><a href="resources.html">资源库 · LVGL</a></td>
+    </tr>
+    <tr>
+      <td><strong>摄像头</strong></td>
+      <td>需核实型号，S3 有专用并口</td>
+      <td>经典版走取巧路径，帧率与 CPU 占用都差一截；JPEG 缓冲要 PSRAM</td>
+      <td><a href="docs/07-进阶能力清单.html">07</a></td>
+    </tr>
+    <tr>
+      <td><strong>离线语音识别</strong></td>
+      <td>麦克风 + PSRAM + 足够 Flash 放模型</td>
+      <td>模型占几 MB，识别词表有限；唤醒词需专门训练</td>
+      <td><a href="docs/07-进阶能力清单.html">07</a></td>
+    </tr>
+    <tr>
+      <td><strong>红外收发</strong></td>
+      <td>红外 LED / 接收头 + RMT</td>
+      <td>空调这类长帧协议需要专门的库，自己写容易对不上时序</td>
+      <td><a href="resources.html">资源库 · IRremote</a></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ==================== 计算 ==================== -->
+</section><section class="sect"><div class="sect__head"><span class="idx">03</span><h2>计算</h2></div>
+<p class="sect__lead">算力够不够。这里的分界线比数字本身更重要。</p>
+
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>能力</th><th>需要什么</th><th>主要限制</th><th>详见</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>FreeRTOS 多任务</strong></td>
+      <td>IDF 自带，无需额外集成</td>
+      <td>任务栈要自己算，开小了会栈溢出且现象诡异</td>
+      <td><a href="docs/05-FreeRTOS任务模型.html">05</a></td>
+    </tr>
+    <tr>
+      <td><strong>双核并行</strong></td>
+      <td>需核实型号，C3 / C6 是单核</td>
+      <td>核心 0 承担 WiFi 与蓝牙协议栈，重活应钉到核心 1</td>
+      <td><a href="docs/05-FreeRTOS任务模型.html">05</a></td>
+    </tr>
+    <tr>
+      <td><strong>硬件浮点</strong></td>
+      <td>Xtensa 型号有单精度 FPU</td>
+      <td>双精度是软件模拟，慢几十倍；大量浮点运算要考虑定点化</td>
+      <td><a href="docs/05-FreeRTOS任务模型.html">05</a></td>
+    </tr>
+    <tr>
+      <td><strong>AI 向量指令</strong></td>
+      <td>需核实型号，仅 S3 / P4 有</td>
+      <td>要配合量化模型才有意义，模型转换流程本身有门槛</td>
+      <td><a href="docs/07-进阶能力清单.html">07</a></td>
+    </tr>
+    <tr>
+      <td><strong>边缘推理</strong></td>
+      <td>esp-dl / esp-tflite-micro + PSRAM</td>
+      <td>能跑的是小模型（关键词识别、简单分类），不是通用大模型</td>
+      <td><a href="resources.html">资源库 · esp-dl</a></td>
+    </tr>
+    <tr>
+      <td><strong>DSP（FFT / 滤波）</strong></td>
+      <td>esp-dsp 库</td>
+      <td>用汇编优化的函数比手写快一个数量级，别自己造</td>
+      <td><a href="resources.html">资源库 · esp-dsp</a></td>
+    </tr>
+    <tr>
+      <td><strong>硬件加密</strong></td>
+      <td>AES / SHA / RSA 加速器</td>
+      <td>加速器省时间但省不了内存；TLS 握手仍是最耗时的一步</td>
+      <td><a href="docs/06-低功耗与OTA.html">06</a></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ==================== 存储 ==================== -->
+</section><section class="sect"><div class="sect__head"><span class="idx">04</span><h2>存储与数据</h2></div>
+<p class="sect__lead">数据放哪。Flash、PSRAM、外置存储三者的取舍决定项目上限。</p>
+
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>能力</th><th>需要什么</th><th>主要限制</th><th>详见</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>NVS 键值存储</strong></td>
+      <td>IDF 自带</td>
+      <td>适合存配置，不适合存大量数据；频繁写会磨损</td>
+      <td><a href="docs/06-低功耗与OTA.html">06</a></td>
+    </tr>
+    <tr>
+      <td><strong>SPIFFS / LittleFS</strong></td>
+      <td>分区表里划一块分区</td>
+      <td>SPIFFS 已不推荐新项目用，优先 LittleFS</td>
+      <td><a href="docs/06-低功耗与OTA.html">06</a></td>
+    </tr>
+    <tr>
+      <td><strong>SD 卡</strong></td>
+      <td>SPI 或 SDIO 接口</td>
+      <td>SDIO 快但占引脚；热插拔要在软件里处理</td>
+      <td><a href="docs/04-外设与引脚.html">04</a></td>
+    </tr>
+    <tr>
+      <td><strong>分区表自定义</strong></td>
+      <td>改 partitions.csv</td>
+      <td>OTA 需要两个 app 分区，空间不够时只能二选一</td>
+      <td><a href="docs/06-低功耗与OTA.html">06</a></td>
+    </tr>
+    <tr>
+      <td><strong>JSON 序列化</strong></td>
+      <td>ArduinoJson 或 cJSON</td>
+      <td>默认用固定内存池，文档大了会静默失败，要显式算容量</td>
+      <td><a href="docs/91-对接准备-协议与数据帧.html">91</a></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ==================== 电源运维 ==================== -->
+</section><section class="sect"><div class="sect__head"><span class="idx">05</span><h2>电源与运维</h2></div>
+<p class="sect__lead">能不能长期稳定跑。现场设备坏掉，八成出在这几条上。</p>
+
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>能力</th><th>需要什么</th><th>主要限制</th><th>详见</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>深度睡眠</strong></td>
+      <td>唤醒源配置</td>
+      <td>睡眠等于重启，只有 <code>RTC_DATA_ATTR</code> 标记的变量能存活</td>
+      <td><a href="docs/06-低功耗与OTA.html">06</a></td>
+    </tr>
+    <tr>
+      <td><strong>轻睡眠 / 调制解调器睡眠</strong></td>
+      <td>无需重启，保持连接</td>
+      <td>省电幅度小于深度睡眠，唤醒延迟也不同</td>
+      <td><a href="docs/06-低功耗与OTA.html">06</a></td>
+    </tr>
+    <tr>
+      <td><strong>OTA 空中升级</strong></td>
+      <td>ota_0 / ota_1 双分区 + otadata</td>
+      <td>首次启动必须调用 <code>esp_ota_mark_app_valid_cancel_rollback()</code>，忘了会反复回滚</td>
+      <td><a href="docs/06-低功耗与OTA.html">06</a></td>
+    </tr>
+    <tr>
+      <td><strong>HTTPS OTA</strong></td>
+      <td>证书或服务器指纹</td>
+      <td>新版 IDF 的 esp_https_ota 默认拒绝明文 HTTP</td>
+      <td><a href="docs/06-低功耗与OTA.html">06</a></td>
+    </tr>
+    <tr>
+      <td><strong>安全启动 / Flash 加密</strong></td>
+      <td>eFuse 一次性烧写</td>
+      <td>烧错不可逆，开发阶段切勿在真板子上试</td>
+      <td><a href="docs/06-低功耗与OTA.html">06</a></td>
+    </tr>
+    <tr>
+      <td><strong>看门狗</strong></td>
+      <td>任务看门狗 + 中断看门狗</td>
+      <td>长阻塞操作要主动喂狗或临时关闭，否则会意外重启</td>
+      <td><a href="docs/05-FreeRTOS任务模型.html">05</a></td>
+    </tr>
+    <tr>
+      <td><strong>崩溃诊断</strong></td>
+      <td>Core Dump 分区</td>
+      <td>要在 menuconfig 里开启并预留分区，出事后才想起就晚了</td>
+      <td><a href="docs/05-FreeRTOS任务模型.html">05</a></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ==================== 开发支持 ==================== -->
+</section><section class="sect"><div class="sect__head"><span class="idx">06</span><h2>开发支持</h2></div>
+<p class="sect__lead">官方给了什么工具。有些坑官方已经替你想过，别自己重造。</p>
+
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>能力</th><th>需要什么</th><th>主要限制</th><th>详见</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>三套 SDK 并存</strong></td>
+      <td>ESP-IDF / Arduino / MicroPython</td>
+      <td>API 与底层 IDF 版本各不相同，不能把三套的写法混在一份代码里</td>
+      <td><a href="docs/01-开发环境与烧录.html">01</a></td>
+    </tr>
+    <tr>
+      <td><strong>串口烧录</strong></td>
+      <td>USB 数据线（不是充电线）</td>
+      <td>劣质线只供电不传数据，第一小时常耗在这</td>
+      <td><a href="docs/01-开发环境与烧录.html">01</a></td>
+    </tr>
+    <tr>
+      <td><strong>JTAG 断点调试</strong></td>
+      <td>OpenOCD；S3 之后可用 USB 直连</td>
+      <td>经典版需要外接调试器</td>
+      <td><a href="docs/01-开发环境与烧录.html">01</a></td>
+    </tr>
+    <tr>
+      <td><strong>在线仿真</strong></td>
+      <td>Wokwi / velxio / 官方 esp-emulator</td>
+      <td>时序、功耗、模拟量都不真实，只适合验证逻辑</td>
+      <td><a href="resources.html">资源库 · 工具链</a></td>
+    </tr>
+    <tr>
+      <td><strong>单元测试</strong></td>
+      <td>IDF 的 unity 测试框架</td>
+      <td>纯逻辑可以跑在主机上，碰硬件的部分仍需真板</td>
+      <td><a href="docs/05-FreeRTOS任务模型.html">05</a></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ==================== 做不到 ==================== -->
+</section><section class="sect"><div class="sect__head"><span class="idx">07</span><h2>做不到的事</h2></div>
+<p class="sect__lead">这一节比上面六节更有用：很多方案纸面上成立，卡在这里。</p>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>想做</th><th>为什么不行</th><th>替代</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>跑 Linux</td>
+      <td>没有 MMU，内存只有几百 KB</td>
+      <td>换 P4 也跑不了；要 Linux 用树莓派或全志</td>
+    </tr>
+    <tr>
+      <td>跑通用大模型</td>
+      <td>算力与内存差好几个数量级</td>
+      <td>板上做唤醒词与关键词，语义理解放服务端</td>
+    </tr>
+    <tr>
+      <td>5GHz WiFi</td>
+      <td>射频只支持 2.4GHz</td>
+      <td>无解，选型时就要确认现场路由器的频段</td>
+    </tr>
+    <tr>
+      <td>高精度模拟采集</td>
+      <td>内置 ADC 线性度有限</td>
+      <td>外挂 ADS1115 之类的外部 ADC</td>
+    </tr>
+    <tr>
+      <td>多路高清视频编码</td>
+      <td>没有硬件视频编码器</td>
+      <td>摄像头只出 JPEG，路数与分辨率都很受限</td>
+    </tr>
+    <tr>
+      <td>精密电机伺服</td>
+      <td>没有专用运动控制外设</td>
+      <td>用 RMT 或外部驱动芯片，软件补时序</td>
+    </tr>
+    <tr>
+      <td>工业级实时保证</td>
+      <td>FreeRTOS 不是硬实时系统</td>
+      <td>微秒级确定性要求要上 MCU 或 FPGA</td>
+    </tr>
+    <tr>
+      <td>长时间高负载不降频</td>
+      <td>无线开启时芯片发热明显</td>
+      <td>降频、加散热、或把重活挪到不发射的时段</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ==================== 反查 ==================== -->
+</section>
+<section class="sect"><div class="sect__head"><span class="idx">08</span><h2>按需求反查型号</h2></div>
+<p class="sect__lead">倒过来用：先说你必须满足的条件，再定位型号。</p>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>必须满足</th><th>只能选</th><th>因为</th></tr></thead>
+  <tbody>
+    <tr><td>要做蓝牙音箱 / A2DP</td><td>经典 ESP32</td><td>只有它有经典蓝牙</td></tr>
+    <tr><td>要接 CAN 总线</td><td>经典 ESP32 / C3 / C6 / P4</td><td>七款都带 CAN（含 S3），差别在外接收发器</td></tr>
+    <tr><td>要有线以太网</td><td>经典 ESP32（外接 PHY）/ P4</td><td>只有这两款有 MAC</td></tr>
+    <tr><td>要接 U 盘或 USB 摄像头</td><td>S3 / S2 / P4</td><td>需要 USB OTG 主机模式</td></tr>
+    <tr><td>要摄像头且要流畅</td><td>S3 / P4</td><td>有专用 LCD_CAM 并口</td></tr>
+    <tr><td>要大尺寸 RGB 屏</td><td>S3 / P4</td><td>只有它们有 RGB 并口</td></tr>
+    <tr><td>要做 Matter / Thread</td><td>C6 / H2</td><td>需要 802.15.4 射频</td></tr>
+    <tr><td>要输出真实模拟电压</td><td>经典 ESP32 / S2</td><td>只有它们有 DAC</td></tr>
+    <tr><td>要无机械按键面板</td><td>经典 ESP32 / S2 / S3</td><td>C3、C6 无触摸</td></tr>
+    <tr><td>要最低成本</td><td>C3</td><td>单核 RISC-V，够用且便宜</td></tr>
+    <tr><td>要跑模型推理</td><td>S3 / P4</td><td>有向量指令，配合 PSRAM</td></tr>
+    <tr><td>要长续航电池设备</td><td>C3 / C6</td><td>功耗与深睡表现更好，功能需求要相应砍掉</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note note--warn">
+  <span class="note__label">表外的话</span>
+  上面所有「只能选」都是以当前在产型号为范围说的。硅片在迭代，
+  具体到采购时仍要按 90 号文档的核实流程走一遍。
+</div>
+
+<p style="margin-top:32px">
+  继续读：<a href="models.html">型号对照</a> ·
+  <a href="docs/07-进阶能力清单.html">07 进阶能力清单</a> ·
+  <a href="docs/90-型号差异与核实清单.html">90 核实清单</a> ·
+  <a href="resources.html">资源库</a>
+</p>
+</section>
+
+</article>
+</main>
+</div>
+
+<footer class="foot">
+  <span>能力矩阵按芯片规格整理，逐项实测需按具体开发板进行</span>
+  <a href="index.html">返回首页</a>
+</footer>
+
+<script src="assets/site.js"></script>
+<script src="assets/motion.js" defer></script>
+</body>
+</html>

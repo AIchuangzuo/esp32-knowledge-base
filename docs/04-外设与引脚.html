@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外设与引脚 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发能力：外设与引脚">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="topbar__id" href="../index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false"
+          style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav"><a href="../index.html">首页</a><a href="../国外.html">国外</a><a href="../创意发明.html">创意发明</a><a href="../变现.html">变现</a><a href="../capabilities.html">能力全景</a><a href="../models.html">型号对照</a><a href="../resources.html">资源库</a><a href="../文献库.html">文献库</a><a href="../docs/91-对接准备-协议与数据帧.html">对接协议</a></nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+<div class="sidebar__group">
+<p class="sidebar__label">本页</p>
+<a href="#1-接口能力总表" style="padding-left:0px">1. 接口能力总表</a>
+<a href="#2-注意-引脚陷阱-最重要的一节" style="padding-left:0px">2. 注意 引脚陷阱（最重要的一节）</a>
+<a href="#2-1-绝对不要随便用的引脚" style="padding-left:14px">2.1 绝对不要随便用的引脚</a>
+<a href="#2-2-三条硬规则" style="padding-left:14px">2.2 三条硬规则</a>
+<a href="#2-3-电平判定清单-接-5v-器件前逐条过" style="padding-left:14px">2.3 电平判定清单（接 5V 器件前逐条过）</a>
+<a href="#3-adc-的两个大坑" style="padding-left:0px">3. ADC 的两个大坑</a>
+<a href="#3-1-adc2-与-wifi-冲突" style="padding-left:14px">3.1 ADC2 与 WiFi 冲突</a>
+<a href="#3-2-线性度" style="padding-left:14px">3.2 线性度</a>
+<a href="#4-各类外设的最小接法" style="padding-left:0px">4. 各类外设的最小接法</a>
+<a href="#4-1-i2c-以-oled-ssd1306-为例" style="padding-left:14px">4.1 I2C（以 OLED SSD1306 为例）</a>
+<a href="#4-2-spi-以-st7735-屏为例" style="padding-left:14px">4.2 SPI（以 ST7735 屏为例）</a>
+<a href="#4-3-pwm-驱动舵机" style="padding-left:14px">4.3 PWM 驱动舵机</a>
+<a href="#4-4-ws2812-灯带-rmt" style="padding-left:14px">4.4 WS2812 灯带（RMT）</a>
+<a href="#4-5-继电器" style="padding-left:14px">4.5 继电器</a>
+<a href="#5-引脚规划表-模板-复制去填" style="padding-left:0px">5. 引脚规划表（模板，复制去填）</a>
+<a href="#6-失败模式速查" style="padding-left:0px">6. 失败模式速查</a>
+<a href="#7-核实清单" style="padding-left:0px">7. 核实清单</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">概览</p>
+<a href="README.html">从这里开始</a>
+<a href="说明.html">这块板子能做什么</a>
+<a href="报告.html">评估报告：优先级与风险</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">核心能力</p>
+<a href="01-开发环境与烧录.html">开发环境与烧录</a>
+<a href="02-WiFi与网络.html">WiFi 与网络</a>
+<a href="03-BLE蓝牙.html">BLE 蓝牙</a>
+<a href="04-外设与引脚.html" class="is-current">外设与引脚</a>
+<a href="05-FreeRTOS任务模型.html">FreeRTOS 任务模型</a>
+<a href="06-低功耗与OTA.html">低功耗与 OTA</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">选型与对接</p>
+<a href="07-进阶能力清单.html">进阶能力清单</a>
+<a href="90-型号差异与核实清单.html">型号差异与核实</a>
+<a href="91-对接准备-协议与数据帧.html">对接协议与数据帧</a>
+<a href="92-上位机最小示例.html">上位机最小示例</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">参考</p>
+<a href="99-术语与索引.html">术语与索引</a>
+</div>
+</nav>
+<main id="main">
+<article class="read">
+<div class="docstatus"><span class="docstatus__label">本文可信度</span><span class="state state--warn">需注意 3 处</span><span class="docstatus__hint">标注保留在正文原处，未做合并或删改</span></div>
+<h1 id="04-外设与引脚">04 · 外设与引脚</h1>
+<blockquote><p>这一篇是"接东西"的总纲。<strong>引脚冲突和电平错误是新手烧板子的两大主因</strong>，先把这两节读完再动手接线。</p></blockquote>
+<hr>
+<h2 id="1-接口能力总表">1. 接口能力总表</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>接口</th>
+<th>干什么</th>
+<th>典型外设</th>
+<th>主要限制</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>GPIO</strong></td>
+<td>数字输入/输出、中断</td>
+<td>LED、按键、继电器</td>
+<td>3.3V 电平，不耐 5V</td>
+</tr>
+<tr>
+<td><strong>UART</strong></td>
+<td>异步串口</td>
+<td>GPS、指纹、Modbus RTU、上位机</td>
+<td>与 USB 转串口共用 UART0 时要注意</td>
+</tr>
+<tr>
+<td><strong>I2C</strong></td>
+<td>两线总线</td>
+<td>OLED、温湿度、EEPROM、ADC 芯片</td>
+<td>需上拉电阻（多数模块板载）</td>
+</tr>
+<tr>
+<td><strong>SPI</strong></td>
+<td>四线高速总线</td>
+<td>屏幕、SD 卡、Flash、无线模块</td>
+<td>引脚多，注意 CS 分配</td>
+</tr>
+<tr>
+<td><strong>PWM (LEDC)</strong></td>
+<td>可调占空比方波</td>
+<td>调光、舵机、蜂鸣器、电机调速</td>
+<td>通道数有限；舵机需 50Hz</td>
+</tr>
+<tr>
+<td><strong>ADC</strong></td>
+<td>模拟采集</td>
+<td>电位器、光敏、电池电压</td>
+<td>线性度一般；<strong>ADC2 与 WiFi 冲突</strong></td>
+</tr>
+<tr>
+<td><strong>DAC</strong></td>
+<td>模拟输出</td>
+<td>音频、基准电压</td>
+<td><strong>仅经典 ESP32 有</strong></td>
+</tr>
+<tr>
+<td><strong>I2S</strong></td>
+<td>数字音频</td>
+<td>麦克风(INMP441)、功放(MAX98357)</td>
+<td>时钟引脚需成组</td>
+</tr>
+<tr>
+<td><strong>RMT</strong></td>
+<td>可编程脉冲序列</td>
+<td>红外收发、WS2812 灯带</td>
+<td>内存块数有限</td>
+</tr>
+<tr>
+<td><strong>PCNT</strong></td>
+<td>脉冲计数</td>
+<td>旋转编码器、流量计</td>
+<td>——</td>
+</tr>
+<tr>
+<td><strong>MCPWM</strong></td>
+<td>电机专用 PWM</td>
+<td>直流电机、无刷电调</td>
+<td>仅部分型号有</td>
+</tr>
+<tr>
+<td><strong>触摸</strong></td>
+<td>电容触摸</td>
+<td>触摸按键、滑条</td>
+<td><strong>C3 无；S3/经典有</strong></td>
+</tr>
+<tr>
+<td><strong>CAN/TWAI</strong></td>
+<td>差分总线</td>
+<td>汽车/工业设备</td>
+<td><strong>需外接 CAN 收发器</strong>（如 TJA1050）</td>
+</tr>
+<tr>
+<td><strong>SD/MMC</strong></td>
+<td>存储卡</td>
+<td>microSD</td>
+<td>需 4 根线（SPI 模式 4 根 / SDMMC 6 根）</td>
+</tr>
+<tr>
+<td><strong>USB</strong></td>
+<td>串口/设备</td>
+<td>键盘、U 盘、摄像头</td>
+<td><strong>S3 有 OTG；C3 仅 Serial/JTAG</strong></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="2-注意-引脚陷阱-最重要的一节">2. 注意 引脚陷阱（最重要的一节）</h2>
+<h3 id="2-1-绝对不要随便用的引脚">2.1 绝对不要随便用的引脚</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>类别</th>
+<th>说明</th>
+<th>后果</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Flash 占用脚</strong></td>
+<td>经典 ESP32 的 GPIO6~11 接了 SPI Flash</td>
+<td>一动就崩，程序跑飞</td>
+</tr>
+<tr>
+<td><strong>Strapping 脚</strong></td>
+<td>上电瞬间电平决定启动模式（如 GPIO0/2/5/12/15，各型号不同）</td>
+<td>接了外设可能<strong>无法启动</strong>或进不了下载模式</td>
+</tr>
+<tr>
+<td><strong>仅输入脚</strong></td>
+<td>部分引脚没有输出驱动能力</td>
+<td>设成输出无效</td>
+</tr>
+<tr>
+<td><strong>启动抖动脚</strong></td>
+<td>上电瞬间会输出短暂脉冲</td>
+<td>接继电器会"啪"一下误动作</td>
+</tr>
+<tr>
+<td><strong>UART0 脚</strong></td>
+<td>默认调试串口 TX/RX</td>
+<td>占用后看不到日志、烧不了固件</td>
+</tr>
+</tbody></table></div>
+<blockquote><p><strong>具体哪些脚属于哪一类，各型号不同，必须查你型号的 datasheet「Pin Definitions」章节。</strong> 本文不给具体引脚号，避免你照着错的号接。</p></blockquote>
+<h3 id="2-2-三条硬规则">2.2 三条硬规则</h3>
+<ol><li><strong>IO 是 3.3V，不耐 5V。</strong> 5V 传感器输出必须分压或用电平转换（TXS0108E / 光耦）。</li><li><strong>不要用 IO 直接驱动大电流负载。</strong> 继电器、电机、灯带必须经三极管/MOS/驱动模块，并<strong>独立供电、共地</strong>。</li><li><strong>上电前先查一遍接线</strong>。反接 VCC/GND 是最常见的永久损坏原因。</li></ol>
+<h3 id="2-3-电平判定清单-接-5v-器件前逐条过">2.3 电平判定清单（接 5V 器件前逐条过）</h3>
+<ul><li>[ ] 器件是 3.3V 供电的吗？→ 直连（确认电流够）</li><li>[ ] 器件是 5V 供电但<strong>输出</strong>是 3.3V 逻辑？→ 数据线可直连，电源分开</li><li>[ ] 器件是 5V 供电且<strong>输出</strong> 5V 逻辑？→ <strong>必须</strong>电平转换/分压</li><li>[ ] 器件是开漏输出（I2C）？→ 上拉到 3.3V，<strong>不要上拉到 5V</strong></li><li>[ ] 器件需要双向通信？→ 用双向电平转换芯片，不要只串电阻</li></ul>
+<hr>
+<h2 id="3-adc-的两个大坑">3. ADC 的两个大坑</h2>
+<h3 id="3-1-adc2-与-wifi-冲突">3.1 ADC2 与 WiFi 冲突</h3>
+<p>经典 ESP32 上，<strong>WiFi 工作时 ADC2 不可用</strong>（射频占用了 ADC2）。表现：WiFi 一连上，读 ADC2 的通道就返回错误或垃圾值。</p>
+<p><strong>处理</strong>：</p>
+<ul><li>优先用 <strong>ADC1</strong> 的通道</li><li>或用外置 I2C ADC（ADS1115 等），精度也更好</li><li>或采集时临时关 WiFi（不现实）</li></ul>
+<h3 id="3-2-线性度">3.2 线性度</h3>
+<p>ESP32 的 ADC 在量程两端非线性明显，出厂校准数据存在 eFuse 里，用 <code>adc_cali</code> 相关 API 读取校准值。<strong>不要拿原始读数当电压用</strong>。</p>
+<p><strong>做法</strong>：</p>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>// 用校准后的转换，而不是裸 raw 值
+esp_adc_cali_handle_t cali;
+esp_adc_cali_new_handle(ADC_UNIT_1, ADC_ATTEN_DB_12, &amp;cali);
+int mv;
+esp_adc_cali_raw_to_voltage(cali, raw, &amp;mv);</code></pre></div>
+<hr>
+<h2 id="4-各类外设的最小接法">4. 各类外设的最小接法</h2>
+<h3 id="4-1-i2c-以-oled-ssd1306-为例">4.1 I2C（以 OLED SSD1306 为例）</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>ESP32            模块
+GPIO[SCL] ────── SCL
+GPIO[SDA] ────── SDA
+3V3       ────── VCC
+GND       ────── GND</code></pre></div>
+<ul><li>上拉：多数模块板载 4.7k，若通信不稳可外加</li><li>地址冲突：同总线多设备需地址不同（0x3C / 0x3D 等）</li></ul>
+<h3 id="4-2-spi-以-st7735-屏为例">4.2 SPI（以 ST7735 屏为例）</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>SCLK / MOSI / CS / DC / RST 五根（MISO 可省，只写屏时不需要）</code></pre></div>
+<ul><li>屏幕刷新率受 SPI 时钟影响，先跑低频确认能用，再往上调</li><li>多个 SPI 设备要分别用不同 CS</li></ul>
+<h3 id="4-3-pwm-驱动舵机">4.3 PWM 驱动舵机</h3>
+<ul><li>舵机要 <strong>50Hz</strong>（周期 20ms），脉宽 0.5~2.5ms 对应角度</li><li><strong>必须独立 5V 供电</strong>，舵机电流峰值远超板子能提供的</li><li>共地，信号线接 IO</li></ul>
+<h3 id="4-4-ws2812-灯带-rmt">4.4 WS2812 灯带（RMT）</h3>
+<ul><li>时序敏感，必须用 RMT 外设（或专用库），不能用普通 GPIO 翻转</li><li>灯带电流大：1 米 60 灯全白可能到几安培，<strong>独立电源</strong></li><li>数据线电平：灯带 5V 供电时，数据高电平阈值可能高于 3.3V，需要电平转换</li></ul>
+<h3 id="4-5-继电器">4.5 继电器</h3>
+<ul><li>用三极管/MOS/现成继电器模块（带光耦）</li><li><strong>注意</strong>：某些 IO 上电瞬间有脉冲，会导致继电器误吸合 → 选非抖动脚，或加下拉</li></ul>
+<hr>
+<h2 id="5-引脚规划表-模板-复制去填">5. 引脚规划表（模板，复制去填）</h2>
+<blockquote><p>拿到板子后先填这张表，再接任何东西。填完再动手。</p></blockquote>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>用途</th>
+<th>引脚</th>
+<th>类型</th>
+<th>冲突检查</th>
+<th>备注</th>
+</tr></thead><tbody>
+<tr>
+<td>调试串口 TX</td>
+<td><code>[GPIO]</code></td>
+<td>UART0</td>
+<td>不可他用</td>
+<td>默认</td>
+</tr>
+<tr>
+<td>调试串口 RX</td>
+<td><code>[GPIO]</code></td>
+<td>UART0</td>
+<td>不可他用</td>
+<td>默认</td>
+</tr>
+<tr>
+<td>板载 LED</td>
+<td><code>[GPIO]</code></td>
+<td>输出</td>
+<td>——</td>
+<td>常见是 GPIO2</td>
+</tr>
+<tr>
+<td>I2C SCL</td>
+<td><code>[GPIO]</code></td>
+<td>I2C</td>
+<td>——</td>
+<td></td>
+</tr>
+<tr>
+<td>I2C SDA</td>
+<td><code>[GPIO]</code></td>
+<td>I2C</td>
+<td>——</td>
+<td></td>
+</tr>
+<tr>
+<td>传感器 1</td>
+<td><code>[GPIO]</code></td>
+<td>ADC1</td>
+<td><strong>不要用 ADC2</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>继电器</td>
+<td><code>[GPIO]</code></td>
+<td>输出</td>
+<td>避开 strapping/抖动脚</td>
+<td></td>
+</tr>
+<tr>
+<td>保留</td>
+<td>——</td>
+<td>——</td>
+<td>避开 Flash 脚 6~11</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p><strong>填表时逐条问自己</strong>：这个脚是不是 Flash 脚？是不是 strapping 脚？是不是仅输入？有没有别的外设已经占了？</p>
+<hr>
+<h2 id="6-失败模式速查">6. 失败模式速查</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>现象</th>
+<th>最可能原因</th>
+<th>排查</th>
+</tr></thead><tbody>
+<tr>
+<td>接了外设就起不来</td>
+<td>占用了 strapping 脚</td>
+<td>换脚</td>
+</tr>
+<tr>
+<td>一接就重启</td>
+<td>供电不足 / 短路</td>
+<td>独立供电；量电压</td>
+</tr>
+<tr>
+<td>读数全是 0 或满量程</td>
+<td>接线错 / 没共地 / 电平不匹配</td>
+<td>万用表量；查共地</td>
+</tr>
+<tr>
+<td>I2C 扫不到设备</td>
+<td>没上拉 / 地址错 / 线太长</td>
+<td>跑 I2C scan；缩短线</td>
+</tr>
+<tr>
+<td>屏幕花屏</td>
+<td>SPI 时钟太高 / 线太长</td>
+<td>降时钟</td>
+</tr>
+<tr>
+<td>舵机抖动</td>
+<td>供电不足（最常见）</td>
+<td>独立 5V 大电流电源</td>
+</tr>
+<tr>
+<td>WiFi 一开 ADC 就疯</td>
+<td>用了 ADC2</td>
+<td>换 ADC1 或外置 ADC</td>
+</tr>
+<tr>
+<td>灯带颜色错乱</td>
+<td>时序/电平问题</td>
+<td>用 RMT 库；加电平转换</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="7-核实清单">7. 核实清单</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>状态</th>
+</tr></thead><tbody>
+<tr>
+<td>具体引脚编号</td>
+<td>否 <strong>全部留空</strong>，必须查你型号 datasheet</td>
+</tr>
+<tr>
+<td>ADC2 与 WiFi 冲突</td>
+<td>注意 经典 ESP32 上成立；S3/C3 情况不同，需核实</td>
+</tr>
+<tr>
+<td>DAC 仅经典 ESP32</td>
+<td>注意 需按型号确认</td>
+</tr>
+<tr>
+<td>触摸 C3 无</td>
+<td>注意 需按型号确认</td>
+</tr>
+<tr>
+<td>各接口数量（几路 UART/SPI/I2C）</td>
+<td>注意 需按型号确认，本文不给数字</td>
+</tr>
+<tr>
+<td>电流/电压极限</td>
+<td>否 未给，查 datasheet 的 Absolute Maximum Ratings</td>
+</tr>
+</tbody></table></div>
+</article>
+</main>
+</div>
+<footer class="foot">
+  <span>文档正文为工作笔记原件，保留原始判断与未核实标记</span>
+  <a href="../index.html">返回首页</a>
+  <a href="../resources.html">资源库</a>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

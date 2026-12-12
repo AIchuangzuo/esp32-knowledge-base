@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeRTOS 任务模型 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发能力：FreeRTOS 任务模型">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="topbar__id" href="../index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false"
+          style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav"><a href="../index.html">首页</a><a href="../国外.html">国外</a><a href="../创意发明.html">创意发明</a><a href="../变现.html">变现</a><a href="../capabilities.html">能力全景</a><a href="../models.html">型号对照</a><a href="../resources.html">资源库</a><a href="../文献库.html">文献库</a><a href="../docs/91-对接准备-协议与数据帧.html">对接协议</a></nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+<div class="sidebar__group">
+<p class="sidebar__label">本页</p>
+<a href="#1-为什么必须在意这一层" style="padding-left:0px">1. 为什么必须在意这一层</a>
+<a href="#2-心智模型" style="padding-left:0px">2. 心智模型</a>
+<a href="#3-五个原语-够用-90" style="padding-left:0px">3. 五个原语，够用 90%</a>
+<a href="#4-推荐骨架-直接照抄改" style="padding-left:0px">4. 推荐骨架（直接照抄改）</a>
+<a href="#5-六个必知细节" style="padding-left:0px">5. 六个必知细节</a>
+<a href="#5-1-栈大小要测-不要猜" style="padding-left:14px">5.1 栈大小要测，不要猜</a>
+<a href="#5-2-不要中断里做重活" style="padding-left:14px">5.2 不要中断里做重活</a>
+<a href="#5-3-双核-只有双核型号才有" style="padding-left:14px">5.3 双核：只有双核型号才有</a>
+<a href="#5-4-看门狗" style="padding-left:14px">5.4 看门狗</a>
+<a href="#5-5-阻塞调用的超时要给" style="padding-left:14px">5.5 阻塞调用的超时要给</a>
+<a href="#5-6-内存-堆和栈是两回事" style="padding-left:14px">5.6 内存：堆和栈是两回事</a>
+<a href="#6-反模式-看到就改" style="padding-left:0px">6. 反模式（看到就改）</a>
+<a href="#7-和对接的关系" style="padding-left:0px">7. 和对接的关系</a>
+<a href="#8-核实清单" style="padding-left:0px">8. 核实清单</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">概览</p>
+<a href="README.html">从这里开始</a>
+<a href="说明.html">这块板子能做什么</a>
+<a href="报告.html">评估报告：优先级与风险</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">核心能力</p>
+<a href="01-开发环境与烧录.html">开发环境与烧录</a>
+<a href="02-WiFi与网络.html">WiFi 与网络</a>
+<a href="03-BLE蓝牙.html">BLE 蓝牙</a>
+<a href="04-外设与引脚.html">外设与引脚</a>
+<a href="05-FreeRTOS任务模型.html" class="is-current">FreeRTOS 任务模型</a>
+<a href="06-低功耗与OTA.html">低功耗与 OTA</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">选型与对接</p>
+<a href="07-进阶能力清单.html">进阶能力清单</a>
+<a href="90-型号差异与核实清单.html">型号差异与核实</a>
+<a href="91-对接准备-协议与数据帧.html">对接协议与数据帧</a>
+<a href="92-上位机最小示例.html">上位机最小示例</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">参考</p>
+<a href="99-术语与索引.html">术语与索引</a>
+</div>
+</nav>
+<main id="main">
+<article class="read">
+<div class="docstatus"><span class="docstatus__label">本文可信度</span><span class="state state--no">未验证 1 处</span><span class="docstatus__hint">标注保留在正文原处，未做合并或删改</span></div>
+<h1 id="05-freertos-任务模型">05 · FreeRTOS 任务模型</h1>
+<blockquote><p>这一篇决定你的代码是"能跑"还是"一联网就卡死"。ESP32 上的 FreeRTOS 不是可选项，是运行时本身。</p></blockquote>
+<hr>
+<h2 id="1-为什么必须在意这一层">1. 为什么必须在意这一层</h2>
+<p>ESP-IDF 的 <code>app_main()</code> 本身就跑在一个 FreeRTOS 任务里。WiFi 协议栈、蓝牙协议栈、TCP/IP 栈各自都是一个或多个独立任务。</p>
+<p><strong>如果你的代码在 <code>app_main</code> 里写 <code>while(1) { ... }</code> 且不带 <code>vTaskDelay</code></strong>：</p>
+<ul><li>该任务优先级若不低于其他任务，会<strong>饿死</strong>低优先级任务</li><li>看门狗（Task WDT）会触发复位</li><li>WiFi 协议栈得不到调度，连接超时</li></ul>
+<p>这就是"我代码明明很简单，为什么一联网就死"的根因。</p>
+<hr>
+<h2 id="2-心智模型">2. 心智模型</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>                     ┌──────────────────────┐
+                     │  你的应用任务          │
+                     │  sensor / proto / ctrl│
+                     └──────┬───────────────┘
+                            │ 队列 / 事件组 / 信号量
+                     ┌──────┴───────────────┐
+                     │  FreeRTOS 内核（调度）  │
+                     └──────┬───────────────┘
+        ┌───────────────────┼───────────────────┐
+   ┌────┴────┐        ┌─────┴─────┐      ┌─────┴─────┐
+   │ WiFi 栈  │        │  TCP/IP   │      │  BLE 栈   │
+   │ (系统任务)│        │ (系统任务) │      │ (系统任务) │
+   └─────────┘        └───────────┘      └───────────┘</code></pre></div>
+<p><strong>核心规则</strong>：你的任务只做"取数据、处理、交给别人"，<strong>不要忙等，不要阻塞太久</strong>。</p>
+<hr>
+<h2 id="3-五个原语-够用-90">3. 五个原语，够用 90%</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>原语</th>
+<th>用途</th>
+<th>一句话</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Task</strong></td>
+<td>并发执行单元</td>
+<td>每个独立职责一个任务</td>
+</tr>
+<tr>
+<td><strong>Queue</strong></td>
+<td>任务间传数据</td>
+<td>生产者/消费者解耦，<strong>最常用</strong></td>
+</tr>
+<tr>
+<td><strong>EventGroup</strong></td>
+<td>状态位广播</td>
+<td>"网络就绪""配置加载完"这类标志</td>
+</tr>
+<tr>
+<td><strong>Semaphore</strong></td>
+<td>互斥 / 计数</td>
+<td>保护共享总线（I2C/SPI）、限流</td>
+</tr>
+<tr>
+<td><strong>Software Timer</strong></td>
+<td>定时回调</td>
+<td>周期任务，但不适合做重活</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="4-推荐骨架-直接照抄改">4. 推荐骨架（直接照抄改）</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>/* ============ 职责划分 ============ */
+/* net_task   : WiFi 事件 + 重连状态机，优先级 5，绑 core 0 */
+/* proto_task : 帧解析/组包 + 串口/MQTT 收发，优先级 6，绑 core 1 */
+/* sensor_task: 周期采集 → 队列，优先级 4，绑 core 1 */
+/* ctrl_task  : 执行下行命令（带超时），优先级 7，绑 core 0 */
+
+typedef struct {
+    uint32_t ts_ms;
+    int32_t  value;
+} sample_t;
+
+static QueueHandle_t s_q_sample;      /* sensor → proto */
+static QueueHandle_t s_q_cmd;         /* proto  → ctrl  */
+static EventGroupHandle_t s_evt;
+#define EVT_NET_READY  BIT0
+#define EVT_OTA_BUSY   BIT1
+
+/* ---- 采集任务 ---- */
+static void sensor_task(void *arg)
+{
+    const TickType_t period = pdMS_TO_TICKS(1000);
+    TickType_t last = xTaskGetTickCount();
+    for (;;) {
+        sample_t s = { .ts_ms = (uint32_t)(xTaskGetTickCount() * portTICK_PERIOD_MS),
+                       .value = read_sensor() };
+        /* 队列满就丢最旧的，绝不阻塞采集 */
+        if (xQueueSend(s_q_sample, &amp;s, 0) != pdTRUE) {
+            sample_t drop;
+            xQueueReceive(s_q_sample, &amp;drop, 0);
+            xQueueSend(s_q_sample, &amp;s, 0);
+        }
+        vTaskDelayUntil(&amp;last, period);       /* ← 关键：绝对周期，不累积漂移 */
+    }
+}
+
+/* ---- 协议任务 ---- */
+static void proto_task(void *arg)
+{
+    for (;;) {
+        /* 等网络就绪，最多等 1s，便于响应其他事件 */
+        xEventGroupWaitBits(s_evt, EVT_NET_READY, pdFALSE, pdTRUE, pdMS_TO_TICKS(1000));
+
+        sample_t s;
+        if (xQueueReceive(s_q_sample, &amp;s, pdMS_TO_TICKS(100)) == pdTRUE) {
+            send_telemetry(&amp;s);              /* 内部自己处理失败，不长时间阻塞 */
+        }
+        /* 处理下行 */
+        handle_incoming();
+    }
+}
+
+/* ---- 入口 ---- */
+void app_main(void)
+{
+    s_q_sample = xQueueCreate(16, sizeof(sample_t));
+    s_q_cmd    = xQueueCreate(8,  sizeof(cmd_t));
+    s_evt      = xEventGroupCreate();
+
+    xTaskCreatePinnedToCore(sensor_task, &quot;sensor&quot;, 4096, NULL, 4, NULL, 1);
+    xTaskCreatePinnedToCore(proto_task,  &quot;proto&quot;,  6144, NULL, 6, NULL, 1);
+    xTaskCreatePinnedToCore(ctrl_task,   &quot;ctrl&quot;,   4096, NULL, 7, NULL, 0);
+    /* app_main 自己可以直接 return，也可以变成 supervisor */
+}</code></pre></div>
+<p><strong>为什么这个骨架是对的</strong>：</p>
+<ol><li><strong>队列解耦</strong>：采集不等网络。网络断了，采集照跑（只是队列会丢旧的）。</li><li><strong><code>vTaskDelayUntil</code> 而非 <code>vTaskDelay</code></strong>：保证周期精确，不随处理时间累积漂移。</li><li><strong>队列满丢旧不留新</strong>：实时数据场景下，最新数据比历史数据有价值。</li><li><strong><code>xEventGroupWaitBits</code> 带超时</strong>：不会永久挂住，能响应其他状态变化。</li><li><strong>优先级倒置避免</strong>：高优先级的 ctrl（7）&gt; proto（6）&gt; net（5）&gt; sensor（4）。</li></ol>
+<hr>
+<h2 id="5-六个必知细节">5. 六个必知细节</h2>
+<h3 id="5-1-栈大小要测-不要猜">5.1 栈大小要测，不要猜</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>ESP_LOGI(TAG, &quot;sensor stack hwm = %u words&quot;,
+         uxTaskGetStackHighWaterMark(NULL));</code></pre></div>
+<p>在任务里周期性打印，看"剩余最低水位"。<strong>留 30% 余量</strong>。栈溢出在 ESP32 上表现为随机崩溃/重启，极难定位。</p>
+<h3 id="5-2-不要中断里做重活">5.2 不要中断里做重活</h3>
+<p>ISR 里只做"发信号/发队列"，实际处理放到任务里：</p>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>static void IRAM_ATTR gpio_isr(void *arg) {
+    BaseType_t woken = pdFALSE;
+    xQueueSendFromISR(s_q_irq, &amp;evt, &amp;woken);
+    if (woken) portYIELD_FROM_ISR();
+}</code></pre></div>
+<h3 id="5-3-双核-只有双核型号才有">5.3 双核：只有双核型号才有</h3>
+<ul><li><code>xTaskCreatePinnedToCore(..., core_id)</code>：<code>0</code> 或 <code>1</code></li><li><strong>WiFi/蓝牙协议栈默认在 core 0</strong>，你的实时任务放 core 1 更稳</li><li><strong>C3 是单核</strong>，只能用 <code>tskNO_AFFINITY</code>（或 pin 到 0），代码要能兼容</li></ul>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>#if CONFIG_FREERTOS_UNICORE
+  #define APP_CORE tskNO_AFFINITY
+#else
+  #define APP_CORE 1
+#endif</code></pre></div>
+<h3 id="5-4-看门狗">5.4 看门狗</h3>
+<ul><li><strong>Task WDT</strong>：某任务长时间不让出 CPU → 复位</li><li><strong>Interrupt WDT</strong>：中断被关太久 → 复位</li><li>长耗时循环里加 <code>vTaskDelay(1)</code> 或 <code>esp_task_wdt_reset()</code></li><li>日志里看到 <code>TG1WDT_SYS_RESET</code> / <code>TASK_WDT</code> 就是它</li></ul>
+<h3 id="5-5-阻塞调用的超时要给">5.5 阻塞调用的超时要给</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>xQueueReceive(q, &amp;item, portMAX_DELAY);   // 错：永久阻塞，看不到别的状态
+xQueueReceive(q, &amp;item, pdMS_TO_TICKS(100)); // 对：有超时</code></pre></div>
+<p><code>socket recv</code>、<code>MQTT publish</code> 之类也都有超时参数，都设上。</p>
+<h3 id="5-6-内存-堆和栈是两回事">5.6 内存：堆和栈是两回事</h3>
+<ul><li>任务栈：创建时分配，固定</li><li>堆：<code>malloc</code> / <code>heap_caps_malloc</code>，动态</li><li><strong>大缓冲优先用静态分配或 PSRAM</strong>（有 PSRAM 的型号）</li><li>查内存：<code>esp_get_free_heap_size()</code>、<code>heap_caps_print_heap_info(MALLOC_CAP_DEFAULT)</code></li></ul>
+<hr>
+<h2 id="6-反模式-看到就改">6. 反模式（看到就改）</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>反模式</th>
+<th>后果</th>
+<th>改法</th>
+</tr></thead><tbody>
+<tr>
+<td><code>while(1) { 读传感器; 发数据; }</code> 无 delay</td>
+<td>饿死系统任务，看门狗复位</td>
+<td>加 <code>vTaskDelayUntil</code></td>
+</tr>
+<tr>
+<td>在任务里 <code>vTaskDelay(0)</code> 忙等</td>
+<td>CPU 100%，功耗爆表</td>
+<td>用信号量/队列等事件</td>
+</tr>
+<tr>
+<td>在 ISR 里 <code>printf</code></td>
+<td>崩溃或死锁</td>
+<td>只发队列</td>
+</tr>
+<tr>
+<td>任务栈给 2048 就上 TLS</td>
+<td>栈溢出随机崩</td>
+<td>6KB 起，实测高水位</td>
+</tr>
+<tr>
+<td>全局变量跨任务读写不加保护</td>
+<td>数据竞争，偶发错乱</td>
+<td>队列传递 / 互斥量</td>
+</tr>
+<tr>
+<td>在 <code>app_main</code> 里直接跑主循环</td>
+<td>无法复用、难测</td>
+<td>拆成任务</td>
+</tr>
+<tr>
+<td>一个任务干所有事</td>
+<td>一处阻塞全盘停</td>
+<td>按职责拆</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="7-和对接的关系">7. 和对接的关系</h2>
+<p>你的协议任务（proto_task）就是 <a href="91-对接准备-协议与数据帧.html">91</a> 里帧收发的宿主。它必须：</p>
+<ul><li><strong>不阻塞在 socket 上超过心跳周期</strong></li><li><strong>收帧超时能自己恢复</strong>（对端重启、线被拔）</li><li><strong>发帧失败要能重试或上报</strong></li></ul>
+<p>这三条在 <code>示例/app_main_demo.c</code> 里有对应实现。</p>
+<hr>
+<h2 id="8-核实清单">8. 核实清单</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>状态</th>
+</tr></thead><tbody>
+<tr>
+<td>API 名称</td>
+<td>注意 FreeRTOS 原生 API，IDF 6.x 兼容，但个别宏名随版本微调</td>
+</tr>
+<tr>
+<td>双核/单核分支</td>
+<td>注意 需按型号确认（C3 单核，其余主流双核）</td>
+</tr>
+<tr>
+<td>栈高水位数值</td>
+<td>否 <span class="state state--no">未实测</span>，必须自己打印</td>
+</tr>
+<tr>
+<td>看门狗默认超时</td>
+<td>注意 可在 menuconfig 调整，未给具体秒数</td>
+</tr>
+</tbody></table></div>
+</article>
+</main>
+</div>
+<footer class="foot">
+  <span>文档正文为工作笔记原件，保留原始判断与未核实标记</span>
+  <a href="../index.html">返回首页</a>
+  <a href="../resources.html">资源库</a>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

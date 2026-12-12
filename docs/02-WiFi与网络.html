@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WiFi 与网络 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发能力：WiFi 与网络">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="topbar__id" href="../index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false"
+          style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav"><a href="../index.html">首页</a><a href="../国外.html">国外</a><a href="../创意发明.html">创意发明</a><a href="../变现.html">变现</a><a href="../capabilities.html">能力全景</a><a href="../models.html">型号对照</a><a href="../resources.html">资源库</a><a href="../文献库.html">文献库</a><a href="../docs/91-对接准备-协议与数据帧.html">对接协议</a></nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+<div class="sidebar__group">
+<p class="sidebar__label">本页</p>
+<a href="#1-四种工作模式" style="padding-left:0px">1. 四种工作模式</a>
+<a href="#2-sta-连接-完整状态机" style="padding-left:0px">2. STA 连接：完整状态机</a>
+<a href="#2-1-最小可用代码-idf-6-x-风格" style="padding-left:14px">2.1 最小可用代码（IDF 6.x 风格）</a>
+<a href="#2-2-省电模式" style="padding-left:14px">2.2 省电模式</a>
+<a href="#3-ap-模式-自己开热点" style="padding-left:0px">3. AP 模式（自己开热点）</a>
+<a href="#4-三种配网方式对比" style="padding-left:0px">4. 三种配网方式对比</a>
+<a href="#5-上层协议-选哪个" style="padding-left:0px">5. 上层协议：选哪个</a>
+<a href="#5-1-mqtt-最小用法要点" style="padding-left:14px">5.1 MQTT 最小用法要点</a>
+<a href="#5-2-tls-的代价" style="padding-left:14px">5.2 TLS 的代价</a>
+<a href="#6-失败模式与排查" style="padding-left:0px">6. 失败模式与排查</a>
+<a href="#7-吞吐预期-定性-不给未核实数字" style="padding-left:0px">7. 吞吐预期（定性，不给未核实数字）</a>
+<a href="#8-核实清单" style="padding-left:0px">8. 核实清单</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">概览</p>
+<a href="README.html">从这里开始</a>
+<a href="说明.html">这块板子能做什么</a>
+<a href="报告.html">评估报告：优先级与风险</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">核心能力</p>
+<a href="01-开发环境与烧录.html">开发环境与烧录</a>
+<a href="02-WiFi与网络.html" class="is-current">WiFi 与网络</a>
+<a href="03-BLE蓝牙.html">BLE 蓝牙</a>
+<a href="04-外设与引脚.html">外设与引脚</a>
+<a href="05-FreeRTOS任务模型.html">FreeRTOS 任务模型</a>
+<a href="06-低功耗与OTA.html">低功耗与 OTA</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">选型与对接</p>
+<a href="07-进阶能力清单.html">进阶能力清单</a>
+<a href="90-型号差异与核实清单.html">型号差异与核实</a>
+<a href="91-对接准备-协议与数据帧.html">对接协议与数据帧</a>
+<a href="92-上位机最小示例.html">上位机最小示例</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">参考</p>
+<a href="99-术语与索引.html">术语与索引</a>
+</div>
+</nav>
+<main id="main">
+<article class="read">
+<div class="docstatus"><span class="docstatus__label">本文可信度</span><span class="state state--no">未验证 4 处</span><span class="state state--warn">需注意 2 处</span><span class="docstatus__hint">标注保留在正文原处，未做合并或删改</span></div>
+<h1 id="02-wifi-与网络能力">02 · WiFi 与网络能力</h1>
+<blockquote><p>WiFi 是 ESP32 与外界通信的主通道。这一层写不清，后面的 MQTT/HTTP 全是空中楼阁。</p></blockquote>
+<hr>
+<h2 id="1-四种工作模式">1. 四种工作模式</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>模式</th>
+<th>含义</th>
+<th>典型场景</th>
+<th>ESP-IDF API</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>STA</strong></td>
+<td>连别人的路由器</td>
+<td>上报数据、被访问</td>
+<td><code>esp_wifi_set_mode(WIFI_MODE_STA)</code></td>
+</tr>
+<tr>
+<td><strong>AP</strong></td>
+<td>自己开热点</td>
+<td>无路由器现场调试、配网入口</td>
+<td><code>WIFI_MODE_AP</code></td>
+</tr>
+<tr>
+<td><strong>APSTA</strong></td>
+<td>同时两种</td>
+<td>配网时保持联网、中继</td>
+<td><code>WIFI_MODE_APSTA</code></td>
+</tr>
+<tr>
+<td><strong>Sniffer</strong></td>
+<td>抓包（监听模式）</td>
+<td>学习 802.11、信道分析</td>
+<td><code>esp_wifi_set_promiscuous</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>硬约束</strong>：只支持 <strong>2.4GHz</strong>，不支持 5GHz。路由器如果开了"5G 优先/双频合一"，可能会反复连不上——<strong>先确认 SSID 是 2.4G 的那个</strong>。</p>
+<hr>
+<h2 id="2-sta-连接-完整状态机">2. STA 连接：完整状态机</h2>
+<p>不能只写"连上就完事"。真实的连接流程是：</p>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>IDLE → 初始化 wifi → 注册事件 → 配置 SSID/密码 → start → 
+  ├─ WIFI_EVENT_STA_START         → 发起 connect
+  ├─ WIFI_EVENT_STA_CONNECTED     → 拿到链路，等 IP
+  ├─ IP_EVENT_STA_GOT_IP          → 真正可用（从这里开始才能发数据）
+  ├─ WIFI_EVENT_STA_DISCONNECTED  → 退避重连（关键！）
+  └─ 循环</code></pre></div>
+<h3 id="2-1-最小可用代码-idf-6-x-风格">2.1 最小可用代码（IDF 6.x 风格）</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>#include &lt;string.h&gt;
+#include &quot;freertos/FreeRTOS.h&quot;
+#include &quot;freertos/event_groups.h&quot;
+#include &quot;esp_wifi.h&quot;
+#include &quot;esp_event.h&quot;
+#include &quot;esp_log.h&quot;
+#include &quot;nvs_flash.h&quot;
+
+#define WIFI_SSID      &quot;[WIFI_SSID]&quot;
+#define WIFI_PASS      &quot;[WIFI_PASSWORD]&quot;
+#define WIFI_MAX_RETRY 10
+
+static const char *TAG = &quot;wifi&quot;;
+static EventGroupHandle_t s_wifi_evt;
+#define WIFI_CONNECTED_BIT BIT0
+#define WIFI_FAIL_BIT      BIT1
+static int s_retry = 0;
+
+static void on_wifi(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    if (base == WIFI_EVENT &amp;&amp; id == WIFI_EVENT_STA_START) {
+        esp_wifi_connect();
+    } else if (base == WIFI_EVENT &amp;&amp; id == WIFI_EVENT_STA_DISCONNECTED) {
+        if (s_retry &lt; WIFI_MAX_RETRY) {
+            s_retry++;
+            /* 指数退避：1s,2s,4s... 上限 30s，避免狂刷路由器 */
+            int delay_ms = (1 &lt;&lt; (s_retry &gt; 4 ? 4 : s_retry)) * 1000;
+            if (delay_ms &gt; 30000) delay_ms = 30000;
+            ESP_LOGW(TAG, &quot;disconnect, retry %d in %dms&quot;, s_retry, delay_ms);
+            vTaskDelay(pdMS_TO_TICKS(delay_ms));
+            esp_wifi_connect();
+        } else {
+            xEventGroupSetBits(s_wifi_evt, WIFI_FAIL_BIT);
+        }
+    } else if (base == IP_EVENT &amp;&amp; id == IP_EVENT_STA_GOT_IP) {
+        ip_event_got_ip_t *e = (ip_event_got_ip_t *)data;
+        ESP_LOGI(TAG, &quot;got ip: &quot; IPSTR, IP2STR(&amp;e-&gt;ip_info.ip));
+        s_retry = 0;
+        xEventGroupSetBits(s_wifi_evt, WIFI_CONNECTED_BIT);
+    }
+}
+
+void wifi_start(void)
+{
+    s_wifi_evt = xEventGroupCreate();
+    ESP_ERROR_CHECK(esp_netif_init());
+    ESP_ERROR_CHECK(esp_event_loop_create_default());
+    esp_netif_create_default_wifi_sta();
+
+    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(esp_wifi_init(&amp;cfg));
+
+    esp_event_handler_instance_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_wifi, NULL, NULL);
+    esp_event_handler_instance_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_wifi, NULL, NULL);
+
+    wifi_config_t wc = { 0 };
+    strncpy((char *)wc.sta.ssid,     WIFI_SSID, sizeof(wc.sta.ssid) - 1);
+    strncpy((char *)wc.sta.password, WIFI_PASS, sizeof(wc.sta.password) - 1);
+    wc.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
+
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &amp;wc));
+    ESP_ERROR_CHECK(esp_wifi_start());
+
+    EventBits_t bits = xEventGroupWaitBits(s_wifi_evt,
+        WIFI_CONNECTED_BIT | WIFI_FAIL_BIT, pdFALSE, pdFALSE, portMAX_DELAY);
+    ESP_LOGI(TAG, &quot;%s&quot;, (bits &amp; WIFI_CONNECTED_BIT) ? &quot;connected&quot; : &quot;failed&quot;);
+}</code></pre></div>
+<p><strong>几个必须写对的点</strong>：</p>
+<ol><li><strong><code>IP_EVENT_STA_GOT_IP</code> 才算连通</strong>，<code>STA_CONNECTED</code> 只是链路层握手成功，此时还发不出数据。</li><li><strong>重连要退避</strong>，否则断网时会疯狂重试，把路由器和自己的 CPU 都拖死。</li><li><strong><code>threshold.authmode</code></strong> 建议 <code>WPA2_PSK</code> 起步；设成 <code>WIFI_AUTH_OPEN</code> 会降低安全要求。</li><li>重试计数在拿到 IP 时要<strong>清零</strong>，否则长时间运行后偶发断线会被误判成"永久失败"。</li></ol>
+<h3 id="2-2-省电模式">2.2 省电模式</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>esp_wifi_set_ps(WIFI_PS_MIN_MODEM);   // 默认，折中
+// WIFI_PS_NONE      → 最低延迟，最费电（实时控制用）
+// WIFI_PS_MAX_MODEM → 最省电，延迟高（电池设备用）</code></pre></div>
+<p><strong>注意</strong>：省电模式下接收延迟会变大（几十到几百毫秒），做实时控制时要设 <code>WIFI_PS_NONE</code>。</p>
+<hr>
+<h2 id="3-ap-模式-自己开热点">3. AP 模式（自己开热点）</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>esp_netif_create_default_wifi_ap();
+wifi_config_t wc = {
+    .ap = {
+        .ssid = &quot;[AP_SSID]&quot;,
+        .ssid_len = 0,
+        .channel = 6,                       // 1/6/11 互不干扰
+        .max_connection = 4,
+        .password = &quot;[AP_PASSWORD]&quot;,        // 至少 8 位，否则起不来
+        .authmode = WIFI_AUTH_WPA2_PSK,
+    },
+};
+esp_wifi_set_mode(WIFI_MODE_AP);
+esp_wifi_set_config(WIFI_IF_AP, &amp;wc);
+esp_wifi_start();</code></pre></div>
+<p><strong>默认网段</strong>：AP 自己通常是 <code>192.168.4.1</code>（<code>esp_netif</code> 默认值，可在 menuconfig 改）。 <strong>用途</strong>：在现场没有路由器时，用手机连板子的热点，访问板子的网页配置界面 —— 这就是最常见的"配网"入口。</p>
+<hr>
+<h2 id="4-三种配网方式对比">4. 三种配网方式对比</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>方式</th>
+<th>用户体验</th>
+<th>成功率</th>
+<th>依赖</th>
+<th>何时选</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>SoftAP 网页配网</strong></td>
+<td>连板子热点 → 浏览器填 WiFi</td>
+<td>高（最稳）</td>
+<td>手机浏览器</td>
+<td><strong>首选</strong>，兼容性最好</td>
+</tr>
+<tr>
+<td><strong>BLE 配网</strong></td>
+<td>App 扫描 → 蓝牙下发</td>
+<td>高</td>
+<td>需写 App</td>
+<td>产品化、无浏览器场景</td>
+</tr>
+<tr>
+<td><strong>SmartConfig</strong></td>
+<td>App 一键广播 SSID/密码</td>
+<td>中（受路由器/手机影响大）</td>
+<td>需 App + 特定手机权限</td>
+<td>老方案，现在不推荐</td>
+</tr>
+</tbody></table></div>
+<p>IDF 有现成组件 <code>wifi_provisioning</code>（含 SoftAP/BLE 传输层 + 手机 SDK），不用自己从零写。</p>
+<hr>
+<h2 id="5-上层协议-选哪个">5. 上层协议：选哪个</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>协议</th>
+<th>何时用</th>
+<th>IDF 组件</th>
+<th>注意</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>原始 TCP/UDP</strong></td>
+<td>私有协议、低延迟、视频</td>
+<td><code>lwip/sockets</code></td>
+<td>要自己处理粘包/断连</td>
+</tr>
+<tr>
+<td><strong>HTTP 客户端</strong></td>
+<td>只上报、调 REST API</td>
+<td><code>esp_http_client</code></td>
+<td>长连接开销大，适合低频</td>
+</tr>
+<tr>
+<td><strong>HTTP 服务端</strong></td>
+<td>板子提供接口/网页</td>
+<td><code>esp_http_server</code></td>
+<td>并发连接数有限（默认较小）</td>
+</tr>
+<tr>
+<td><strong>WebSocket</strong></td>
+<td>双向实时（网页控制面板）</td>
+<td><code>esp_websocket_client</code></td>
+<td>需要心跳保活</td>
+</tr>
+<tr>
+<td><strong>MQTT</strong></td>
+<td>物联网标准上报通道</td>
+<td><code>esp-mqtt</code>（IDF 内置）</td>
+<td>需要 broker；有遗嘱/QoS</td>
+</tr>
+<tr>
+<td><strong>mDNS</strong></td>
+<td>免记 IP，<code>设备名.local</code></td>
+<td><code>mdns</code> 组件</td>
+<td>部分 Windows 需装 Bonjour</td>
+</tr>
+<tr>
+<td><strong>SNTP</strong></td>
+<td>时间同步</td>
+<td><code>esp_sntp</code> / <code>esp_netif_sntp</code></td>
+<td>无网络时时间从 1970 开始</td>
+</tr>
+</tbody></table></div>
+<h3 id="5-1-mqtt-最小用法要点">5.1 MQTT 最小用法要点</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>// 关键配置
+esp_mqtt_client_config_t cfg = {
+    .broker.address.uri = &quot;mqtt://[BROKER_HOST]:1883&quot;,
+    .credentials.username = &quot;[USER]&quot;,
+    .credentials.authentication.password = &quot;[PASS]&quot;,
+    .session.last_will = {              // 遗嘱：掉线时 broker 代为发布
+        .topic = &quot;dev/[DEV_ID]/status&quot;,
+        .msg   = &quot;offline&quot;,
+        .qos   = 1,
+        .retain = 1,
+    },
+    .session.keepalive = 30,
+};</code></pre></div>
+<p><strong>四条实践约定</strong>（写进你的项目规范）：</p>
+<ol><li><strong>主题分层</strong>：<code>dev/{device_id}/{上行|下行}/{数据类型}</code>，例：<code>dev/a1b2c3/up/telemetry</code></li><li><strong>遗嘱必配</strong>：否则掉线了服务端不知道，会一直以为设备在线</li><li><strong>QoS 选 1</strong>：QoS0 会丢，QoS2 开销大且很多 broker 实现有坑</li><li><strong>payload 复用串口帧的 JSON</strong>，不要为 MQTT 单独设计一套字段 —— 见 <a href="91-对接准备-协议与数据帧.html">91</a></li></ol>
+<h3 id="5-2-tls-的代价">5.2 TLS 的代价</h3>
+<p>开启 <code>mqtts://</code> / <code>https://</code> 后：</p>
+<ul><li>握手耗时增加（几百毫秒到数秒，取决于 CPU 与套件）</li><li>RAM 占用增加（TLS 缓冲）</li><li>需要<strong>校验证书</strong>，不能图省事 <code>skip_cert_common_name_check = true</code></li></ul>
+<p><strong>建议</strong>：内网/调试期用明文，出厂前再切 TLS + 设备证书。</p>
+<hr>
+<h2 id="6-失败模式与排查">6. 失败模式与排查</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>现象</th>
+<th>可能原因</th>
+<th>动作</th>
+</tr></thead><tbody>
+<tr>
+<td>一直 <code>disconnect</code>，reason=201/205</td>
+<td>密码错 / 路由器是 5G / 信号弱</td>
+<td>换 2.4G SSID；确认密码；靠近路由器</td>
+</tr>
+<tr>
+<td><code>got ip</code> 后立刻断</td>
+<td>路由器 DHCP 池满 / MAC 过滤</td>
+<td>查路由器；设置固定 IP</td>
+</tr>
+<tr>
+<td>连上但 ping 不通</td>
+<td>AP 隔离（AP Isolation）开启</td>
+<td>关掉路由器的"AP 隔离/访客网络"</td>
+</tr>
+<tr>
+<td>能 ping 但 TCP 连不上</td>
+<td>目标端口被防火墙拦 / 服务没启</td>
+<td>用上位机先 <code>telnet</code> 验证</td>
+</tr>
+<tr>
+<td>运行几小时断一次</td>
+<td>省电模式导致 / 路由器踢旧连接</td>
+<td>换 <code>WIFI_PS_NONE</code>；加应用层心跳</td>
+</tr>
+<tr>
+<td>DNS 解析失败</td>
+<td>没配 DNS / SNTP 没同步</td>
+<td>用 IP 直连测试，排除 DNS</td>
+</tr>
+<tr>
+<td>吞吐远低于预期</td>
+<td>信道拥挤 / 距离远 / 天线</td>
+<td>换信道 1/6/11；确认天线接好</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="7-吞吐预期-定性-不给未核实数字">7. 吞吐预期（定性，不给未核实数字）</h2>
+<ul><li><strong>TCP 上行</strong>：几十 Mbps 量级（视型号、天线、环境而定，2.4G 半双工实际远低于理论值）</li><li><strong>AP 模式</strong>：多客户端共享，单客户端吞吐明显下降</li><li><strong>APSTA 共存</strong>：吞吐有明显损失，不适合高带宽场景</li><li><strong>BLE 与 WiFi 共存</strong>：同时开时 BLE 吞吐与 WiFi 稳定性都会受影响，需要 <code>esp_coex</code> 配置</li></ul>
+<blockquote><p>注意 具体 Mbps/延迟数值<strong>未实测</strong>，不给数字。要用于方案选型时，请自己跑 iperf 类测试回填。</p></blockquote>
+<hr>
+<h2 id="8-核实清单">8. 核实清单</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>状态</th>
+</tr></thead><tbody>
+<tr>
+<td>API 名称与事件名</td>
+<td>注意 IDF 6.x 风格，需按实际头文件校验</td>
+</tr>
+<tr>
+<td>AP 默认网段 192.168.4.1</td>
+<td>注意 <code>esp_netif</code> 默认值，可配置</td>
+</tr>
+<tr>
+<td>吞吐/延迟</td>
+<td>否 <span class="state state--no">未实测</span></td>
+</tr>
+<tr>
+<td>共存性能</td>
+<td>否 <span class="state state--no">未实测</span></td>
+</tr>
+</tbody></table></div>
+</article>
+</main>
+</div>
+<footer class="foot">
+  <span>文档正文为工作笔记原件，保留原始判断与未核实标记</span>
+  <a href="../index.html">返回首页</a>
+  <a href="../resources.html">资源库</a>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 开发能力 · 能做什么、边界在哪、怎么和上位机接上</title>
+<meta name="description" content="ESP32 开发能力的完整梳理：按芯片型号拆开能力差异，逐项标注引脚与电平风险，给出与上位机对接的帧协议和可直接运行的示例代码。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <a class="topbar__id" href="index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false" style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav">
+    <a href="index.html" aria-current="page">首页</a>
+    <a href="国外.html">国外</a>
+    <a href="创意发明.html">创意发明</a>
+    <a href="变现.html">变现</a>
+    <a href="capabilities.html">能力全景</a>
+    <a href="models.html">型号对照</a>
+    <a href="resources.html">资源库</a>
+    <a href="文献库.html">文献库</a>
+    <a href="docs/91-对接准备-协议与数据帧.html">对接协议</a>
+    <a href="docs/README.html">文档</a>
+  </nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+
+<div class="shell shell--wide">
+<main id="main">
+
+<!-- ============ 首屏 ============ -->
+<section class="hero">
+  <span class="kicker">选型指南</span>
+  <h1>一块 ESP32，能做到哪些事</h1>
+  <p class="lede">
+    「ESP32」不是一个型号，是七颗芯片。经典版有 DAC 和经典蓝牙，C3 两样都没有但更便宜，
+    S3 加了摄像头和 USB OTG，CAN 仍在（这点常被传错）。这份资料按型号拆开写，每一条都标清是谁给的、
+    要不要外设、什么情况下必须换板子——以及哪些数字我还没实测过。
+  </p>
+
+  <dl class="spec-strip">
+    <div class="spec-strip__head"><span class="chip">表内 7 款</span><span>· 按能力分叉排序，不按发布时间</span></div>
+    <div class="spec-strip__grid">
+      <div class="spec-strip__item">
+        <dt>最便宜的联网方案</dt>
+        <dd>C3<small>160 MHz · 无 DAC / 触摸</small></dd>
+      </div>
+      <div class="spec-strip__item">
+        <dt>摄像头 + 屏 + 语音</dt>
+        <dd>S3<small>需 N16R8，PSRAM 是硬门槛</small></dd>
+      </div>
+      <div class="spec-strip__item">
+        <dt>唯一双模蓝牙</dt>
+        <dd>经典 ESP32<small>A2DP / SPP 只有它能做</small></dd>
+      </div>
+      <div class="spec-strip__item">
+        <dt>高分辨率屏 / 视频</dt>
+        <dd>P4 + C6<small>P4 自己没无线，靠板上 C6</small></dd>
+      </div>
+    </div>
+  </dl>
+
+  <ul class="trust">
+    <li><span class="k">已核对</span> <b>3 项</b> · SDK 版本 / 资源链接 / 帧编解码</li>
+    <li><span class="k">未实测</span> <b>2 项</b> · C 代码未编译 / 烧录未上板</li>
+    <li>电流与帧率数字均标「未实测」</li>
+    <li><a href="#verified">逐项状态 ↓</a></li>
+  </ul>
+  <div class="note note--warn" style="margin-top:20px">
+    <span class="note__label">先做这一件事</span>
+    屏蔽罩上印着型号；看不清就跑 <code>esptool.py --port COM3 chip_id</code>。型号没确认，后面每一页都得带着条件分支看。
+  </div>
+</section>
+
+<!-- ============ 三条路径 ============ -->
+<section class="sect">
+  <div class="sect__head">
+    <span class="idx">01</span>
+    <h2>你现在是哪一种</h2>
+  </div>
+  <div class="entries">
+    <a class="route" href="models.html">
+      <span class="route__no">01</span>
+      <div>
+        <h3>刚拿到板子，不知道这是什么</h3>
+        <p>先对照型号差异表，确认核心数、有无 PSRAM、USB 是串口还是 OTG、蓝牙是双模还是只有 BLE。</p>
+        <span class="path">models.html · 型号对照</span>
+      </div>
+    </a>
+    <a class="route" href="docs/04-外设与引脚.html">
+      <span class="route__no">02</span>
+      <div>
+        <h3>要接一个外设，怕烧</h3>
+        <p>3.3V 直怼 5V、Flash 占用脚、strapping 脚、只能输入的脚——这几类错误占了新手失败的大多数。</p>
+        <span class="path">docs/04 · 外设与引脚</span>
+      </div>
+    </a>
+    <a class="route" href="docs/91-对接准备-协议与数据帧.html">
+      <span class="route__no">03</span>
+      <div>
+        <h3>要跟电脑或服务器对接</h3>
+        <p>帧格式、CRC、命令表、错误码、MQTT 主题映射都定好了，两端示例代码可以直接跑。</p>
+        <span class="path">docs/91 · 对接协议</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ============ 型号分叉 ============ -->
+<section class="sect">
+  <div class="sect__head">
+    <span class="idx">02</span>
+    <h2>三个型号，三套答案</h2>
+    <a class="more" href="models.html">完整对照表 →</a>
+  </div>
+  <div class="tablewrap">
+    <table class="data sticky-first">
+      <thead>
+        <tr>
+          <th>能力</th>
+          <th>ESP32（经典）</th>
+          <th>ESP32-S3</th>
+          <th>ESP32-C3</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>内核</td><td>双核 Xtensa LX6</td><td>双核 Xtensa LX7</td><td>单核 RISC-V</td></tr>
+        <tr><td>DAC</td><td>有，2 通道 8 位</td><td>无</td><td>无</td></tr>
+        <tr><td>电容触摸</td><td>有，10 通道</td><td>有，14 通道</td><td>无</td></tr>
+        <tr><td>经典蓝牙</td><td>有（A2DP / SPP）</td><td>无，仅 BLE 5.0</td><td>无，仅 BLE 5.0</td></tr>
+        <tr><td>摄像头并口</td><td>无专用，靠取巧</td><td>有 LCD_CAM</td><td>无</td></tr>
+        <tr><td>USB</td><td>仅串口芯片</td><td>USB-Serial + OTG</td><td>USB-Serial/JTAG</td></tr>
+        <tr><td>以太网 MAC</td><td>有，需外接 PHY</td><td>无</td><td>无</td></tr>
+        <tr><td>CAN / TWAI</td><td>有</td><td>无（S3 起移除）</td><td>无</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:13.5px;color:var(--ink-2);margin-top:-8px">
+    表里每一条都要按你手上那块板子的具体型号核实。同系列内部也有差别，比如是否带 PSRAM、
+    Flash 多大、模组用的是哪版芯片。核实方法写在
+    <a href="docs/90-型号差异与核实清单.html">90 号文档</a>。
+  </p>
+</section>
+
+<!-- ============ 能力地图 ============ -->
+<section class="sect">
+  <div class="sect__head">
+    <span class="idx">03</span>
+    <h2>能力分成五层</h2>
+    <a class="more" href="capabilities.html">展开全景 →</a>
+  </div>
+  <div class="tablewrap">
+    <table class="data">
+      <thead>
+        <tr><th>层</th><th>包含什么</th><th>决定因素</th><th>去哪看</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>L1 芯片内生</td>
+          <td>WiFi、BLE、双核调度、硬件定时器、DMA、加密引擎</td>
+          <td>芯片型号定死，改不了</td>
+          <td><a href="docs/说明.html">说明</a></td>
+        </tr>
+        <tr>
+          <td>L2 外设接口</td>
+          <td>GPIO、ADC、I2C、SPI、UART、I2S、PWM、RMT、SDIO</td>
+          <td>引脚数量与复用矩阵</td>
+          <td><a href="docs/04-外设与引脚.html">04</a></td>
+        </tr>
+        <tr>
+          <td>L3 软件栈</td>
+          <td>FreeRTOS、LWIP、NimBLE、mbedTLS、文件系统、OTA</td>
+          <td>SDK 版本，跨版本 API 会变</td>
+          <td><a href="docs/05-FreeRTOS任务模型.html">05</a> · <a href="docs/06-低功耗与OTA.html">06</a></td>
+        </tr>
+        <tr>
+          <td>L4 应用能力</td>
+          <td>摄像头、屏、语音、边缘推理、Mesh、以太网、CAN</td>
+          <td>型号 + 外设 + 内存三者同时满足</td>
+          <td><a href="docs/07-进阶能力清单.html">07</a></td>
+        </tr>
+        <tr>
+          <td>L5 对接</td>
+          <td>串口帧、MQTT、WebSocket、HTTP、TLS</td>
+          <td>你定的协议，芯片基本不设限</td>
+          <td><a href="docs/91-对接准备-协议与数据帧.html">91</a> · <a href="docs/92-上位机最小示例.html">92</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 对接 ============ -->
+<section class="sect">
+  <div class="sect__head">
+    <span class="idx">04</span>
+    <h2>和上位机对接，走三层</h2>
+  </div>
+  <p>
+    第一版不要直接上 MQTT。broker、证书、断线重连会把「第一次跑通」从半小时拉成一整天，
+    而且出错时分不清是协议错还是网络错。串口先把协议跑通，换承载层时 payload 一个字都不用改。
+  </p>
+  <div class="tablewrap">
+    <table class="data">
+      <thead>
+        <tr><th>层</th><th>承载</th><th>什么时候用</th><th>要额外处理</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>L0</td>
+          <td>USB 串口 + 二进制帧</td>
+          <td>第一天就用这个。验证协议、压测、抓日志都在这层完成</td>
+          <td>帧头对齐、CRC 校验、丢字节后重同步</td>
+        </tr>
+        <tr>
+          <td>L1</td>
+          <td>局域网 MQTT / WebSocket / HTTP</td>
+          <td>设备要离开桌面、多台上报、要给手机看</td>
+          <td>QoS 选择、遗嘱消息、离线判定</td>
+        </tr>
+        <tr>
+          <td>L2</td>
+          <td>公网 TLS</td>
+          <td>跨网络、有第三方用户</td>
+          <td>证书有效期、时间同步、OTA 签名</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>帧长这样</h3>
+  <p style="font-size:14.5px;color:var(--ink-2)">
+    10 字节头 + 最多 1024 字节 JSON 载荷。所有多字节字段小端，CRC 覆盖从 VER 到载荷末尾。
+  </p>
+  <div class="codeblock">
+    <div class="codeblock__bar"><span>TEXT</span><button class="codeblock__copy" type="button">复制</button></div>
+<pre><code>A5 5A | VER(1) | TYPE(1) | SEQ(2) | LEN(2) | PAYLOAD(LEN) | CRC16(2)
+ │        │         │         │        │                      │
+ │        │         │         │        │                      └ CCITT-FALSE, 小端
+ │        │         │         │        └ 0..1024，UTF-8 JSON
+ │        │         │         └ 小端，上位机按它匹配 ACK
+ │        │         └ 01遥测 02事件 03命令 04应答 05心跳
+ │        └ 0x01
+ └ 帧头，失配就往后挪一个字节重新找</code></pre>
+  </div>
+  <p style="font-size:13.5px;color:var(--ink-2)">
+    完整字段定义、命令表、9 个错误码、MQTT 主题映射在
+    <a href="docs/91-对接准备-协议与数据帧.html">91 号文档</a>；
+    两端可运行的示例在 <a href="docs/92-上位机最小示例.html">92 号文档</a> 和
+    <code>示例/</code> 目录。
+  </p>
+</section>
+
+<!-- ============ 资源 ============ -->
+<section class="sect">
+  <div class="sect__head">
+    <span class="idx">05</span>
+    <h2>能直接打开的东西</h2>
+    <a class="more" href="resources.html">全部 137 条 →</a>
+  </div>
+  <p>
+    资源库按八类整理：官方文档、文献与规格、开发框架、库与组件、工具链、项目与成品、视频、社区。
+    GitHub 条目带 star 数和最近活动日期，是抓取当天的快照。
+  </p>
+  <div class="tablewrap">
+    <table class="data">
+      <thead><tr><th>分类</th><th>条数</th><th>里面有什么</th></tr></thead>
+      <tbody>
+        <tr><td>官方文档</td><td class="num">8</td><td>ESP-IDF v6.1.1 指南、Arduino 核心文档、MicroPython 快速参考、组件注册中心、开发板原理图</td></tr>
+        <tr><td>文献与规格</td><td class="num">9</td><td>中文版官方指南、CDP 文档平台、datasheet 入口、3 篇 ESP32 专属 arXiv 论文、3 篇被引较高的期刊会议论文</td></tr>
+        <tr><td>开发框架</td><td class="num">11</td><td>ESP-IDF、Arduino 核心、MicroPython、TinyGo、PlatformIO、Rust 的 esp-hal</td></tr>
+        <tr><td>库与组件</td><td class="num">28</td><td>LVGL、TFT_eSPI、ArduinoJson、A2DP、摄像头、语音识别、边缘推理</td></tr>
+        <tr><td>工具链</td><td class="num">12</td><td>esptool、VS Code 插件、OpenOCD、WebSerial 烧录、在线与本地仿真</td></tr>
+        <tr><td>项目与成品</td><td class="num">40</td><td>小智语音助手、ESPHome、Tasmota、Meshtastic、四轴、墨水屏阅读器</td></tr>
+        <tr><td>视频</td><td class="num">23</td><td>B 站中文系列 7 条（748 集合集、官方 IDF 系列等），YouTube 16 条（入门、IDF、FreeRTOS、显示），带播放量</td></tr>
+        <tr><td>社区</td><td class="num">15</td><td>官方论坛、Discord、GitHub Discussions、Reddit×2、Stack Overflow、教程站、Hackaday、中文社区</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:13.5px;color:var(--ink-2)">
+    一栏加起来是 146 而不是 137，因为有些条目同时属于两类（比如 ESPHome 既是框架也是成品固件）。
+    去重后的总数是 137。另有 21 份原始文献的正文已抓进本地库，见
+    <a href="文献库.html">文献库</a>。
+  </p>
+</section>
+
+<!-- ============ 变现 ============ -->
+<section class="sect">
+  <div class="sect__head">
+    <span class="idx">06</span>
+    <h2>学会之后能换成钱吗</h2>
+    <a class="more" href="变现.html">九条路径 →</a>
+  </div>
+  <p>
+    能，但没有一条是靠技术新。这一页把九件事的公开报价、起步条件、首次出单周期摊开写，
+    价格全部来自能点开的报价页，不是我估的。
+  </p>
+  <div class="tablewrap">
+    <table class="data">
+      <thead><tr><th>路径</th><th>首次出单</th><th>真实价格</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>智能家居上门安装</td>
+          <td>1–2 周</td>
+          <td>境外 £225 / $249 / $399 一单</td>
+        </tr>
+        <tr>
+          <td>涂鸦面板定制</td>
+          <td>1–3 周</td>
+          <td>¥2,000 起，实例 ¥3,700–4,750</td>
+        </tr>
+        <tr>
+          <td>嵌入式固件外包</td>
+          <td>2–6 周</td>
+          <td>¥5,000–2 万 / 项目</td>
+        </tr>
+        <tr>
+          <td>整套方案复制</td>
+          <td>3–6 个月</td>
+          <td>¥3–10 万 / 项目</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:13.5px;color:var(--ink-2)">
+    如果只有一周，先做三件事：装一套 Home Assistant、拍一段改造前后、照分项结构写一份自己的报价单。
+    第二步才是关键——客户只关心你做过没有。
+  </p>
+</section>
+
+<!-- ============ 诚实边界 ============ -->
+<section class="sect" id="verified">
+  <div class="sect__head">
+    <span class="idx">07</span>
+    <h2>哪些验过，哪些没验</h2>
+  </div>
+  <div class="tablewrap">
+    <table class="data">
+      <thead><tr><th>项目</th><th>状态</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>帧编解码逻辑</td>
+          <td>已跑通</td>
+          <td>CRC 标准向量、组帧解帧往返、噪声后重同步、CRC 损坏拒收，四项自测全过</td>
+        </tr>
+        <tr>
+          <td>上游版本号</td>
+          <td>已核对</td>
+          <td>三个 SDK 的版本与发布日期取自 GitHub Release</td>
+        </tr>
+        <tr>
+          <td>资源链接</td>
+          <td>已访问</td>
+          <td>逐条打开确认；esp32.com 有机器人验证，脚本抓不到但浏览器正常</td>
+        </tr>
+        <tr>
+          <td>固件 C 代码</td>
+          <td>未编译</td>
+          <td>本机没有 C 编译器，逻辑与已验证的 Python 侧同构，但没有过编译</td>
+        </tr>
+        <tr>
+          <td>烧录与真机运行</td>
+          <td>未实测</td>
+          <td>缺少硬件。所有电流、功耗、帧率数字都标了「未实测」，没有编造</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:13.5px;color:var(--ink-2)">
+    文档正文保留工作笔记原样，包括没解决的疑问和互相矛盾的判断——那些正是需要你回填的地方。
+  </p>
+</section>
+
+</main>
+</div>
+
+<footer class="foot">
+  <span>ESP32 开发能力资料站</span>
+  <span>文档 14 篇 · 资源 137 条 · 文献 21 份</span>
+  <a href="resources.html">资源库</a>
+  <a href="docs/99-术语与索引.html">术语与索引</a>
+</footer>
+
+<script src="assets/site.js"></script>
+<script src="assets/motion.js" defer></script>
+</body>
+</html>

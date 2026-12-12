@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>资源库 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发相关资源的分类索引：官方文档、开发框架、库与组件、工具链、开源项目、视频与社区，标注 star 数与最近活动时间。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <a class="topbar__id" href="index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false" style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav">
+    <a href="index.html">首页</a>
+    <a href="国外.html">国外</a>
+    <a href="创意发明.html">创意发明</a>
+    <a href="变现.html">变现</a>
+    <a href="capabilities.html">能力全景</a>
+    <a href="models.html">型号对照</a>
+    <a href="resources.html" aria-current="page">资源库</a>
+    <a href="文献库.html">文献库</a>
+    <a href="docs/91-对接准备-协议与数据帧.html">对接协议</a>
+    <a href="docs/README.html">文档</a>
+  </nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+
+<div class="shell shell--wide">
+<main id="main">
+
+<section class="hero">
+  <span class="kicker">资源索引</span>
+  <h1>资源库</h1>
+  <p class="lede">
+    这里每一条都是能被打开的东西。GitHub 上的 star 数与最近活动时间取自 GitHub API，
+    抓取于 2026-12-03；其余链接逐条访问确认过。没有取到数字的条目不显示数字，
+    而不是填一个看起来合理的估计。
+  </p>
+  <p class="meta">
+    <span><b>共 <span id="total">0</span> 条</b></span>
+    <span>数据抓取 2026-12-03</span>
+    <span>分类可多选，空选=全部</span>
+  </p>
+</section>
+
+<section class="sect">
+  <div class="sect__head">
+    <span class="idx">01</span>
+    <h2>按分类筛选</h2>
+  </div>
+
+<div class="filters" data-filter aria-label="按分类筛选"></div>
+
+<div class="reslist" id="list"></div>
+<div class="empty" data-empty hidden>这个组合下没有条目。取消一两个分类再试。</div>
+</section>
+
+</main>
+</div>
+
+<footer class="foot">
+  <span>star 数会变，此处的数字只是抓取当时的快照</span>
+  <a href="index.html">返回首页</a>
+  <a href="docs/README.html">文档目录</a>
+</footer>
+
+<script src="assets/resources-data.js"></script>
+<script src="assets/resources-extra.js"></script>
+<script src="assets/zh-resources.js"></script>
+<script src="assets/zh-videos.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // 主数据用人工挑过的清单；extra 由 数据库/export_site.py 从 esp32.db 导出
+  var BASE = window.ESP32_RESOURCES || [];
+  var EXTRA = window.ESP32_RESOURCES_EXTRA || [];
+  // 英文标题的中文用途标签，由 数据库/make_zh_labels.py 生成。
+  // 只补标签不改原标题——仓库名翻成中文就搜不到了。
+  // 视频的中文标题单独一份（人工写的，不是从描述里提炼的）。
+  var ZH = {};
+  var src;
+  for (src in (window.ESP32_ZH_RES || {})) ZH[src] = window.ESP32_ZH_RES[src];
+  for (src in (window.ESP32_ZH_VIDEO || {})) ZH[src] = window.ESP32_ZH_VIDEO[src];
+  var seen = {};
+  var DATA = [];
+  BASE.concat(EXTRA).forEach(function (r) {
+    if (!r || !r.u || seen[r.u]) return;
+    seen[r.u] = 1;
+    DATA.push(r);
+  });
+  var CATS = [
+    ["official",  "官方文档"],
+    ["paper",     "文献与规格"],
+    ["sdk",       "开发框架"],
+    ["lib",       "库与组件"],
+    ["tool",      "工具链"],
+    ["project",   "项目与成品"],
+    ["video",     "视频"],
+    ["community", "社区"]
+  ];
+
+  var LABEL = {};
+  CATS.forEach(function (p) { LABEL[p[0]] = p[1]; });
+
+  /* ---------- 分类计数 ---------- */
+  var count = {};
+  DATA.forEach(function (r) {
+    (r.c || []).forEach(function (c) { count[c] = (count[c] || 0) + 1; });
+  });
+
+  var filters = document.querySelector("[data-filter]");
+  CATS.forEach(function (p) {
+    if (!count[p[0]]) return;
+    var lab = document.createElement("label");
+    lab.innerHTML = '<input type="checkbox" value="' + p[0] + '">' +
+                    p[1] + '<span class="count">' + count[p[0]] + '</span>';
+    filters.appendChild(lab);
+  });
+
+  /* ---------- 列表渲染 ---------- */
+  function host(url) {
+    try { return new URL(url).hostname.replace(/^www\./, ""); }
+    catch (e) { return ""; }
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  var list = document.getElementById("list");
+  var frag = document.createDocumentFragment();
+
+  /* 按分类顺序排，同类内按 star 降序，无 star 的排后面 */
+  var ORDER = {};
+  CATS.forEach(function (p, i) { ORDER[p[0]] = i; });
+
+  function primary(r) {
+    var best = 99;
+    (r.c || []).forEach(function (c) {
+      if (ORDER[c] !== undefined && ORDER[c] < best) best = ORDER[c];
+    });
+    return best;
+  }
+
+  DATA.slice().sort(function (a, b) {
+    var pa = primary(a), pb = primary(b);
+    if (pa !== pb) return pa - pb;
+    return (b.s || 0) - (a.s || 0);
+  }).forEach(function (r) {
+    var el = document.createElement("article");
+    el.className = "res";
+    el.setAttribute("data-cat", (r.c || []).join(","));
+
+    var zh = ZH[r.t] || "";
+    // 中文标题已经承担了「这是什么」，描述里重复的首句就剥掉，
+    // 否则一条目里同一句话出现两次。
+    var desc = r.d || "";
+    if (zh) {
+      var core = zh.replace(/…$/, "");
+      if (desc.indexOf(core) === 0) {
+        var rest = desc.slice(core.length);
+        // 如果切点不在句号上，剩下的就是半句（例如标题截到「LVGL、MQTT」，
+        // 剩下的「Firebase 都有。」单独看没有主语）。
+        // 这种情况把残余的第一句一起丢掉，从下一个完整句开始。
+        if (rest.charAt(0) !== "。") {
+          var dot = rest.indexOf("。");
+          if (dot >= 0) rest = rest.slice(dot + 1);
+        }
+        desc = rest.replace(/^[。，、；：\s]+/, "");
+      }
+    }
+    var pills = (r.c || []).map(function (c) {
+      return '<span class="pill">' + esc(LABEL[c] || c) + "</span>";
+    }).join(" ");
+
+    if (r.zh) pills += ' <span class="pill pill--zh">中文</span>';
+    if (r.arch) pills += ' <span class="pill pill--dead">已归档</span>';
+
+    var side = "";
+    if (r.s) {
+      side += '<span class="stars">star ' + r.s.toLocaleString("en-US") + "</span>";
+    }
+    if (r.v) {
+      side += '<span class="stars">' + r.v.toLocaleString("en-US") + " 次播放</span>";
+    }
+    if (r.a) {
+      side += '<span class="date">' + esc(r.a) + "</span>";
+    }
+
+    el.innerHTML =
+      '<div class="res__main">' +
+        '<div class="res__title"><a href="' + esc(r.u) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(zh || r.t) + "</a> " + pills + "</div>" +
+        (zh ? '<span class="res__orig" title="原始名称，便于搜索与对照">' + esc(r.t) + "</span>" : "") +
+        '<p class="res__desc">' + esc(desc) + "</p>" +
+        '<span class="res__host">' + esc(host(r.u)) + "</span>" +
+      "</div>" +
+      '<div class="res__side">' + side + "</div>";
+
+    frag.appendChild(el);
+  });
+
+  list.appendChild(frag);
+
+  /* ---------- 计数器 ---------- */
+  var totalEl = document.getElementById("total");
+  if (totalEl) totalEl.textContent = DATA.length;
+  var shown = document.createElement("span");
+  shown.setAttribute("data-shown", "");
+  shown.style.marginLeft = "auto";
+  shown.style.fontFamily = "var(--font-mono)";
+  shown.style.fontSize = "12px";
+  shown.style.color = "var(--ink-3)";
+  filters.appendChild(shown);
+})();
+</script>
+<script src="assets/site.js"></script>
+<script src="assets/motion.js" defer></script>
+</body>
+</html>

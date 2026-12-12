@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLE 蓝牙 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发能力：BLE 蓝牙">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="topbar__id" href="../index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false"
+          style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav"><a href="../index.html">首页</a><a href="../国外.html">国外</a><a href="../创意发明.html">创意发明</a><a href="../变现.html">变现</a><a href="../capabilities.html">能力全景</a><a href="../models.html">型号对照</a><a href="../resources.html">资源库</a><a href="../文献库.html">文献库</a><a href="../docs/91-对接准备-协议与数据帧.html">对接协议</a></nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+<div class="sidebar__group">
+<p class="sidebar__label">本页</p>
+<a href="#1-先搞清一个分叉-经典蓝牙-vs-ble" style="padding-left:0px">1. 先搞清一个分叉：经典蓝牙 vs BLE</a>
+<a href="#2-ble-的角色模型-必须先理解这个才能写代码" style="padding-left:0px">2. BLE 的角色模型（必须先理解这个才能写代码）</a>
+<a href="#3-协议栈选型-nimble-还是-bluedroid" style="padding-left:0px">3. 协议栈选型：NimBLE 还是 Bluedroid</a>
+<a href="#4-最小-gatt-服务端-esp32-当外设" style="padding-left:0px">4. 最小 GATT 服务端（ESP32 当外设）</a>
+<a href="#5-ble-配网流程-产品常用" style="padding-left:0px">5. BLE 配网流程（产品常用）</a>
+<a href="#6-ble-与-wifi-共存" style="padding-left:0px">6. BLE 与 WiFi 共存</a>
+<a href="#7-ble-吞吐-定性" style="padding-left:0px">7. BLE 吞吐（定性）</a>
+<a href="#8-失败模式" style="padding-left:0px">8. 失败模式</a>
+<a href="#9-核实清单" style="padding-left:0px">9. 核实清单</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">概览</p>
+<a href="README.html">从这里开始</a>
+<a href="说明.html">这块板子能做什么</a>
+<a href="报告.html">评估报告：优先级与风险</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">核心能力</p>
+<a href="01-开发环境与烧录.html">开发环境与烧录</a>
+<a href="02-WiFi与网络.html">WiFi 与网络</a>
+<a href="03-BLE蓝牙.html" class="is-current">BLE 蓝牙</a>
+<a href="04-外设与引脚.html">外设与引脚</a>
+<a href="05-FreeRTOS任务模型.html">FreeRTOS 任务模型</a>
+<a href="06-低功耗与OTA.html">低功耗与 OTA</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">选型与对接</p>
+<a href="07-进阶能力清单.html">进阶能力清单</a>
+<a href="90-型号差异与核实清单.html">型号差异与核实</a>
+<a href="91-对接准备-协议与数据帧.html">对接协议与数据帧</a>
+<a href="92-上位机最小示例.html">上位机最小示例</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">参考</p>
+<a href="99-术语与索引.html">术语与索引</a>
+</div>
+</nav>
+<main id="main">
+<article class="read">
+<div class="docstatus"><span class="docstatus__label">本文可信度</span><span class="state state--no">未验证 2 处</span><span class="docstatus__hint">标注保留在正文原处，未做合并或删改</span></div>
+<h1 id="03-ble-蓝牙能力">03 · BLE 蓝牙能力</h1>
+<blockquote><p>WiFi 连不上路由器时，BLE 是最近的通信通道；它也是手机调试的最快入口。</p></blockquote>
+<hr>
+<h2 id="1-先搞清一个分叉-经典蓝牙-vs-ble">1. 先搞清一个分叉：经典蓝牙 vs BLE</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th></th>
+<th>经典蓝牙（BR/EDR）</th>
+<th>BLE（低功耗）</th>
+</tr></thead><tbody>
+<tr>
+<td>用途</td>
+<td>音频、串口透传（SPP）</td>
+<td>传感器、配网、低速率数据</td>
+</tr>
+<tr>
+<td>经典 ESP32</td>
+<td><strong>两者都有</strong></td>
+<td>有</td>
+</tr>
+<tr>
+<td>ESP32-S3</td>
+<td><strong>没有</strong></td>
+<td>有（BLE 5.0）</td>
+</tr>
+<tr>
+<td>ESP32-C3</td>
+<td><strong>没有</strong></td>
+<td>有（BLE 5.0）</td>
+</tr>
+<tr>
+<td>ESP32-C6/H2</td>
+<td>没有</td>
+<td>有（且支持 802.15.4）</td>
+</tr>
+</tbody></table></div>
+<p>→ <strong>如果你要做蓝牙音频（A2DP）或经典 SPP 串口透传，只有经典 ESP32 能做。</strong> → 只做数据通信，三个型号都行，统一用 BLE。</p>
+<hr>
+<h2 id="2-ble-的角色模型-必须先理解这个才能写代码">2. BLE 的角色模型（必须先理解这个才能写代码）</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>┌─────────────┐         ┌─────────────┐
+│  Central    │  连接→  │  Peripheral │
+│ （手机/上位机）│         │  （ESP32）  │
+└─────────────┘         └─────────────┘
+        ↓ 读/写/订阅            ↓ 提供数据
+   ┌──────────────────────────────────┐
+   │  GATT 表（Profile）               │
+   │   Service（服务，UUID 标识）        │
+   │     └ Characteristic（特征值）     │
+   │          ├ value（数据本体）        │
+   │          ├ properties（读/写/通知） │
+   │          └ Descriptor（描述符）     │
+   └──────────────────────────────────┘</code></pre></div>
+<p><strong>关键概念</strong>：</p>
+<ul><li><strong>Service</strong>：一类功能的容器，用 UUID 标识（16 位短 UUID 或 128 位自定义 UUID）</li><li><strong>Characteristic</strong>：真正的数据项。有"属性"决定能做什么：<code>READ</code> / <code>WRITE</code> / <code>WRITE_NO_RSP</code> / <code>NOTIFY</code> / <code>INDICATE</code></li><li><strong>Notify vs Indicate</strong>：Notify 不等确认（快、可能丢），Indicate 等确认（可靠、慢）</li><li><strong>MTU</strong>：单包最大字节数。默认 23（实际可用 20 字节 payload），协商后可到 247 或更大（视对端）</li></ul>
+<p><strong>新手最常错的一点</strong>：以为 BLE 是"流式管道"。<strong>不是</strong>。它是"读写一个个特征值"，超过 MTU 的数据要自己分包。</p>
+<hr>
+<h2 id="3-协议栈选型-nimble-还是-bluedroid">3. 协议栈选型：NimBLE 还是 Bluedroid</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th></th>
+<th><strong>NimBLE</strong>（推荐）</th>
+<th>Bluedroid</th>
+</tr></thead><tbody>
+<tr>
+<td>Flash 占用</td>
+<td>小</td>
+<td>大</td>
+</tr>
+<tr>
+<td>RAM 占用</td>
+<td>小</td>
+<td>大</td>
+</tr>
+<tr>
+<td>API 风格</td>
+<td>更简洁</td>
+<td>更接近经典蓝牙</td>
+</tr>
+<tr>
+<td>经典蓝牙支持</td>
+<td>无</td>
+<td><strong>有</strong>（需要 A2DP/SPP 时必选）</td>
+</tr>
+<tr>
+<td>建议</td>
+<td>是 默认用它</td>
+<td>只在需要经典蓝牙时用</td>
+</tr>
+</tbody></table></div>
+<p>menuconfig 里切换：<code>Component config → Bluetooth → Host</code>。</p>
+<hr>
+<h2 id="4-最小-gatt-服务端-esp32-当外设">4. 最小 GATT 服务端（ESP32 当外设）</h2>
+<p>场景：ESP32 提供一个"传感器数据"服务，手机订阅后持续收数据。</p>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>/* 自定义 128 位 UUID（示例值，实际项目请自定，勿与公开服务冲突） */
+#define SVC_UUID   0x00FF   /* 16 位简化写法示意 */
+#define CHR_DATA   0x00A1
+#define CHR_CMD    0x00A2
+
+/* 1. 初始化 */
+esp_nimble_hci_and_controller_init();
+nimble_port_init();
+ble_hs_cfg.sync_cb = on_sync;              /* 协议栈就绪回调 */
+
+/* 2. 注册 GATT 服务：一个 Service 下挂两个 Characteristic */
+static const struct ble_gatt_svc_def gatt_svcs[] = {
+    {
+        .type = BLE_GATT_SVC_TYPE_PRIMARY,
+        .uuid = BLE_UUID16_DECLARE(SVC_UUID),
+        .characteristics = (struct ble_gatt_chr_def[]) {
+            {   /* 数据特征：只读 + 通知 */
+                .uuid      = BLE_UUID16_DECLARE(CHR_DATA),
+                .access_cb = on_read_data,
+                .flags     = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY,
+            },
+            {   /* 命令特征：可写 */
+                .uuid      = BLE_UUID16_DECLARE(CHR_CMD),
+                .access_cb = on_write_cmd,
+                .flags     = BLE_GATT_CHR_F_WRITE,
+            },
+            { 0 }
+        },
+    },
+    { 0 }
+};
+
+/* 3. 主动推送（Notify）：在有连接、且客户端订阅后调用 */
+void push_data(const uint8_t *buf, uint16_t len)
+{
+    struct os_mbuf *om = ble_hs_mbuf_from_flat(buf, len);
+    ble_gatts_notify_custom(conn_handle, data_val_handle, om);
+}</code></pre></div>
+<p><strong>必须处理的三件事</strong>：</p>
+<ol><li><strong><code>MTU 协商</code></strong>：连接后先 <code>ble_att_set_preferred_mtu(247)</code>，对端同意后 <code>ble_att_mtu(conn)</code> 取实际值。通知前按实际 MTU 分包。</li><li><strong>订阅状态</strong>：客户端没订阅（没写 CCCD）时发 Notify 是<strong>无效的</strong>，要在 <code>on_subscribe</code> 回调里记标志。</li><li><strong>连接参数协商</strong>：默认参数可能延迟很大（几百 ms）。做实时控制要请求更短的 connection interval，但不是所有手机都接受。</li></ol>
+<hr>
+<h2 id="5-ble-配网流程-产品常用">5. BLE 配网流程（产品常用）</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>1. ESP32 广播，名称形如 &quot;PROV_[MAC后4位]&quot;
+2. 手机 App 扫描并连接
+3. App 通过 &quot;配网服务&quot; 特征值写入：SSID + 密码（通常用 JSON 或 TLV）
+4. ESP32 收到 → 尝试连 WiFi → 结果（成功/失败/错误码）通过 Notify 回传
+5. 成功后关闭广播，转入正常业务</code></pre></div>
+<p>IDF 的 <code>wifi_provisioning</code> 组件已把这一套（含安全握手、加密传输）实现好了，<strong>不要自己从零写配网协议</strong>。</p>
+<hr>
+<h2 id="6-ble-与-wifi-共存">6. BLE 与 WiFi 共存</h2>
+<p>两者共用 2.4GHz 射频，同时开时必须靠<strong>共存机制</strong>调度：</p>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>// menuconfig: Component config → Bluetooth → 
+//   Enable BLE/WiFi coexistence 打开</code></pre></div>
+<p><strong>实际影响</strong>（定性）：</p>
+<ul><li>WiFi 吞吐下降</li><li>BLE 连接事件可能被推迟，出现偶发延迟尖峰</li><li>两者都在高负载时，BLE 丢包率上升</li></ul>
+<p><strong>建议</strong>：如果只是"配网时用 BLE、正常跑用 WiFi"，配网完成后<strong>关掉 BLE 协议栈</strong>释放资源（<code>esp_bt_controller_disable()</code> / NimBLE deinit），这是最省心的做法。</p>
+<hr>
+<h2 id="7-ble-吞吐-定性">7. BLE 吞吐（定性）</h2>
+<ul><li><strong>理论</strong>：BLE 5.0 在 2M PHY 下物理层速率更高，但应用层受 MTU、连接间隔、包数限制</li><li><strong>实际</strong>：几十 KB/s 量级，远低于 WiFi</li><li><strong>提升手段</strong>：协商大 MTU、用 <code>WRITE_NO_RSP</code>、请求短连接间隔、用 2M PHY</li></ul>
+<blockquote><p>注意 具体 KB/s 数值<strong>未实测</strong>，不给数字。做带宽规划前必须自己测。</p></blockquote>
+<p><strong>什么时候不该用 BLE 传数据</strong>：要传图片、音频、大文件 → 用 WiFi。BLE 适合"小、慢、省电"。</p>
+<hr>
+<h2 id="8-失败模式">8. 失败模式</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>现象</th>
+<th>原因</th>
+<th>动作</th>
+</tr></thead><tbody>
+<tr>
+<td>手机搜不到设备</td>
+<td>没启动广播 / 广播名太长 / 已被连接</td>
+<td>检查 <code>ble_gap_adv_start</code>；断开后重新广播</td>
+</tr>
+<tr>
+<td>连上就断</td>
+<td>连接参数不兼容 / 任务栈太小</td>
+<td>加大 host 任务栈；用默认参数先测</td>
+</tr>
+<tr>
+<td>Notify 收不到</td>
+<td>客户端没订阅 / MTU 太小 / handle 错</td>
+<td>查 CCCD 写入；打印实际 MTU</td>
+</tr>
+<tr>
+<td>数据错位</td>
+<td>超过 MTU 没分包</td>
+<td>按 <code>ble_att_mtu()</code> 分片</td>
+</tr>
+<tr>
+<td>与 WiFi 同开时丢包</td>
+<td>共存调度冲突</td>
+<td>打开 coexistence；或分时使用</td>
+</tr>
+<tr>
+<td>iOS 连不上</td>
+<td>广播包格式 / 需要绑定</td>
+<td>检查 advertising data 是否超 31 字节</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="9-核实清单">9. 核实清单</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>状态</th>
+</tr></thead><tbody>
+<tr>
+<td>各型号 BT Classic 有无</td>
+<td>注意 通用认知，需按型号 datasheet 复核</td>
+</tr>
+<tr>
+<td>BLE 版本（4.2/5.0）</td>
+<td>注意 需按型号核实</td>
+</tr>
+<tr>
+<td>API 函数名</td>
+<td>注意 NimBLE API 随 IDF 版本有变动，以实际头文件为准</td>
+</tr>
+<tr>
+<td>吞吐/延迟</td>
+<td>否 <span class="state state--no">未实测</span></td>
+</tr>
+<tr>
+<td>MTU 上限</td>
+<td>注意 取决于对端与配置，非固定值</td>
+</tr>
+</tbody></table></div>
+</article>
+</main>
+</div>
+<footer class="foot">
+  <span>文档正文为工作笔记原件，保留原始判断与未核实标记</span>
+  <a href="../index.html">返回首页</a>
+  <a href="../resources.html">资源库</a>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

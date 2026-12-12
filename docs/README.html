@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从这里开始 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发能力：从这里开始">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="topbar__id" href="../index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false"
+          style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav"><a href="../index.html">首页</a><a href="../国外.html">国外</a><a href="../创意发明.html">创意发明</a><a href="../变现.html">变现</a><a href="../capabilities.html">能力全景</a><a href="../models.html">型号对照</a><a href="../resources.html">资源库</a><a href="../文献库.html">文献库</a><a href="../docs/91-对接准备-协议与数据帧.html">对接协议</a></nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+<div class="sidebar__group">
+<p class="sidebar__label">本页</p>
+<a href="#15-秒结论" style="padding-left:0px">15 秒结论</a>
+<a href="#怎么读" style="padding-left:0px">怎么读</a>
+<a href="#目录结构" style="padding-left:0px">目录结构</a>
+<a href="#已验证-vs-未验证" style="padding-left:0px">已验证 vs 未验证</a>
+<a href="#最短可用路径-3-步" style="padding-left:0px">最短可用路径（3 步）</a>
+<a href="#约定与免责" style="padding-left:0px">约定与免责</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">概览</p>
+<a href="README.html" class="is-current">从这里开始</a>
+<a href="说明.html">这块板子能做什么</a>
+<a href="报告.html">评估报告：优先级与风险</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">核心能力</p>
+<a href="01-开发环境与烧录.html">开发环境与烧录</a>
+<a href="02-WiFi与网络.html">WiFi 与网络</a>
+<a href="03-BLE蓝牙.html">BLE 蓝牙</a>
+<a href="04-外设与引脚.html">外设与引脚</a>
+<a href="05-FreeRTOS任务模型.html">FreeRTOS 任务模型</a>
+<a href="06-低功耗与OTA.html">低功耗与 OTA</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">选型与对接</p>
+<a href="07-进阶能力清单.html">进阶能力清单</a>
+<a href="90-型号差异与核实清单.html">型号差异与核实</a>
+<a href="91-对接准备-协议与数据帧.html">对接协议与数据帧</a>
+<a href="92-上位机最小示例.html">上位机最小示例</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">参考</p>
+<a href="99-术语与索引.html">术语与索引</a>
+</div>
+</nav>
+<main id="main">
+<article class="read">
+<div class="docstatus"><span class="docstatus__label">本文可信度</span><span class="state state--yes">已验证 4 处</span><span class="state state--no">未验证 3 处</span><span class="docstatus__hint">标注保留在正文原处，未做合并或删改</span></div>
+<h1 id="esp32-开发能力资料包">ESP32 开发能力资料包</h1>
+<blockquote><p>对象：手上有一块 ESP-32 系列开发板（具体型号待确认） 目标：搞清楚它<strong>全部能做的开发功能</strong>，并做好<strong>与上位机/系统对接</strong>的准备 版本基线：ESP-IDF v6.1.1 · arduino-esp32 4.0.0 · MicroPython v1.29.0（均已在 2026-12-03 核对上游 Release）</p></blockquote>
+<p><strong>网页版</strong>：<a href="../../site/index.html"><code>site/index.html</code></a> —— 双击即可打开，含能力全景、型号对照、113 条资源索引。 下面这些 Markdown 是内容原件，网页由它们生成（<code>site/build_docs.py</code>）。</p>
+<hr>
+<h2 id="15-秒结论">15 秒结论</h2>
+<ol><li><strong>ESP32 不是"一块单片机"，是一个带 WiFi + BLE 的 SoC 家族</strong>。同一份代码在 ESP32 / S3 / C3 之间并不能直接互跑，差异集中在：核架构、DAC 有无、触摸有无、摄像头接口、USB OTG、以太网 MAC、双核。</li><li><strong>能做的事分五层</strong>：① 联网（WiFi/BLE/ESP-NOW）② 驱动外设（GPIO/UART/I2C/SPI/PWM/ADC/I2S）③ 跑并发（FreeRTOS）④ 省电与远程升级（sleep + OTA）⑤ 进阶（摄像头/屏幕/语音/边缘AI/Mesh/以太网/CAN）。</li><li><strong>对接不要一上来就上 MQTT</strong>。先用 <strong>USB 串口 + 二进制帧</strong> 打通（当天可通、可抓包、可回放），协议内 payload 用 JSON；以后换 MQTT/WebSocket 只换承载层，payload 不动。</li><li><strong>最大的坑不在代码，在硬件</strong>：供电不足（WiFi 发射瞬间掉压复位）、3.3V 电平直怼 5V 器件、引脚复用冲突（Flash 占脚 / Strapping 脚 / 仅输入脚）。这三条占新手失败原因的绝大多数。</li></ol>
+<hr>
+<h2 id="怎么读">怎么读</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>你想干什么</th>
+<th>直接读</th>
+</tr></thead><tbody>
+<tr>
+<td>先搞清"这是什么、能干什么、不能干什么"</td>
+<td><a href="说明.html">说明.md</a></td>
+</tr>
+<tr>
+<td>看评估结论、优先级、风险、行动清单</td>
+<td><a href="报告.html">报告.md</a></td>
+</tr>
+<tr>
+<td>板子插上电脑，第一次点灯</td>
+<td><a href="01-开发环境与烧录.html">01-开发环境与烧录.md</a></td>
+</tr>
+<tr>
+<td>连 WiFi、发数据出去</td>
+<td><a href="02-WiFi与网络.html">02-WiFi与网络.md</a></td>
+</tr>
+<tr>
+<td>手机连它 / 无网络短距通信</td>
+<td><a href="03-BLE蓝牙.html">03-BLE蓝牙.md</a></td>
+</tr>
+<tr>
+<td>接传感器、屏幕、继电器</td>
+<td><a href="04-外设与引脚.html">04-外设与引脚.md</a></td>
+</tr>
+<tr>
+<td>写不卡的代码</td>
+<td><a href="05-FreeRTOS任务模型.html">05-FreeRTOS任务模型.md</a></td>
+</tr>
+<tr>
+<td>电池供电、远程升级固件</td>
+<td><a href="06-低功耗与OTA.html">06-低功耗与OTA.md</a></td>
+</tr>
+<tr>
+<td>摄像头/语音/AI/组网/CAN</td>
+<td><a href="07-进阶能力清单.html">07-进阶能力清单.md</a></td>
+</tr>
+<tr>
+<td><strong>确认我这块板到底有哪些能力</strong></td>
+<td><a href="90-型号差异与核实清单.html">90-型号差异与核实清单.md</a></td>
+</tr>
+<tr>
+<td><strong>和上位机对接：协议怎么写</strong></td>
+<td><a href="91-对接准备-协议与数据帧.html">91-对接准备-协议与数据帧.md</a></td>
+</tr>
+<tr>
+<td><strong>上位机侧代码，能直接跑</strong></td>
+<td><a href="92-上位机最小示例.html">92-上位机最小示例.md</a> · <a href="../../示例/">示例/</a></td>
+</tr>
+<tr>
+<td>查词</td>
+<td><a href="99-术语与索引.html">99-术语与索引.md</a></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="目录结构">目录结构</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>ESP32开发能力/
+├── README.md                     ← 你在这里
+├── 说明.md                        能力总览：能做什么 / 不能做什么 / 边界
+├── 报告.md                        评估报告：矩阵、优先级、风险、行动
+├── 01-开发环境与烧录.md           三套 SDK + 烧录 + 报错决策树
+├── 02-WiFi与网络.md               STA/AP/配网/MQTT/HTTP/WebSocket/mDNS
+├── 03-BLE蓝牙.md                  GATT 服务端与客户端、配网、吞吐
+├── 04-外设与引脚.md               接口全家桶 + 引脚占用陷阱
+├── 05-FreeRTOS任务模型.md         任务/队列/事件组/看门狗/双核
+├── 06-低功耗与OTA.md              sleep 模式 + 双分区 OTA 与回滚
+├── 07-进阶能力清单.md             摄像头/屏幕/语音/边缘AI/Mesh/以太网/CAN
+├── 90-型号差异与核实清单.md       ⭐ 所有&quot;需按型号核实&quot;项的收敛点
+├── 91-对接准备-协议与数据帧.md     ⭐ 帧格式、命令表、错误码、三级承载
+├── 92-上位机最小示例.md            ⭐ Windows 侧 Python/Node 可直接跑
+├── 99-术语与索引.md
+├── site/                          ← 网页版（双击 index.html 打开）
+│   ├── index.html                 首页：入门路径、型号分叉、能力五层、对接三层
+│   ├── 国外.html                  国外前沿科技 / 发明 / 小创意 / 私人定制 / 最新思路
+│   ├── capabilities.html          能力全景：六类能力 + 做不到的事 + 按需求反查
+│   ├── models.html                型号对照：七款速查表（点开看实拍图与详情）+ 商品名解读
+│   ├── resources.html             资源库：137 条，八类筛选，带 star 数与播放量
+│   ├── 变现.html                  九条变现路径，公开报价与平台挂单实证
+│   ├── 文献库.html                 21 份文献，正文已入库（数据库生成）
+│   ├── docs/                      上面 14 篇 Markdown 生成的网页
+│   ├── assets/                    style.css / site.js / 两份资源数据 / img 七张实拍图
+│   ├── build_docs.py              Markdown → docs/*.html
+│   └── README.md                  站点说明与验证记录
+├── 数据库/                         ← 文献与资源的本地库
+│   ├── esp32.db                   SQLite：资源 113、视频 16、社区 12、文献 21
+│   ├── build_db.py                建表 + 灌数据 + 链接探测
+│   ├── scrape_docs.py             抓文献正文（arXiv 全文 / DOI 摘要 / 乐鑫 PDF）
+│   ├── export_site.py             视频与社区 → site/assets/resources-extra.js
+│   ├── export_lit_page.py         文献 → site/文献库.html
+│   ├── README.md                  表结构、查询示例、抓取方式的局限
+│   ├── _lib/                      pypdf（装在项目内，不动系统 Python）
+│   └── 文献/
+│       ├── pdf/                   10 份官方 PDF 原件，约 42 MB
+│       └── txt/                   pypdf 抽出的文字
+└── 示例/
+    ├── esp32_frame.h              固件侧帧协议实现（头文件）
+    ├── esp32_frame.c              固件侧帧协议实现
+    ├── app_main_demo.c            IDF 工程主文件：采集+帧收发+心跳
+    ├── host_serial.py             上位机：串口侧收发与压测
+    ├── host_mqtt.py               上位机：MQTT 侧订阅与下发
+    └── 自测记录-20261203.log      已跑通的自测输出（协议编解码 4/4 通过）</code></pre></div>
+<hr>
+<h2 id="已验证-vs-未验证">已验证 vs 未验证</h2>
+<p><strong>已实测跑通</strong>（本机执行，有日志为证）：</p>
+<ul><li><code>host_serial.py --selftest</code> 四项全过：CRC 标准向量 <code>0x29B1</code>、组帧/解帧往返、<strong>前置噪声后重同步</strong>、CRC 损坏被拒收</li><li><code>host_mqtt.py</code> / <code>host_serial.py</code> 通过 <code>py_compile</code> 语法检查</li></ul>
+<p><strong>未验证</strong>（需要你有硬件才能完成）：</p>
+<ul><li>C 侧 <code>esp32_frame.c</code> / <code>app_main_demo.c</code> —— 本机无 C 编译器，未编译；逻辑与已验证的 Python 实现同构</li><li>烧录、真机运行、端到端互通、功耗实测</li></ul>
+<blockquote><p>自测过程中修掉了一个真实缺陷：重同步时会把缓冲区末尾那个孤立的 <code>0xA5</code> 一起丢掉，导致逐字节喂入时永远同步不上。C 与 Python 两侧都已修正，Python 侧已回归验证。</p></blockquote>
+<hr>
+<h2 id="最短可用路径-3-步">最短可用路径（3 步）</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>bash</span><button class="codeblock__copy" type="button">复制</button></div><pre><code># 1. 装工具链（Windows，EIM 是官方推荐方式）
+eim install -i v6.1.1
+
+# 2. 拿模板工程，选目标芯片（把 esp32 换成 esp32s3 / esp32c3）
+idf.py create-project hello
+cd hello
+idf.py set-target esp32
+idf.py build flash monitor</code></pre></div>
+<p>看到串口滚出 <code>Hello world!</code> 且每 10 秒打印一次 <code>restarting in ...</code>，说明链路通了。 接着跳到 <a href="91-对接准备-协议与数据帧.html">91-对接准备-协议与数据帧.md</a>，把 <code>示例/</code> 里三份代码拿走用。</p>
+<hr>
+<h2 id="约定与免责">约定与免责</h2>
+<ul><li>文中所有<strong>电参数、引脚数量、电流数值</strong>都标注了置信度。标 <code>需核实</code> 的，一律以你手上型号的 datasheet 为准，本文不给"看起来对"的数字。</li><li>文中 <code>[占位符]</code> 形式的内容（如 <code>[TARGET_HOST]</code>、<code>[WIFI_SSID]</code>）需要你替换成实际值。</li><li>本包内所有代码<strong>未在真机上编译烧录过</strong>，属于"可直接用但需自测"的交付物；每条命令都注明了预期输出，方便你判断成功与否。</li></ul>
+</article>
+</main>
+</div>
+<footer class="foot">
+  <span>文档正文为工作笔记原件，保留原始判断与未核实标记</span>
+  <a href="../index.html">返回首页</a>
+  <a href="../resources.html">资源库</a>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

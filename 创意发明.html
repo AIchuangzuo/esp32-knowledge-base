@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>创意发明 · 国内外最新消息 · ESP32 开发能力</title>
+<meta name="description" content="国内外创意、发明、自制硬件与开源项目的最新消息汇总：Hackaday、Adafruit、New Atlas、IEEE Spectrum、Core77、Designboom、IT之家、极客公园、量子位等 15 个源（只收 45 天内的条目），按国内/国外分组，标注来源与日期。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <a class="topbar__id" href="index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false" style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav">
+    <a href="index.html">首页</a>
+    <a href="国外.html">国外</a>
+    <a href="创意发明.html" aria-current="page">创意发明</a>
+    <a href="变现.html">变现</a>
+    <a href="capabilities.html">能力全景</a>
+    <a href="models.html">型号对照</a>
+    <a href="resources.html">资源库</a>
+    <a href="文献库.html">文献库</a>
+    <a href="docs/91-对接准备-协议与数据帧.html">对接协议</a>
+    <a href="docs/README.html">文档</a>
+  </nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+
+<div class="shell shell--wide">
+<main id="main">
+
+<section class="hero">
+  <span class="kicker">消息流</span>
+  <h1>创意发明 · 国内外最新消息</h1>
+  <p class="lede">
+    国内外「有人做出了新东西」的最新消息：自制硬件、开源项目、新发明、概念设计。
+    每条都指向原文，标注来源与日期，不做二次改写——摘要取自源站自己的描述，
+    标题给中文，原始英文标题跟在下面一行小字里，两样都在，搜原文也搜得到。
+  </p>
+  <p class="meta">
+    <span><b>共 <span id="total">0</span> 条</b></span>
+    <span>国内 <span id="cn">0</span> / 国外 <span id="en">0</span></span>
+    <span>抓取于 <span id="gen">—</span></span>
+    <span><span id="src">0</span> 个源</span>
+  </p>
+</section>
+
+<div class="note note--warn">
+  <span class="note__label">这一页的边界</span>
+  <b>不是全网搜索</b>，是配置的 15 个 RSS 源里当前有内容的那些的快照——抓一次换一次，只收 45 天内的条目，所以有些源某天没有新内容就不出现，上面「N 个源」显示的是当天真正出了内容的源数。
+  国外源是创客与设计类垂直站点（Hackaday、Adafruit、Core77、New Atlas 等），选题本身就对口；
+  国内没有对应的公开 RSS——创客内容基本沉淀在公众号、B 站、立创开源硬件平台，都取不到，
+  所以国内条目是从 IT之家、极客公园、量子位这类科技媒体里按键词筛出来的，
+  <b>量少且难免有偏差</b>，当作「最近有什么」的线索用，别当权威清单。
+</div>
+
+<section class="sect"><div class="sect__head"><span class="idx">01</span><h2>最新消息</h2></div>
+
+<div class="filters" data-filter aria-label="按地区筛选"></div>
+
+<div class="reslist" id="list"></div>
+<div class="empty" data-empty hidden>这个筛选下没有条目。重新抓一次试试。</div>
+
+</section>
+
+</main>
+</div>
+
+<footer class="foot">
+  <span>由 数据库/fetch_news.py 从各源 RSS 抓取生成；消息会过时，以原文为准</span>
+  <a href="index.html">返回首页</a>
+  <a href="国外.html">国外站点</a>
+  <a href="resources.html">资源库</a>
+</footer>
+
+<script src="assets/news-data.js"></script>
+<script src="assets/zh-news.js"></script>
+<script src="assets/zh-news-sum.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var NEWS = window.ESP32_NEWS || { items: [], total: 0, generated: "", sources: 0 };
+  // 中文对照表：键是原始英文标题。没有译文的条目按原文显示，不编造。
+  var ZH = window.ESP32_ZH_NEWS || {};
+  // 摘要的中文译本。没有译文时按原文显示，不编造。
+  var ZHS = window.ESP32_ZH_NEWS_SUM || {};
+  var DATA = NEWS.items || [];
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function host(url) {
+    try { return new URL(url).hostname.replace(/^www\./, ""); }
+    catch (e) { return ""; }
+  }
+
+  /* ---------- 计数 ---------- */
+  var cn = DATA.filter(function (r) { return r.r === "国内"; }).length;
+  var en = DATA.length - cn;
+  document.getElementById("total").textContent = DATA.length;
+  document.getElementById("cn").textContent = cn;
+  document.getElementById("en").textContent = en;
+  document.getElementById("gen").textContent = NEWS.generated || "—";
+  document.getElementById("src").textContent = NEWS.sources || "—";
+
+  /* ---------- 筛选按钮 ---------- */
+  var GROUPS = [["all", "全部", DATA.length], ["cn", "国内", cn], ["en", "国外", en]];
+  var filters = document.querySelector("[data-filter]");
+  GROUPS.forEach(function (g, i) {
+    if (!g[2]) return;                       // 空组不显示
+    var lab = document.createElement("label");
+    lab.innerHTML = '<input type="checkbox" value="' + g[0] + '"' +
+                    (i === 0 ? " checked" : "") + ">" + g[1] +
+                    '<span class="count">' + g[2] + "</span>";
+    filters.appendChild(lab);
+  });
+
+  /* ---------- 列表 ---------- */
+  var list = document.getElementById("list");
+  var frag = document.createDocumentFragment();
+
+  DATA.forEach(function (r) {
+    var el = document.createElement("article");
+    el.className = "res";
+    el.setAttribute("data-region", r.r === "国内" ? "cn" : "en");
+
+    el.innerHTML =
+      '<div class="res__main">' +
+        '<div class="res__title">' +
+          '<a href="' + esc(r.u) + '" target="_blank" rel="noopener noreferrer">' +
+            esc(ZH[r.t] || r.t) + "</a> " +
+          '<span class="pill">' + esc(r.s) + "</span> " +
+          '<span class="pill">' + esc(r.r) + "</span>" +
+        "</div>" +
+        (ZH[r.t] ? '<span class="res__orig" title="原始标题，便于搜到原文">' +
+          esc(r.t) + "</span>" : "") +
+        (r.x ? '<p class="res__desc">' + esc(ZHS[r.t] || r.x) + "</p>" : "") +
+        '<span class="res__host">' + esc(host(r.u)) + "</span>" +
+      "</div>" +
+      '<div class="res__side">' + (r.d ? '<span class="date">' + esc(r.d) + "</span>" : "") + "</div>";
+
+    frag.appendChild(el);
+  });
+  list.appendChild(frag);
+
+  /* ---------- 筛选逻辑：点「全部」清空其它，点具体项互斥 ---------- */
+  var emptyEl = document.querySelector("[data-empty]");
+  function apply() {
+    var checked = [].slice.call(filters.querySelectorAll("input:checked"))
+                   .map(function (i) { return i.value; });
+    var all = checked.indexOf("all") >= 0 || checked.length === 0;
+    var shown = 0;
+    [].forEach.call(list.children, function (el) {
+      var reg = el.getAttribute("data-region");
+      var on = all || checked.indexOf(reg) >= 0;
+      el.hidden = !on;
+      if (on) shown++;
+    });
+    emptyEl.hidden = shown > 0;
+  }
+
+  filters.addEventListener("change", function (e) {
+    var t = e.target;
+    if (!t.matches("input[type=checkbox]")) return;
+    var boxes = [].slice.call(filters.querySelectorAll("input"));
+    if (t.value === "all" && t.checked) {
+      boxes.forEach(function (b) { if (b !== t) b.checked = false; });
+    } else if (t.checked) {
+      boxes.forEach(function (b) { if (b.value === "all") b.checked = false; });
+    }
+    apply();
+  });
+
+  apply();
+})();
+</script>
+<script src="assets/site.js"></script>
+<script src="assets/motion.js" defer></script>
+</body>
+</html>

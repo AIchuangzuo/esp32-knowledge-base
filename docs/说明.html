@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>这块板子能做什么 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发能力：这块板子能做什么">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="topbar__id" href="../index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false"
+          style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav"><a href="../index.html">首页</a><a href="../国外.html">国外</a><a href="../创意发明.html">创意发明</a><a href="../变现.html">变现</a><a href="../capabilities.html">能力全景</a><a href="../models.html">型号对照</a><a href="../resources.html">资源库</a><a href="../文献库.html">文献库</a><a href="../docs/91-对接准备-协议与数据帧.html">对接协议</a></nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+<div class="sidebar__group">
+<p class="sidebar__label">本页</p>
+<a href="#一-一句话定义" style="padding-left:0px">一、一句话定义</a>
+<a href="#二-能力全景-五层" style="padding-left:0px">二、能力全景（五层）</a>
+<a href="#第-1-层-联网" style="padding-left:14px">第 1 层：联网</a>
+<a href="#第-2-层-驱动外设" style="padding-left:14px">第 2 层：驱动外设</a>
+<a href="#第-3-层-跑并发" style="padding-left:14px">第 3 层：跑并发</a>
+<a href="#第-4-层-省电与远程升级" style="padding-left:14px">第 4 层：省电与远程升级</a>
+<a href="#第-5-层-进阶" style="padding-left:14px">第 5 层：进阶</a>
+<a href="#三-能做什么-具体项目类型" style="padding-left:0px">三、能做什么：具体项目类型</a>
+<a href="#四-不能做什么-或很勉强" style="padding-left:0px">四、不能做什么（或很勉强）</a>
+<a href="#五-三条最容易踩的边界" style="padding-left:0px">五、三条最容易踩的边界</a>
+<a href="#1-型号边界-最重要" style="padding-left:14px">1. 型号边界（最重要）</a>
+<a href="#2-电平边界" style="padding-left:14px">2. 电平边界</a>
+<a href="#3-供电边界" style="padding-left:14px">3. 供电边界</a>
+<a href="#六-这套文档怎么用" style="padding-left:0px">六、这套文档怎么用</a>
+<a href="#七-术语速查-详见-99" style="padding-left:0px">七、术语速查（详见 99）</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">概览</p>
+<a href="README.html">从这里开始</a>
+<a href="说明.html" class="is-current">这块板子能做什么</a>
+<a href="报告.html">评估报告：优先级与风险</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">核心能力</p>
+<a href="01-开发环境与烧录.html">开发环境与烧录</a>
+<a href="02-WiFi与网络.html">WiFi 与网络</a>
+<a href="03-BLE蓝牙.html">BLE 蓝牙</a>
+<a href="04-外设与引脚.html">外设与引脚</a>
+<a href="05-FreeRTOS任务模型.html">FreeRTOS 任务模型</a>
+<a href="06-低功耗与OTA.html">低功耗与 OTA</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">选型与对接</p>
+<a href="07-进阶能力清单.html">进阶能力清单</a>
+<a href="90-型号差异与核实清单.html">型号差异与核实</a>
+<a href="91-对接准备-协议与数据帧.html">对接协议与数据帧</a>
+<a href="92-上位机最小示例.html">上位机最小示例</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">参考</p>
+<a href="99-术语与索引.html">术语与索引</a>
+</div>
+</nav>
+<main id="main">
+<article class="read">
+
+<h1 id="说明-esp32-是什么-能做什么-不能做什么">说明：ESP32 是什么，能做什么，不能做什么</h1>
+<h2 id="一-一句话定义">一、一句话定义</h2>
+<p>ESP32 是乐鑫（Espressif）的<strong>WiFi + 蓝牙双模 SoC 系列</strong>。它不是"一颗单片机"，而是"一颗单片机 + 一套射频 + 一套协议栈 + 一套实时操作系统 + 一套官方 SDK"的整包方案。</p>
+<p>你手上那块"开发板" = ESP32 模组 + USB 转串口芯片 + 稳压电路 + 排针 + 可能还有 LED/按键/传感器。<strong>板子和模组是两个概念</strong>：能力由模组里的芯片决定，接口由板子的设计决定。</p>
+<hr>
+<h2 id="二-能力全景-五层">二、能力全景（五层）</h2>
+<h3 id="第-1-层-联网">第 1 层：联网</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>能力</th>
+<th>说明</th>
+<th>典型用途</th>
+</tr></thead><tbody>
+<tr>
+<td>WiFi STA</td>
+<td>连路由器的 2.4GHz 热点，拿 IP</td>
+<td>上报数据到服务器、被上位机访问</td>
+</tr>
+<tr>
+<td>WiFi AP</td>
+<td>自己开热点，别人连它</td>
+<td>无路由器现场调试、配网入口</td>
+</tr>
+<tr>
+<td>AP+STA 共存</td>
+<td>一边当热点一边连外网</td>
+<td>配网时保持连接、中继</td>
+</tr>
+<tr>
+<td>配网</td>
+<td>SmartConfig / SoftAP / BLE 三种方式</td>
+<td>出厂设备让用户输 WiFi 密码</td>
+</tr>
+<tr>
+<td>BLE</td>
+<td>GATT 服务端/客户端、广播、Notify</td>
+<td>手机 App 直连、低功耗传感器</td>
+</tr>
+<tr>
+<td>ESP-NOW</td>
+<td>无连接、无路由器的点对点/一对多</td>
+<td>多节点遥控、低延迟群控</td>
+</tr>
+<tr>
+<td>TCP/UDP</td>
+<td>原生 socket</td>
+<td>私有协议、视频流、DNS</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>客户端 + 服务端（<code>esp_http_server</code>）</td>
+<td>REST 接口、网页配置页</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>双向长连接</td>
+<td>实时控制面板</td>
+</tr>
+<tr>
+<td>MQTT</td>
+<td>客户端，QoS0/1/2、遗嘱、TLS</td>
+<td>物联网标准上报通道</td>
+</tr>
+<tr>
+<td>mDNS</td>
+<td><code>设备名.local</code> 可解析</td>
+<td>免记 IP</td>
+</tr>
+<tr>
+<td>时间同步</td>
+<td>SNTP</td>
+<td>日志打时间戳、定时任务</td>
+</tr>
+</tbody></table></div>
+<h3 id="第-2-层-驱动外设">第 2 层：驱动外设</h3>
+<p>数字输入输出、UART、I2C、SPI、PWM(LEDC)、ADC、DAC（<strong>仅部分型号</strong>）、I2S（音频/麦克风）、RMT（红外/WS2812）、PCNT（编码器/脉冲计数）、MCPWM（电机）、触摸（<strong>仅部分型号</strong>）、CAN/TWAI（<strong>部分型号</strong>，需外接收发器）、SD 卡、摄像头（<strong>部分型号</strong>）。</p>
+<p>详见 <a href="04-外设与引脚.html">04-外设与引脚.md</a>。</p>
+<h3 id="第-3-层-跑并发">第 3 层：跑并发</h3>
+<p>FreeRTOS 是内置的，不是外挂。任务、队列、信号量、事件组、软件定时器、任务看门狗、双核亲和性全部可用。 <strong>这一层决定你的代码会不会"一联网就卡住"</strong> —— 见 <a href="05-FreeRTOS任务模型.html">05-FreeRTOS任务模型.md</a>。</p>
+<h3 id="第-4-层-省电与远程升级">第 4 层：省电与远程升级</h3>
+<ul><li><strong>低功耗</strong>：Modem-sleep / Light-sleep / Deep-sleep / Hibernation（分型号），可被定时器、外部引脚、触摸、UART 唤醒。</li><li><strong>OTA</strong>：A/B 双分区升级、失败自动回滚、HTTPS 拉固件、版本号上报。</li></ul>
+<p><strong>这两项是"能出厂"和"只能玩玩"的分界线</strong> —— 见 <a href="06-低功耗与OTA.html">06-低功耗与OTA.md</a>。</p>
+<h3 id="第-5-层-进阶">第 5 层：进阶</h3>
+<p>摄像头图像采集、LCD/OLED 显示（LVGL）、麦克风阵列与唤醒词、本地神经网络推理、WiFi Mesh 组网、以太网、CAN/RS485 工业总线、USB Host/Device（部分型号）、Zigbee/Thread（C6/H2 系）。 详见 <a href="07-进阶能力清单.html">07-进阶能力清单.md</a>。</p>
+<hr>
+<h2 id="三-能做什么-具体项目类型">三、能做什么：具体项目类型</h2>
+<ul><li><strong>传感器节点</strong>：温湿度/光照/气体/电流 → 定时上报（最常见，最稳）</li><li><strong>执行器控制</strong>：继电器、舵机、步进电机、LED 灯带、调光调色</li><li><strong>数据网关</strong>：串口设备（Modbus RTU）↔ WiFi MQTT 转换</li><li><strong>本地 Web 控制台</strong>：板子自己开网页，手机浏览器操作</li><li><strong>蓝牙外设</strong>：键盘、手柄、传感器、iBeacon</li><li><strong>音频设备</strong>：麦克风录音上传、喇叭放音、网络电台</li><li><strong>视觉终端</strong>：拍照上传、简单人脸/颜色识别</li><li><strong>显示终端</strong>：时钟、天气、仪表盘（配屏幕）</li><li><strong>工业采集</strong>：CAN 总线读取、RS485 轮询、4-20mA（需外接电路）</li><li><strong>低功耗电池设备</strong>：每 10 分钟醒一次发一条数据，睡 3 年</li></ul>
+<hr>
+<h2 id="四-不能做什么-或很勉强">四、不能做什么（或很勉强）</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>做不到 / 很勉强</th>
+<th>原因</th>
+<th>替代方向</th>
+</tr></thead><tbody>
+<tr>
+<td>跑 Linux / 跑 Python 全量包</td>
+<td>无 MMU、RAM 只有几百 KB</td>
+<td>用 MicroPython（精简版）或换 Linux 板（树莓派等）</td>
+</tr>
+<tr>
+<td>高质量视频推流</td>
+<td>算力与内存不够，编码靠软编</td>
+<td>只做定时抓拍 JPEG 上传</td>
+</tr>
+<tr>
+<td>大模型本地推理</td>
+<td>无 NPU、内存不足</td>
+<td>云端推理，板上只做采集</td>
+</tr>
+<tr>
+<td>5GHz WiFi</td>
+<td>射频只支持 2.4GHz</td>
+<td>换方案或用 5G 路由桥接</td>
+</tr>
+<tr>
+<td>精密模拟输出</td>
+<td>DAC 位数低且仅部分型号有</td>
+<td>外挂 I2C/SPI DAC 芯片</td>
+</tr>
+<tr>
+<td>高精度 ADC 测量</td>
+<td>ADC 线性度一般，WiFi 工作时 ADC2 受限</td>
+<td>外挂 ADS1115 之类</td>
+</tr>
+<tr>
+<td>硬实时（微秒级抖动）</td>
+<td>FreeRTOS + WiFi 中断会打断</td>
+<td>用 RMT/MCPWM 硬件外设，或换 MCU</td>
+</tr>
+<tr>
+<td>大容量本地存储</td>
+<td>Flash 通常 4~16MB</td>
+<td>外挂 SD 卡</td>
+</tr>
+<tr>
+<td>长期高负载满功率运行</td>
+<td>发热与供电限制</td>
+<td>降频、加散热、外供电</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="五-三条最容易踩的边界">五、三条最容易踩的边界</h2>
+<h3 id="1-型号边界-最重要">1. 型号边界（最重要）</h3>
+<p>同叫"ESP32"，能力可以差一整代：</p>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th></th>
+<th>ESP32（经典）</th>
+<th>ESP32-S3</th>
+<th>ESP32-C3</th>
+</tr></thead><tbody>
+<tr>
+<td>内核</td>
+<td>双核 Xtensa LX6</td>
+<td>双核 Xtensa LX7</td>
+<td><strong>单核 RISC-V</strong></td>
+</tr>
+<tr>
+<td>DAC</td>
+<td><strong>有</strong></td>
+<td>无</td>
+<td>无</td>
+</tr>
+<tr>
+<td>触摸</td>
+<td><strong>有</strong></td>
+<td>有</td>
+<td>无</td>
+</tr>
+<tr>
+<td>摄像头并口</td>
+<td>无专用（可 I2S 取巧）</td>
+<td><strong>有 LCD_CAM</strong></td>
+<td>无</td>
+</tr>
+<tr>
+<td>USB OTG</td>
+<td>无</td>
+<td><strong>有</strong></td>
+<td>无（仅有 USB Serial/JTAG）</td>
+</tr>
+<tr>
+<td>以太网 MAC</td>
+<td><strong>有</strong>（需外 PHY）</td>
+<td><strong>有</strong>（需外 PHY）</td>
+<td>无</td>
+</tr>
+<tr>
+<td>双核亲和性</td>
+<td>有</td>
+<td>有</td>
+<td>不适用</td>
+</tr>
+</tbody></table></div>
+<p>→ <strong>确认型号是第一优先级动作</strong>。方法见 <a href="90-型号差异与核实清单.html">90-型号差异与核实清单.md</a>。</p>
+<h3 id="2-电平边界">2. 电平边界</h3>
+<p>IO 是 <strong>3.3V</strong> 逻辑，<strong>不耐 5V</strong>。把 5V 传感器输出直连 IO，轻则读数错乱，重则永久损坏引脚。 5V 器件必须：分压电阻 / 电平转换芯片（TXS0108E 等）/ 光耦隔离。</p>
+<h3 id="3-供电边界">3. 供电边界</h3>
+<p>WiFi 发射瞬间电流远高于空闲，弱 USB 口 / 细长线 / 无源 Hub 会掉压 → 板子反复重启。 <strong>现象</strong>：串口日志出现 <code>brownout</code> 或莫名 reboot；表现为"一联网就死"。 <strong>处理</strong>：换短粗线直插主板 USB3 口；或外部 5V 供电。</p>
+<hr>
+<h2 id="六-这套文档怎么用">六、这套文档怎么用</h2>
+<ol><li><strong>先认板</strong>：读 <a href="90-型号差异与核实清单.html">90</a>，把"你的板型"三个字确定下来。</li><li><strong>再点灯</strong>：读 <a href="01-开发环境与烧录.html">01</a>，走到串口有输出。</li><li><strong>接出去</strong>：读 <a href="91-对接准备-协议与数据帧.html">91</a> + <a href="92-上位机最小示例.html">92</a>，跑通一次双向通信。</li><li><strong>再深挖</strong>：按需读 02~07。</li></ol>
+<p><strong>不要</strong>从 02 开始顺着读到 07 —— 那是按"芯片特性"排的，不是按"你的动作"排的。跳跃式读，缺什么查什么。</p>
+<hr>
+<h2 id="七-术语速查-详见-99">七、术语速查（详见 99）</h2>
+<p>STA=连别人热点 · AP=自己当热点 · GATT=BLE 的数据表结构 · OTA=空中升级 · TWAI=ESP32 上的 CAN · RMT=可编程脉冲外设 · LEDC=PWM 外设 · ULP=超低功耗协处理器 · 分区表=Flash 的空间划分方案</p>
+</article>
+</main>
+</div>
+<footer class="foot">
+  <span>文档正文为工作笔记原件，保留原始判断与未核实标记</span>
+  <a href="../index.html">返回首页</a>
+  <a href="../resources.html">资源库</a>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>型号对照 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 全系列型号能力对照：内核、内存、无线、USB、摄像头、CAN、DAC、触摸逐项对比，附确认芯片型号的四种方法。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <a class="topbar__id" href="index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false" style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav">
+    <a href="index.html">首页</a>
+    <a href="国外.html">国外</a>
+    <a href="创意发明.html">创意发明</a>
+    <a href="变现.html">变现</a>
+    <a href="capabilities.html">能力全景</a>
+    <a href="models.html" aria-current="page">型号对照</a>
+    <a href="resources.html">资源库</a>
+    <a href="文献库.html">文献库</a>
+    <a href="docs/91-对接准备-协议与数据帧.html">对接协议</a>
+    <a href="docs/README.html">文档</a>
+  </nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+
+<div class="shell shell--wide">
+<main id="main">
+
+<section class="hero">
+  <span class="kicker">型号对照</span>
+<h1>型号对照</h1>
+<p class="lede">
+  「ESP32」不是一颗芯片，是一个系列。同一个型号名下面还分是否带 PSRAM、Flash 多大、
+  用的是哪一版硅片。这张表用来快速排除不可能的方案，最终仍要落到你手上那块板子的实测上。
+</p>
+</section>
+<p class="meta">
+  <span><b>七款在产型号</b></span>
+  <span>点型号看实拍图与详细参数</span>
+  <span>点表头可排序</span>
+  <span>数值列右键对齐</span>
+</p>
+
+<ul class="cols" aria-label="这张表按四类问题分组">
+  <li><b>是谁</b> 型号 · 内核 · 主频</li>
+  <li><b>装得下什么</b> SRAM · PSRAM</li>
+  <li><b>连得出去吗</b> WiFi · 蓝牙 · USB · 以太网 · CAN</li>
+  <li><b>模拟与显示</b> DAC · 触摸 · 摄像头</li>
+  <li><b>值不值</b> 相对成本</li>
+</ul>
+
+<div class="note note--warn">
+  <span class="note__label">表格的使用限制</span>
+  下面的「有 / 无」是按芯片规格书整理的，可用于方案筛选。但<strong>引脚编号不在本页</strong>——
+  不同模组、不同开发板的引脚引出方式不同，必须按你手上板子的原理图确认。引脚相关的坑写在
+  <a href="docs/04-外设与引脚.html">04 号文档</a>。
+</div>
+
+<div class="modelbar">
+  <button type="button" data-diff="all" aria-pressed="true">全部行</button>
+  <button type="button" data-diff="only" aria-pressed="false">只看有差异的</button>
+</div>
+
+<section class="sect"><div class="sect__head"><span class="idx">01</span><h2>型号速查</h2></div>
+<p style="font-size:14.5px;color:var(--ink-2)">
+  相对成本一栏是量级判断（低 / 中 / 高），不是报价。实际价格随封装、Flash、采购量变化。
+</p>
+<div class="tablewrap">
+<table class="data sticky-first sortable" id="tbl-models">
+  <thead>
+    <tr>
+      <th role="button" tabindex="0">型号</th>
+      <th role="button" tabindex="0">内核</th>
+      <th role="button" tabindex="0" class="num" data-type="num">主频 MHz</th>
+      <th role="button" tabindex="0" class="num" data-type="num">SRAM KB</th>
+      <th role="button" tabindex="0">PSRAM</th>
+      <th role="button" tabindex="0">WiFi</th>
+      <th role="button" tabindex="0">蓝牙</th>
+      <th role="button" tabindex="0">USB</th>
+      <th role="button" tabindex="0">以太网 MAC</th>
+      <th role="button" tabindex="0">CAN / TWAI</th>
+      <th role="button" tabindex="0">DAC</th>
+      <th role="button" tabindex="0">触摸</th>
+      <th role="button" tabindex="0">摄像头</th>
+      <th role="button" tabindex="0">相对成本</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>ESP32</strong><br><span style="font-size:12px;color:var(--ink-3)">经典版</span></td>
+      <td data-v="双核 LX6">双核 Xtensa LX6</td>
+      <td class="num" data-v="240">240</td>
+      <td class="num" data-v="520">520</td>
+      <td>外接，可选</td>
+      <td>WiFi 4</td>
+      <td>经典 + BLE 4.2</td>
+      <td>无原生，靠串口芯片</td>
+      <td>有</td>
+      <td>有</td>
+      <td>2×8 位</td>
+      <td>10 通道</td>
+      <td>无专用并口</td>
+      <td data-v="2">低</td>
+    </tr>
+    <tr>
+      <td><strong>ESP32-S2</strong></td>
+      <td data-v="单核 LX7">单核 Xtensa LX7</td>
+      <td class="num" data-v="240">240</td>
+      <td class="num" data-v="320">320</td>
+      <td>外接，可选</td>
+      <td>WiFi 4</td>
+      <td>无</td>
+      <td>USB OTG</td>
+      <td>无</td>
+      <td>有</td>
+      <td>2×8 位</td>
+      <td>14 通道</td>
+      <td>无专用并口</td>
+      <td data-v="2">低</td>
+    </tr>
+    <tr>
+      <td><strong>ESP32-S3</strong></td>
+      <td data-v="双核 LX7">双核 Xtensa LX7</td>
+      <td class="num" data-v="240">240</td>
+      <td class="num" data-v="512">512</td>
+      <td>外接，常见配置</td>
+      <td>WiFi 4</td>
+      <td>仅 BLE 5.0</td>
+      <td>Serial/JTAG + OTG</td>
+      <td>无</td>
+      <td>有</td>
+      <td>无</td>
+      <td>14 通道</td>
+      <td>有 LCD_CAM</td>
+      <td data-v="3">中</td>
+    </tr>
+    <tr>
+      <td><strong>ESP32-C3</strong></td>
+      <td data-v="单核 RISC-V">单核 RISC-V</td>
+      <td class="num" data-v="160">160</td>
+      <td class="num" data-v="400">400</td>
+      <td>无</td>
+      <td>WiFi 4</td>
+      <td>仅 BLE 5.0</td>
+      <td>Serial/JTAG</td>
+      <td>无</td>
+      <td>有</td>
+      <td>无</td>
+      <td>无</td>
+      <td>无</td>
+      <td data-v="1">低</td>
+    </tr>
+    <tr>
+      <td><strong>ESP32-C6</strong></td>
+      <td data-v="单核 RISC-V">单核 RISC-V + 低功耗核</td>
+      <td class="num" data-v="160">160</td>
+      <td class="num" data-v="512">512</td>
+      <td>无</td>
+      <td>WiFi 6</td>
+      <td>仅 BLE 5.3</td>
+      <td>Serial/JTAG</td>
+      <td>无</td>
+      <td>有</td>
+      <td>无</td>
+      <td>无</td>
+      <td>无</td>
+      <td data-v="2">低</td>
+    </tr>
+    <tr>
+      <td><strong>ESP32-H2</strong></td>
+      <td data-v="单核 RISC-V">单核 RISC-V</td>
+      <td class="num" data-v="96">96</td>
+      <td class="num" data-v="320">320</td>
+      <td>无</td>
+      <td>无</td>
+      <td>BLE 5.3</td>
+      <td>Serial/JTAG</td>
+      <td>无</td>
+      <td>有</td>
+      <td>无</td>
+      <td>无</td>
+      <td>无</td>
+      <td data-v="1">低</td>
+    </tr>
+    <tr>
+      <td><strong>ESP32-P4</strong></td>
+      <td data-v="双核 RISC-V">双核 RISC-V</td>
+      <td class="num" data-v="400">400</td>
+      <td class="num" data-v="768">768+</td>
+      <td>外接，常见配置</td>
+      <td>无，需配伴生芯片</td>
+      <td>无，需配伴生芯片</td>
+      <td>OTG 2.0 高速</td>
+      <td>有</td>
+      <td>有</td>
+      <td>无</td>
+      <td>14 通道</td>
+      <td>MIPI-CSI</td>
+      <td data-v="4">高</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p style="font-size:13px;color:var(--ink-3);margin-top:-10px">
+  SRAM 指芯片内部 SRAM，不含 ROM 与缓存。P4 的「768+」是因为不同封装配置不同，需查具体型号数据手册。
+  H2 与 P4 的定位特殊（前者无 WiFi，后者无内置无线），列出来是为了避免误选。
+</p>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">02</span><h2>能力分叉：这四项最容易选错</h2></div>
+<p style="font-size:14.5px;color:var(--ink-2)">
+  下面四张表只列「经典 / S3 / C3 / C6」四款——这是实际选型里最常被比较的四个。
+  表格里每一格都直接决定方案能不能成立，选错要换板子重来。
+</p>
+
+<h3>分叉一：DAC 与触摸</h3>
+<div class="tablewrap">
+<table class="data sticky-first">
+  <thead><tr><th>能力</th><th>经典</th><th>S3</th><th>C3</th><th>C6</th><th>影响</th></tr></thead>
+  <tbody>
+    <tr><td>8 位 DAC</td><td>有，2 通道</td><td>无</td><td>无</td><td>无</td><td>要输出模拟电压，只剩 PWM + 滤波或外挂 DAC 芯片</td></tr>
+    <tr><td>电容触摸</td><td>有，10 通道</td><td>有，14 通道</td><td>无</td><td>无</td><td>要做无机械按键的面板，C3 / C6 直接出局</td></tr>
+    <tr><td>霍尔传感器</td><td>有</td><td>无</td><td>无</td><td>无</td><td>测磁场只剩外接器件</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>分叉二：蓝牙是双模还是只有 BLE</h3>
+<div class="tablewrap">
+<table class="data sticky-first">
+  <thead><tr><th>能力</th><th>经典</th><th>S3</th><th>C3</th><th>C6</th><th>影响</th></tr></thead>
+  <tbody>
+    <tr><td>BLE</td><td>4.2</td><td>5.0</td><td>5.0</td><td>5.3</td><td>都能做，版本差异影响长包与广播扩展</td></tr>
+    <tr><td>经典蓝牙</td><td>有</td><td>无</td><td>无</td><td>无</td><td>A2DP 音频、SPP 串口透传只有经典版能做</td></tr>
+  </tbody>
+</table>
+</div>
+<p style="font-size:13.5px;color:var(--ink-2)">
+  这一条最容易被忽略：S3 算力和内存都比经典版强，唯独没有经典蓝牙。
+  想做蓝牙音箱或蓝牙串口，只能回到经典版。
+</p>
+
+<h3>分叉三：USB 与烧录方式</h3>
+<div class="tablewrap">
+<table class="data sticky-first">
+  <thead><tr><th>能力</th><th>经典</th><th>S3</th><th>C3</th><th>C6</th><th>影响</th></tr></thead>
+  <tbody>
+    <tr><td>原生 USB</td><td>无</td><td>Serial/JTAG + OTG</td><td>Serial/JTAG</td><td>Serial/JTAG</td><td>经典版板上必须有 CH340 / CP2102 之类转换芯片</td></tr>
+    <tr><td>USB Host</td><td>无</td><td>有（OTG）</td><td>无</td><td>无</td><td>要接 U 盘、键盘、摄像头，只有 S3 / P4 这条路</td></tr>
+    <tr><td>JTAG 调试</td><td>需外接</td><td>USB 直出</td><td>USB 直出</td><td>USB 直出</td><td>串口打印查不出的问题靠断点，S3 之后省一个调试器</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>分叉四：外设总线与屏幕摄像头</h3>
+<div class="tablewrap">
+<table class="data sticky-first">
+  <thead><tr><th>能力</th><th>经典</th><th>S3</th><th>C3</th><th>C6</th><th>影响</th></tr></thead>
+  <tbody>
+    <tr><td>摄像头并口</td><td>无专用</td><td>有 LCD_CAM</td><td>无</td><td>无</td><td>经典版跑摄像头帧率低、占 CPU；S3 有专用通路</td></tr>
+    <tr><td>RGB 屏并口</td><td>无</td><td>有</td><td>无</td><td>无</td><td>要大尺寸屏高刷，S3 / P4 之外基本别想</td></tr>
+    <tr><td>CAN / TWAI</td><td>有</td><td>无</td><td>有</td><td>有</td><td>S3 反而是这一项的短板，工业场景要注意</td></tr>
+    <tr><td>以太网 MAC</td><td>有</td><td>无</td><td>无</td><td>无</td><td>要有线网，经典版外接 PHY 是唯一选择</td></tr>
+    <tr><td>802.15.4</td><td>无</td><td>无</td><td>无</td><td>有</td><td>Thread / Zigbee / Matter 走 C6 或 H2</td></tr>
+  </tbody>
+</table>
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">03</span><h2>怎么确认手上是哪个型号</h2></div>
+<p>按可靠性从高到低排。第一条最准，因为它直接来自芯片自己的启动输出。</p>
+
+<h3>方法一：看启动日志（最可靠）</h3>
+<p style="font-size:14.5px;color:var(--ink-2)">
+  串口监视器打开，波特率 115200，按一下复位。芯片上电后第一行就会报自己的型号，
+  这行是 ROM 里的代码打的，改不了也不会错。
+</p>
+<div class="codeblock">
+  <div class="codeblock__bar"><span>启动日志</span><button class="codeblock__copy" type="button">复制</button></div>
+<pre><code>ESP-ROM:esp32s3-20210327          ← S3
+ESP-ROM:esp32c3-api1-20210207     ← C3
+ESP-ROM:esp32-20200310            ← 经典 ESP32
+ESP-ROM:esp32c6-20220919          ← C6</code></pre>
+</div>
+
+<h3>方法二：问芯片自己</h3>
+<div class="codeblock">
+  <div class="codeblock__bar"><span>POWERSHELL</span><button class="codeblock__copy" type="button">复制</button></div>
+<pre><code>pip install esptool
+esptool.py --port COM3 chip_id</code></pre>
+</div>
+<p style="font-size:13.5px;color:var(--ink-2)">
+  输出里的 <code>Chip is ESP32-S3 (QFN56) (revision v0.2)</code> 同时给出封装和硅片版本。
+  顺手再跑一次 <code>esptool.py --port COM3 flash_id</code>，能拿到 Flash 厂商与容量，
+  自己写分区表时需要这个数。
+</p>
+
+<h3>方法三：看模组丝印</h3>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>丝印开头</th><th>对应芯片</th><th>备注</th></tr></thead>
+  <tbody>
+    <tr><td>ESP32-WROOM-32</td><td>经典 ESP32</td><td>最常见的一版，后缀带 U 表示已过认证</td></tr>
+    <tr><td>ESP32-WROVER</td><td>经典 ESP32</td><td>带 PSRAM，后缀 B / E 区分容量</td></tr>
+    <tr><td>ESP32-S3-WROOM-1</td><td>S3</td><td>后缀 N8R2 之类表示 8MB Flash + 2MB PSRAM</td></tr>
+    <tr><td>ESP32-C3-MINI-1</td><td>C3</td><td>小尺寸，常见于低成本方案</td></tr>
+    <tr><td>ESP32-C6-WROOM-1</td><td>C6</td><td>支持 802.15.4</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>方法四：看板上有几颗芯片</h3>
+<p style="font-size:14.5px;color:var(--ink-2)">
+  USB 口旁边如果还有一颗方形小芯片（CH340、CP2102、CH9102 之类），说明主控没有原生 USB，
+  基本可以判定是经典 ESP32。S3 / C3 / C6 的板子通常只有一颗主控，USB 直接进芯片。
+  这个方法只能缩小范围，不能确定型号，用来交叉验证。
+</p>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">04</span><h2>选型时最常踩的三个坑</h2></div>
+
+<div class="note note--warn">
+  <span class="note__label">坑一：以为 S3 是经典版的全面升级</span>
+  S3 在算力、USB、摄像头、AI 指令上更强，但砍掉了经典蓝牙、DAC、CAN、以太网 MAC。
+  要 A2DP 音频、要 CAN 总线、要有线网，S3 不是升级而是退化。
+</div>
+
+<div class="note note--warn">
+  <span class="note__label">坑二：买了标着 ESP32 但实际是 C3 的板子</span>
+  低成本开发板常把 C3 也印成 ESP32 系列名。C3 是单核 RISC-V、160MHz，
+  双核并发的代码搬上去行为会变。到手先跑方法一。
+</div>
+
+<div class="note note--warn">
+  <span class="note__label">坑三：忽略 PSRAM</span>
+  摄像头、LVGL 大屏、语音识别、边缘推理都需要 PSRAM。同一型号带与不带 PSRAM
+  是两个完全不同的产品，买之前看清后缀。PSRAM 与 Flash 共用 SPI 总线，
+  高频访问时两者会互相拖慢，这一点在 06 号文档里有说明。
+</div>
+
+<p style="margin-top:32px">
+  逐项核实清单、以及每一条「需按具体型号核实」的原始记录在
+  <a href="docs/90-型号差异与核实清单.html">90 号文档</a>。
+  引脚层面的限制（哪些脚不能碰、哪些脚上电瞬间有电平）在
+  <a href="docs/04-外设与引脚.html">04 号文档</a>。
+</p>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">05</span><h2>在售板卡：商品名怎么读</h2></div>
+<p>
+  网上卖的 ESP32 板子，标题里塞满缩写。下面把常见写法拆开——
+  看懂这几条，就能判断一块板子到底是什么配置，不用问卖家。
+</p>
+
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>标题里的写法</th><th>实际意思</th><th>买前要确认</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>N16R8</code> / <code>N8R2</code> / <code>N4</code></td>
+      <td>N 后面的数字是 Flash 容量（MB），R 后面的数字是 PSRAM 容量（MB）。
+        <code>N16R8</code> = 16 MB Flash + 8 MB PSRAM</td>
+      <td>8 MB PSRAM 是八线（Octal）接法，比四线快但占用更多引脚。
+        跑摄像头或屏才需要这么大，只点灯用不上。</td>
+    </tr>
+    <tr>
+      <td><code>CH340</code> / <code>CP2102</code> / <code>CP2104</code></td>
+      <td>板上那颗 USB 转串口的桥接芯片，负责烧录与看日志</td>
+      <td>两者都能用。CH340 在部分 Windows 上要手动装驱动，
+        CP2102 一般免驱。不看日志的话这颗芯片不影响功能。</td>
+    </tr>
+    <tr>
+      <td><code>WROOM</code> / <code>WROVER</code> / <code>MINI</code> / <code>SOLO</code></td>
+      <td>模组系列。WROOM 无 PSRAM，WROVER 带 PSRAM 与额外引脚，
+        MINI 是缩小版，SOLO 用于 S2</td>
+      <td>要 PSRAM 就得选 WROVER 或标了 R8/R2 的型号。
+        标 WROOM 又说有大 PSRAM 的，多半写错了。</td>
+    </tr>
+    <tr>
+      <td><code>DevKitC-1</code> / <code>DevKitM-1</code></td>
+      <td>乐鑫官方开发板型号。DevKitC 是长条双列，DevKitM 是小方板</td>
+      <td>「兼容 DevKitC-1」说明引脚排列照着官方做，但不保证电路一样。
+        第三方的 LDO 和 USB 芯片常被换成便宜料。</td>
+    </tr>
+    <tr>
+      <td><code>SuperMini</code> / <code>核心板</code></td>
+      <td>只有模组加少量外围的极小板，通常没 USB 座或只有 Type-C 供电</td>
+      <td>核心板一般要另外配下载器或 USB-TTL。当「最小系统」用可以，
+        别指望它自带调试口。</td>
+    </tr>
+    <tr>
+      <td><code>ML307C</code> / <code>4G Cat.1</code></td>
+      <td>外挂的 4G 蜂窝模组（中移物联），走 AT 指令，和 ESP32 是两颗芯片</td>
+      <td>要插 SIM 卡、要额外供电（4G 发射瞬间电流能到 2 A）。
+        用 ESP32 的 3.3V 直接带它会掉电重启。</td>
+    </tr>
+    <tr>
+      <td><code>RS485 / RS232 / 2进2出</code></td>
+      <td>工业控制板：带隔离收发器和继电器或光耦输入输出</td>
+      <td>认准隔离型号。非隔离的在工业现场容易被干扰打死，
+        而且 24V 与 3.3V 共地会烧芯片。</td>
+    </tr>
+    <tr>
+      <td><code>小智 AI</code></td>
+      <td>国内开源的语音助手硬件方案，主控多用 ESP32-S3 + 麦克风阵列</td>
+      <td>方案本身开源，但各家成品的外设接法不同。
+        买套件要确认麦克风型号与固件是否配套。</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3>常见组合对应的真实配置</h3>
+<p>
+  下面这些是电商标题里反复出现的组合，按芯片归类。判断依据是同名官方开发板的规格，
+  不是商品页的文案——商品页常把「支持」写成「板载」。
+</p>
+
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>标题里的组合</th><th>真实主控</th><th>本质是什么</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>ESP32-S3 核心板 N16R8，兼容 DevKitC-1</td>
+      <td>ESP32-S3</td>
+      <td>16 MB Flash + 8 MB PSRAM 的 S3 最小系统板，能跑摄像头与屏</td>
+    </tr>
+    <tr>
+      <td>ESP32-S3 分线板 / 视觉小智 AI 带摄像头</td>
+      <td>ESP32-S3</td>
+      <td>在核心板基础上加摄像头座与麦克风，用于视觉或语音交互项目</td>
+    </tr>
+    <tr>
+      <td>原装 ESP-32 CH340/CP2102，WROOM 低功耗</td>
+      <td>ESP32 经典版</td>
+      <td>最常见的入门板，WROOM-32 模组 + 串口桥。有 DAC、触摸、经典蓝牙</td>
+    </tr>
+    <tr>
+      <td>ESP32-C3 SuperMini</td>
+      <td>ESP32-C3</td>
+      <td>拇指大的 C3 板，一根 Type-C 就能开发，没有 PSRAM 也没有 DAC</td>
+    </tr>
+    <tr>
+      <td>ESP32-C3 + ML307C 4G 模块，MQTT 远程控制</td>
+      <td>ESP32-C3 + 4G 模组</td>
+      <td>双芯片：C3 做业务，ML307C 负责联网。要独立电源</td>
+    </tr>
+    <tr>
+      <td>ESP32 + 2.4 寸 240×320 TFT</td>
+      <td>ESP32 经典版</td>
+      <td>带屏的整合板，屏走 SPI。经典版内存 520 KB，刷图别用大缓冲</td>
+    </tr>
+    <tr>
+      <td>ESP32-P4 + 4.3 寸 IPS 触摸，双核双芯带 C6</td>
+      <td>ESP32-P4 + ESP32-C6</td>
+      <td>P4 做显示与视频，C6 提供 WiFi。屏幕走 MIPI 或 RGB 并口</td>
+    </tr>
+    <tr>
+      <td>ESP32-P4 + 7 寸 1024×600，小智 AI / DeepSeek</td>
+      <td>ESP32-P4 + ESP32-C6</td>
+      <td>高分辨率屏需要 P4 的 MIPI-DSI 与大 PSRAM，经典版带不动</td>
+    </tr>
+    <tr>
+      <td>ESP32 工控机，以太网 / 4G / RS485 / 2 进 2 出</td>
+      <td>ESP32 经典版（少数用 S3）</td>
+      <td>工业整机：以太网要外接 PHY，4G 要独立供电，IO 一般做了隔离</td>
+    </tr>
+    <tr>
+      <td>伍陆电子入门套件，MicroPython / 米思齐 / Arduino</td>
+      <td>ESP32 经典版</td>
+      <td>板子加一堆元件的教学套件。「支持三种开发方式」指固件可换，不是同时可用</td>
+    </tr>
+    <tr>
+      <td>ESP32 四路继电器，支持 Arduino / Python / IDF</td>
+      <td>ESP32 经典版</td>
+      <td>继电器板。注意继电器线圈要 5 V，ESP32 的 GPIO 只有 3.3 V，必须经三极管或光耦驱动</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note note--warn">
+  <span class="note__label">买之前最容易踩的三个坑</span>
+  <b>一是把「支持」当「板载」。</b>标题写「支持摄像头」常常只是引出了引脚，摄像头要另买。
+  <b>二是 PSRAM 型号对不上。</b>标 R8 的板子如果实际是四线 PSRAM，摄像头帧率会掉一半。
+  <b>三是供电。</b>带屏、带 4G、带继电器的板子，USB 口那 500 mA 不够，
+  要用独立 5 V 电源，否则会反复重启——这个现象很容易误判成固件问题。
+</div>
+
+</section></main>
+</div>
+
+<footer class="foot">
+  <span>表格数据按芯片规格整理，引脚编号需按具体模组核实</span>
+  <a href="index.html">返回首页</a>
+  <a href="docs/90-型号差异与核实清单.html">90 · 核实清单</a>
+</footer>
+
+<script src="assets/site.js"></script>
+<script src="assets/motion.js" defer></script>
+<script>
+/* 「只看有差异的」：把四款型号取值完全相同的行藏起来 */
+(function () {
+  var bar = document.querySelector(".modelbar");
+  if (!bar) return;
+  bar.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-diff]");
+    if (!btn) return;
+    var mode = btn.getAttribute("data-diff");
+    bar.querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    /* 只对「能力分叉」那四张表生效：每表 5 列型号 */
+    document.querySelectorAll("table.sticky-first").forEach(function (t) {
+      if (t.id === "tbl-models") return;
+      Array.prototype.forEach.call(t.tBodies[0].rows, function (row) {
+        var cells = Array.prototype.slice.call(row.cells, 1, 5);
+        var vals = cells.map(function (c) { return c.textContent.trim(); });
+        var same = vals.every(function (v) { return v === vals[0]; });
+        row.hidden = (mode === "only") && same;
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

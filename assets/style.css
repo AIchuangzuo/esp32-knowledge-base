@@ -1,0 +1,1849 @@
+/* ==========================================================================
+   ESP32 资料站 — 样式
+   手册质感：单一信号色、1px 分隔线、等宽字体承担元信息、不用卡片阴影
+
+   2026-12-03 视觉审查后的改动（只动样式与少量骨架，不改生成器）：
+   1. 原 .hero__fact 是「四个等权重数字块」= 通用仪表盘签名，读者看完
+      只知道有几个版本号，不知道该怎么选。改为 .spec-strip：四格改成
+      四个「选型判断」，每格给一个型号 + 代价。另加 .trust —— 诚实标注
+      从第 7 节提到第一屏。
+   2. 原 .entry 是「auto-fit 网格 + :nth-child(3n+1) 假竖线」= 通用卡片堆。
+      改为 .route：单列真清单，左列 01/02/03，右边标题 + 交代。
+   3. 原 .note 是「橙底 + 左竖条 + 全大写小标签」= 能认出来的 AI 报告块。
+      改为：默认去底色去掉竖条（.note），只给「坑 / 先做 / 使用限制」
+      留底色（.note--warn）。标签字面直接用中文，不再 uppercase。
+   4. 表格加 .v-yes / .v-no / .v-part 三个值语义类与 .cols 列索引条，
+      14 列表从「一排 |有|无|」变成按四类问题分段。
+   5. 弹窗改成「固定头 + 滚动体」，图片限高 46vh 并给白底 —— 深色下
+      黑底实拍图不会再掉进深色背景里。
+   ========================================================================== */
+
+/* --- 设计变量 --- */
+:root {
+  --paper:      #FBFAF7;
+  --card:       #FFFFFF;
+  --ink:        #1F2328;
+  --ink-2:      #5B6370;
+  --ink-3:#66707B;
+  --line:#CFCBC2;
+  --line-soft:  #DBD9D3;
+  --signal:     #C2410C;
+  --signal-2:   #9A3412;
+  --code-bg:    #F4F2ED;
+  --code-ink:   #24292F;
+  --note-bg:    #FFF6ED;
+  --note-line:  #F0C89A;
+  --ok:         #1A6B3C;
+
+  --font-zh: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  /* 注意：这处 --font-mono 会在后面的「等宽字体栈修复」块（约 L1259）被整体覆盖成
+     带 "Microsoft YaHei" 的版本。留在这里是为了保持变量声明集中在一处可读；
+     改字体栈时以后面那处为准。 */
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "Sarasa Mono SC", monospace;
+
+  --w-page: 1440px;
+  --w-read: 720px;
+  --h-bar: 56px;
+  --sunken: #F1F2F4;
+  --warn: #8A5A00;
+  --line-strong:#BBBFB5;
+
+}
+
+html[data-theme="dark"] {
+  --paper:      #16181C;
+  --card:       #1C1F24;
+  --ink:        #E6E3DC;
+  --ink-2:      #A2A9B4;
+  --ink-3:#8D95A1;
+  --line:#353A41;
+  --line-soft:  #2E3036;
+  --signal:#E2663A;
+  --signal-2:   #FB923C;
+  --code-bg:    #1F2228;
+  --code-ink:   #DDE1E6;
+  --note-bg:    #241C14;
+  --note-line:  #7C4A1E;
+  --ok:#5FB98A;
+  --sunken:#1B1E23;
+  --warn:#C9963F;
+  --line-strong: #3A3F48;
+
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-padding-top: calc(var(--h-bar) + 16px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.76 var(--font-zh);
+  font-feature-settings: "tnum" 0;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: var(--signal); text-decoration: none; }
+a:hover { color: var(--signal-2); text-decoration: underline; text-underline-offset: 2px; }
+
+/* 中英混排：字距略开，避免挤在一起 */
+p, li, td, th { text-spacing-trim: space-first; }
+
+code, kbd, samp { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* --- 顶栏 ---
+   原：半透明 + 8px 磨砂 —— 这是「AI 生成 SaaS」的默认抬头，同时对
+   file:// 下关掉 GPU 合成或老显卡会渲染成整条灰带。
+   改：不透明纸面 + 底部 1px；不靠滤镜也能成立。 */
+.topbar__id {
+  font-family: var(--font-mono);
+  font-size: 13px; font-weight: 600; letter-spacing: .04em;
+  color: var(--ink); white-space: nowrap;
+}
+.topbar__id span { color: var(--ink-3); font-weight: 400; }
+.topbar__nav { display: flex; gap: 2px; margin-left: 8px; overflow-x: auto; }
+.topbar__nav a {
+  padding: 6px 10px; border-radius: 4px;
+  font-size: 14px; color: var(--ink-2); white-space: nowrap;
+}
+.topbar__nav a:hover { background: var(--line-soft); color: var(--ink); text-decoration: none; }
+.topbar__nav a[aria-current="page"] { color: var(--signal); font-weight: 600; }
+.topbar__end { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+
+.iconbtn {
+  height: 32px; padding: 0 10px;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: transparent; color: var(--ink-2);
+  border: 1px solid var(--line); border-radius: 4px;
+  font: 13px var(--font-mono); cursor: pointer;
+}
+.iconbtn:hover { border-color: var(--ink-3); color: var(--ink); }
+
+/* --- 页面骨架 --- */
+.shell {
+  max-width: var(--w-page);
+  margin: 0 auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+.shell--wide { grid-template-columns: minmax(0, 1fr); }
+
+.sidebar {
+  position: sticky; top: calc(var(--h-bar) + 24px);
+  max-height: calc(100vh - var(--h-bar) - 48px);
+  overflow-y: auto;
+  padding: 24px 0 48px;
+  font-size: 13px;
+  border-right: 1px solid var(--line-soft);
+}
+.sidebar__group { margin-bottom: 22px; }
+.sidebar__label {
+  font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.02em;
+   color: var(--ink-3);
+  margin: 0 0 8px; padding-right: 16px;
+}
+.sidebar a {
+  display: block; padding: 4px 16px 4px 0;
+  color: var(--ink-2); line-height: 1.55;
+}
+.sidebar a:hover { color: var(--signal); text-decoration: none; }
+.sidebar a.is-current { color: var(--signal); font-weight: 600; }
+.sidebar .num { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
+
+main { padding: 40px 0 120px; min-width: 0; }
+.read { max-width: var(--w-read); }
+
+/* --- 排版 --- */
+h1, h2, h3, h4 { color: var(--ink); text-wrap: balance; }
+h1 {
+  font-size: 30px; line-height: 1.3; font-weight: 600;
+  letter-spacing: -.01em; margin: 0 0 12px;
+}
+h2 {
+  font-size: 22px; line-height: 1.45; font-weight: 600;
+  margin: 56px 0 14px; padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+  scroll-margin-top: calc(var(--h-bar) + 16px);
+}
+h3 {
+  font-size: 19px; line-height: 1.45; font-weight: 600;
+  margin: 34px 0 10px;
+  scroll-margin-top: calc(var(--h-bar) + 16px);
+}
+h4 {
+  font-size: 15px; font-weight: 600; margin: 24px 0 8px;
+  color: var(--ink-2);
+}
+p { margin: 0 0 16px; }
+ul, ol { margin: 0 0 16px; padding-left: 22px; }
+li { margin: 4px 0; }
+li > ul, li > ol { margin-top: 4px; margin-bottom: 4px; }
+strong { font-weight: 600; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
+
+blockquote {
+  margin: 0 0 18px; padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--line);
+  color: var(--ink-2);
+}
+
+/* 首段导语 */
+.lede {
+  font-size: 17px; line-height: 1.8; color: var(--ink-2);
+  margin: 0 0 28px; max-width: 62ch;
+}
+
+/* 元信息行 */
+.meta {
+  font-family: var(--font-mono); font-size: 12px;
+  color: var(--ink-3); letter-spacing: .02em;
+  display: flex; flex-wrap: wrap; gap: 6px 14px;
+  margin: 0 0 28px; padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.meta b { color: var(--ink-2); font-weight: 500; }
+
+/* --- 行内代码 --- */
+:not(pre) > code {
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: .1em .34em;
+  font-size: .875em;
+}
+
+/* --- 代码块 --- */
+.codeblock {
+  position: relative;
+  margin: 0 0 22px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.codeblock__bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 10px 6px 14px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 11.5px;
+  color: var(--ink-3); letter-spacing: .06em; text-transform: uppercase;
+}
+.codeblock__copy {
+  background: transparent; border: 0; cursor: pointer;
+  font: 11.5px var(--font-mono); color: var(--ink-3);
+  letter-spacing: .06em; padding: 2px 4px;
+}
+.codeblock__copy:hover { color: var(--signal); }
+.codeblock pre {
+  margin: 0; padding: 16px 18px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px; line-height: 1.65;
+  color: var(--code-ink);
+  tab-size: 2;
+}
+.codeblock pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+/* --- 表格 ---
+   14 列型号表的问题不是「有没有边框」，而是「有 / 无」这种单字值在
+   14px 内边距下等宽排开，读成一排色块。改两处：
+   ① 值语义类 .v-yes / .v-no / .v-part 只改颜色与字重，不加图标、不加底块；
+   ② .cols 列索引条放在表上方，把 14 列按「是谁 / 装得下什么 / 连得出去吗 /
+      模拟与显示 / 值不值」分成五段，5 秒内知道这张表能回答哪几类问题。
+   加 class 的动作落在 models.html（少量骨架改动），不碰生成器。 */
+.tablewrap {
+  margin: 0 0 24px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-x: auto;
+  background: var(--card);
+}
+table.data {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px; line-height: 1.6;
+}
+table.data th, table.data td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line-soft);
+}
+table.data thead th {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--code-bg);
+  font-weight: 600; font-size: 13px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+table.data tbody tr:last-child td { border-bottom: 0; }
+table.data tbody tr:hover td { background: color-mix(in srgb, var(--signal) 4%, transparent); }
+table.data td.num, table.data th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* 首列冻结（型号对照表用） */
+table.data.sticky-first th:first-child,
+table.data.sticky-first td:first-child {
+  position: sticky; left: 0; z-index: 2;
+  background: var(--card);
+  border-right: 1px solid var(--line);
+}
+table.data.sticky-first thead th:first-child { background: var(--code-bg); z-index: 3; }
+
+/* 表头排序 */
+table.sortable thead th[role="button"] { cursor: pointer; user-select: none; }
+table.sortable thead th[role="button"]:hover { color: var(--signal); }
+table.sortable thead th[aria-sort="ascending"]::after  { content: " ↑"; color: var(--signal); }
+table.sortable thead th[aria-sort="descending"]::after { content: " ↓"; color: var(--signal); }
+
+/* 值语义：只改颜色/字重；「有」用 ok 绿但降到 600 字重，
+   「无」用 ink-3 并把字重降到 400，避免「有/无」两列黑白分明像棋盘。
+   注意：诚实标注不能弱化，这些类只管颜色，不解释数据来源。 */
+table.data td.v-yes { color: var(--ok); font-weight: 600; }
+table.data td.v-no  { color: var(--ink-3); }
+table.data td.v-part { color: var(--signal-2); }
+
+/* 列索引条：14 列表上方告诉读者「这张表按哪四类问题分组」 */
+.cols { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0 0 16px; padding: 0; list-style: none; font-size: 12px; }
+.cols li { margin: 0; padding: 0 10px; border-right: 1px solid var(--line); font-family: var(--font-mono); color: var(--ink-3); }
+.cols li:last-child { border-right: 0; }
+.cols b { color: var(--ink-2); font-weight: 600; margin-right: 4px; }
+
+/* --- 提示块 ---
+   原：橙色底 + 橙边 + 3px 左竖条 + 大写小标签 = 通用「提示卡」。
+   改：纸面同底，只有一条 1px 顶线与一个中文标签字面；
+   真正的「风险提示」用 .note--warn 保留边框，其余降为 .note--quiet。 */
+.note {
+  margin: 0 0 22px;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 14px;
+  background: transparent;
+  max-width: 74ch;
+}
+.note > :last-child { margin-bottom: 0; }
+.note__label {
+  display: inline;
+  font-family: var(--font-zh); font-size: 14px;
+  letter-spacing: 0; text-transform: none;
+  color: var(--signal); font-weight: 600;
+  margin: 0 6px 0 0;
+}
+.note__label::after { content: "："; }
+/* 只有「坑 / 先做 / 使用限制」这类需要被扫到的提示才带底色 */
+.note--warn {
+  margin: 0 0 22px;
+  padding: 12px 14px;
+  background: var(--note-bg);
+  border: 1px solid var(--note-line);
+  border-top-width: 1px;
+  border-radius: 4px;
+}
+
+/* --- 首页首屏 ---
+   原：四个等宽数字块（版本号 / 条数）+ 大标题 + 导语 = 通用产品落地页公式，
+   读者看完知道「这是个资料站」，但不知道「我这块板子该看成哪一块」。
+   改：.spec-strip 四格直接给四个选型判断（每格是「场景 → 型号 → 代价」），
+   .trust 把「已核对 / 未实测」在第一屏摊开 —— 诚实标注是护城河，
+   不能只在第七节出现。 */
+.hero .lede { max-width: 60ch; font-size: 17px; }
+
+.spec-strip__head {
+  display: flex; align-items: baseline; gap: 10px;
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3);
+  padding-bottom: 8px;
+}
+/* 文件头建立断 + 四格选型判断；宽屏四列，窄屏两列 */
+.spec-strip__head .chip { font-weight: 600; color: var(--ink); }
+.spec-strip__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.spec-strip__item + .spec-strip__item { padding-left: 16px; border-left: 1px solid var(--line-soft); }
+.spec-strip__item dt {
+  font-size: 11.5px; color: var(--ink-3);
+  letter-spacing: 0; text-transform: none;
+  font-family: var(--font-zh);
+  margin: 0 0 4px;
+}
+.spec-strip__item dd {
+  margin: 0;
+  font-family: var(--font-mono); font-size: 15px; font-weight: 600;
+  color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.spec-strip__item dd small { display: block; font-size: 11.5px; font-weight: 400; color: var(--ink-3); margin-top: 2px; }
+
+/* 诚实标注条：第一屏出现，不是第七节。本产品护城河 = 已核对/未实测分开标 */
+.trust li { margin: 0; }
+.trust b { color: var(--ink); font-weight: 600; }
+.trust .k { color: var(--signal); }
+
+/* --- 区块标题 --- */
+.sect:last-child { border-bottom: 0; }
+.sect__head h2 { margin: 0; padding: 0; border: 0; font-size: 20px; }
+.sect__head .idx {
+  font-family: var(--font-mono); font-size: 12px;
+  color: var(--signal); letter-spacing: .08em;
+}
+.sect__head .more { margin-left: auto; font-size: 13px; }
+
+/* --- 入口列表（首页导航区） ---
+   原 .entries 是 auto-fit 网格 + :nth-child(3n+1) 假竖线，窄屏退化成一行一张卡。
+   改 .route：单列清单，左列 01/02/03（等宽），右列是「你以为自己在问什么」
+   与「这一页会给你什么」。不用卡片、不用圆角、不用网格。 */
+.entries { display: block; }
+.route {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 0 20px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-top: 1px solid var(--line-soft);
+  color: inherit;
+}
+.route:last-child { border-bottom: 1px solid var(--line-soft); }
+.route:hover { text-decoration: none; background: color-mix(in srgb, var(--signal) 3%, transparent); }
+.route__no {
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.route h3 { margin: 0 0 4px; font-size: 16px; color: var(--ink); letter-spacing: 0; }
+.route:hover h3 { color: var(--signal); }
+.route p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--ink-2); max-width: 68ch; }
+.route .path {
+  display: block; margin-top: 6px;
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3);
+}
+
+/* --- 资源库 --- */
+.filters {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 16px 0; margin-bottom: 8px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  position: sticky; top: var(--h-bar); z-index: 40;
+  background: var(--paper);
+}
+.filters label {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--line); border-radius: 4px;
+  font-family: var(--font-mono); font-size: 12px;
+  color: var(--ink-2); cursor: pointer;
+  background: var(--card);
+  transition: border-color .12s, color .12s;
+}
+.filters label:hover { border-color: var(--ink-3); color: var(--ink); }
+.filters input { position: absolute; opacity: 0; width: 0; height: 0; }
+.filters label:has(input:checked) {
+  border-color: var(--signal); color: var(--signal); font-weight: 600;
+  background: color-mix(in srgb, var(--signal) 7%, var(--card));
+}
+.filters .count {
+  font-size: 11.5px; color: var(--ink-3);
+  margin-left: 2px;
+}
+.filters label:has(input:checked) .count { color: var(--signal); }
+
+.reslist { margin-top: 8px; }
+.res {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.res[hidden] { display: none !important; }
+.res__main { min-width: 0; }
+.res__title {
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+}
+.res__title a { color: inherit; }
+.res__title a:hover { color: var(--signal); text-decoration: none; }
+.res__desc {
+  margin: 4px 0 0; font-size: 13px; line-height: 1.7; color: var(--ink-2);
+}
+.res__host {
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3);
+  margin-top: 6px; display: block;
+}
+.res__side {
+  text-align: right;
+  font-family: var(--font-mono); font-size: 12px;
+  color: var(--ink-2); white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.res__side .stars { color: var(--ink); font-weight: 600; }
+.res__side .date { color: var(--ink-3); display: block; font-size: 11.5px; margin-top: 3px; }
+
+/* 文献库：一份文献一块，标题用正文色不用强调色，
+   靠间距与细线分隔，不加卡片阴影。 */
+.lit {
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--line);
+}
+.lit:first-of-type { border-top: 0; }
+.lit h3 {
+  margin: 0 0 6px;
+  font-size: 16px; line-height: 1.45; font-weight: 600;
+  letter-spacing: 0;
+}
+.lit h3 a { color: var(--ink); }
+.lit h3 a:hover { color: var(--signal); }
+.lit .meta { margin: 0 0 8px; }
+.lit .meta code { font-size: 11.5px; }
+.lit__ex {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-size: 14px; line-height: 1.7;
+  max-width: 68ch;
+}
+.lit .note { margin: 8px 0 0; }
+
+.pill {
+  display: inline-block; padding: 1px 7px;
+  border: 1px solid var(--line); border-radius: 3px;
+  font-family: var(--font-mono); font-size: 11.5px;
+  color: var(--ink-2); letter-spacing: .03em;
+  background: var(--card);
+}
+.pill--zh { border-color: var(--note-line); color: var(--signal); }
+.pill--dead { border-color: var(--line); color: var(--ink-3); text-decoration: line-through; }
+
+.empty {
+  padding: 40px 0; text-align: center;
+  color: var(--ink-3); font-family: var(--font-mono); font-size: 13px;
+}
+
+/* --- 型号对照 --- */
+.modelbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.modelbar button {
+  padding: 7px 14px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 4px;
+  font: 13.5px var(--font-zh); color: var(--ink-2); cursor: pointer;
+}
+.modelbar button:hover { border-color: var(--ink-3); color: var(--ink); }
+.modelbar button[aria-pressed="true"] {
+  border-color: var(--signal); color: var(--signal); font-weight: 600;
+  background: color-mix(in srgb, var(--signal) 7%, var(--card));
+}
+
+/* --- 页脚 --- */
+.foot {
+  border-top: 1px solid var(--line);
+  padding: 32px 24px 56px;
+  max-width: var(--w-page); margin: 0 auto;
+  font-size: 13px; color: var(--ink-3);
+  display: flex; flex-wrap: wrap; gap: 8px 24px;
+  font-family: var(--font-mono);
+}
+.foot a { color: var(--ink-2); }
+
+/* --- 深色模式 ---
+   原：html[data-theme="dark"] img {  }
+html[data-theme="dark"] .modeldlg__fig {
+  background: #fff;
+  border-radius: 4px;
+}
+html[data-theme="dark"] .modeldlg__fig img { border: 0; border-radius: 0; }
+html[data-theme="dark"] .modeldlg__fig figcaption {
+  background: var(--card);
+  color: var(--ink-3);
+  padding: 6px 0 0;
+}
+/* 深色下 codeblock / 表格的「纸面内衬」也要跟着换，不然整块发灰 */
+html[data-theme="dark"] .codeblock__bar { background: color-mix(in srgb, var(--code-bg) 70%, var(--card)); }
+
+/* --- 响应式 --- */
+@media (max-width: 1024px) {  .shell { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .sidebar {
+    position: fixed; top: var(--h-bar); left: 0; bottom: 0; z-index: 55;
+    width: 280px; max-height: none;
+    padding: 20px 16px 60px;
+    background: var(--paper);
+    border-right: 1px solid var(--line);
+    transform: translateX(-100%);
+    transition: transform .18s ease;
+    overflow-y: auto;
+  }
+  body[data-drawer="open"] .sidebar { transform: none; }
+  body[data-drawer="open"]::after {
+    content: ""; position: fixed; inset: var(--h-bar) 0 0 0; z-index: 50;
+    background: rgba(0,0,0,.32);
+  }
+  .drawerbtn { display: inline-flex !important; }
+  .topbar__nav { display: none; }
+  .spec-strip__grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .spec-strip__item:nth-child(2n+1) { padding-left: 0; border-left: 0; }
+  .spec-strip__item:nth-child(2n) { padding-left: 16px; border-left: 1px solid var(--line-soft); }
+}
+
+@media (max-width: 640px) {
+  :root { --h-bar: 52px; }
+  .shell { padding: 0 16px; }
+  .topbar { padding: 0 16px; gap: 12px; }
+        h1 { font-size: 24px; }
+  h2 { font-size: 20px; margin-top: 40px; }
+  body { font-size: 15px; }
+  .res { grid-template-columns: minmax(0,1fr); }
+  .res__side { text-align: left; display: flex; gap: 12px; align-items: baseline; }
+  .res__side .date { margin-top: 0; }
+  main { padding: 28px 0 80px; }
+  .filters { position: static; }
+  .spec-strip__item { padding-left: 0 !important; border-left: 0 !important; border-top: 1px solid var(--line-soft); }
+  .spec-strip__item:first-child { border-top: 0; }
+  .route { grid-template-columns: 1fr; gap: 2px; }
+  .route__no { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* 打印 */
+@media print {
+  .topbar, .sidebar, .filters, .codeblock__copy { display: none !important; }
+  body { background: #fff; color: #000; }
+  .codeblock { break-inside: avoid; }
+}
+
+/* ---------------- 型号详情弹窗 ----------------
+   用原生 dialog，不自己造遮罩。关闭按钮走 form method=dialog，
+   ESC 与点背景都能关。
+
+   原问题（四条，全部可在 CSS 内解决）：
+   ① 没有入场/退场的视觉节奏，弹窗「啪」一下出现；
+   ② 关闭按钮是 sticky 的，但正文滚动时它会盖住标题；
+   ③ 图片是原比例 800×695，P4 那种 790×769 的图会把弹窗撑满一屏，
+      接着用户看到一个长条，不知道哪里是头；
+   ④ 深色下黑色底实拍图掉进深色 body，看起来「图没加载」。
+
+   改：标题区改为弹窗自带的一条固定头（.modeldlg__head），关按钮进头右侧；
+   正文进 .modeldlg__scroll 滚动容器；图统一限高 46vh + object-fit: contain
+   加白底，深色下同样白底；底部 .modeldlg__bar 复述「板卡 / 模组」，
+   长图滚下去以后还知道自己在看哪块板。弹窗位置在桌面端由 site.js 算到
+   触发那一行的右侧或左侧，不再永远停在正中。 */
+.modelbtn {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-bottom: 1px dashed var(--line);
+}
+.modelbtn:hover, .modelbtn:focus-visible { color: var(--signal); border-bottom-color: var(--signal); }
+.modelbtn:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+dialog.modeldlg {
+  width: min(880px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  overflow: hidden;
+}
+dialog.modeldlg[open] {
+  display: flex; flex-direction: column;
+  margin: 6vh auto auto;
+  position: fixed; inset: 0 auto auto auto;
+}
+dialog.modeldlg::backdrop { background: rgba(24, 20, 16, 0.55); }
+dialog.modeldlg[open] { animation: dlg-in .14s ease-out; }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(4px) scale(.995); } to { opacity: 1; transform: none; } }
+
+/* 弹窗内滚动容器：头部以下全部滚 */
+.modeldlg__scroll {
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 28px 30px;
+}
+
+.modeldlg__head {
+  position: sticky; top: 0; z-index: 2; flex: none;
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 18px 28px 14px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.modeldlg__title {
+  margin: 0;
+  font-size: 24px; font-weight: 600; letter-spacing: 0;
+}
+.modeldlg__title span {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 400;
+  color: var(--ink-3);
+  letter-spacing: 0;
+}
+.modeldlg__close { margin: 0 0 0 auto; flex: none; }
+.modeldlg__close button {
+  font: 12px var(--font-mono);
+  padding: 4px 10px;
+  color: var(--ink-2);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.modeldlg__close button:hover { color: var(--signal); border-color: var(--signal); }
+
+.modeldlg__fig { margin: 18px 0 20px; }
+.modeldlg__fig img {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+.modeldlg__fig figcaption {
+  margin-top: 7px;
+  font-size: 12px; color: var(--ink-3);
+}
+
+.modeldlg h3 {
+  margin: 18px 0 8px;
+  font-size: 13px; font-weight: 600;
+  color: var(--ink-2);
+  letter-spacing: 0.03em;
+}
+.modeldlg__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 28px;
+}
+@media (max-width: 640px) { .modeldlg__grid { grid-template-columns: 1fr; } }
+
+.modeldlg dl { margin: 0; }
+.modeldlg dt {
+  margin-top: 9px;
+  font-size: 12px; color: var(--ink-3);
+}
+.modeldlg dd { margin: 2px 0 0; font-size: 14px; line-height: 1.6; }
+
+.modeldlg ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
+.modeldlg p { margin: 0 0 10px; font-size: 14px; line-height: 1.7; max-width: 68ch; }
+.modeldlg__none { color: var(--ink-3); }
+.modeldlg__bar {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-3);
+  display: flex; flex-wrap: wrap; gap: 6px 14px;
+  font-family: var(--font-mono);
+}
+.modeldlg__bar .k { color: var(--ink-2); }
+.modeldlg__src {
+  margin-top: 0 !important;
+  border-top: 0;
+  padding-top: 0;
+  font-size: 12px !important;
+  color: var(--ink-3);
+}
+.modeldlg__src a { margin-left: 6px; }
+
+/* ---------------- 状态徽标（诚实标注不可弱化） ----------------
+   站点最不能被美化稀释的就是「已验证 / 未验证」这类标注。
+   原来它们在 docs 生成页里是纯文本，视觉上与正文同权重。
+   这里反向处理：让标注比正文更显眼，而不是更淡。 */
+.state {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  padding: 0 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+  vertical-align: 1px;
+  border: 1px solid currentColor;
+}
+.state--yes {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+.state--no {
+  color: var(--signal);
+  background: color-mix(in srgb, var(--signal) 12%, transparent);
+  border-left-width: 3px;
+}
+.state--warn {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  border-left-width: 3px;
+}
+/* 深浅两套都要能看清，色值随主题走 */
+html[data-theme="dark"] .state--yes { color: var(--ok); }
+html[data-theme="dark"] .state--warn { color: var(--warn); }
+
+/* ---------------- 资源的原名与中文标题 ----------------
+   中文标题承担"这是什么"，原名保留在下面一行小字——
+   仓库名要能搜到、要能复制，但不能占主标题位置，
+   否则中文读者扫一遍全是 espressif/esp-idf 这种零信息的串。 */
+.res__orig {
+  display: inline-block;
+  margin: 2px 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  letter-spacing: 0;
+  word-break: break-all;
+}
+
+/* 文献库：中文标题下的英文原名、以及原文摘录标签 */
+.lit__orig {
+  margin: -2px 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-3);
+  word-break: break-word;
+}
+.lit__exlabel {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 5px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  vertical-align: 1px;
+}
+
+/* ---------------- 中文排版增强 ----------------
+   这三条对"读起来是否高级"的影响，比加阴影和渐变大得多，
+   而且都是原生 CSS、零依赖、缺失时静默降级。 */
+body {
+  text-autospace: ideograph-alpha;   /* 中文与英文/数字之间自动留空，无需手写空格 */
+  hanging-punctuation: allow-end;    /* 行末标点悬挂，右边界更齐 */
+}
+p, li, dd, td {
+  text-wrap: pretty;                 /* 避免末行只剩一两个字 */
+  line-break: strict;                /* 中文标点不断在行首 */
+}
+
+/* ---------------- 深色模式下的白底实拍图 ----------------
+   14 张官方图全是白底，深色主题下会变成发光的白块。
+   不压整体亮度（会把黑底图压成"没加载"），改成给图片配一个浅色托盘：
+   图片仍是原色，托盘把它与深色背景隔开，边界清晰。 */
+html[data-theme="dark"] .modeldlg__fig img,
+html[data-theme="dark"] .lit img {
+  background: #F4F5F7;
+  padding: 6px;
+  border-color: var(--line-strong);
+  border-radius: 5px;
+}
+html[data-theme="dark"] .modeldlg__fig figcaption { color: var(--ink-2); }
+
+/* 弹窗图片限高：P4 那张 1740×1579，不限高会把弹窗撑到几乎一屏 */
+.modeldlg__fig img {
+  max-height: 46vh;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+/* ---------------- 章节标题锚线 ----------------
+   全站的主层次手段：h2 左侧 3px 竖线 + 内缩。
+   不用阴影、不用渐变，靠一条线把章节切开，一屏橙色面积很小。 */
+.main h2, .sect__head h2 {
+  position: relative;
+  padding-left: 14px;
+}
+.main h2::before, .sect__head h2::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0.18em; bottom: 0.18em;
+  width: 3px;
+  background: var(--signal);
+  border-radius: 1px;
+}
+/* 弹窗里的 h3 不用锚线，避免层数过多 */
+.modeldlg h3::before { content: none; }
+
+/* ---------------- 表格层级压深 ----------------
+   表头用下沉底色 + 更强的下沿，正文保持白底：
+   不用阴影，靠底色档位把"表头 / 数据 / 斑马纹"三层分开。 */
+table.data thead th {
+  background: var(--sunken);
+  border-bottom: 1px solid var(--line-strong);
+}
+table.data tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--sunken) 55%, transparent);
+}
+table.data tbody tr:hover td {
+  background: color-mix(in srgb, var(--signal) 6%, var(--card));
+}
+
+
+/* ---------------- 栅格收口 ----------------
+   原来 1180 的容器里 244 + 48 + 720 = 1012，右侧空出 168px 死白，
+   内容整体偏左。改成：容器放宽，正文吃掉剩余宽度，
+   正文自身用 ch 限一个阅读舒适宽度，宽屏下居中而不是贴左。 */
+.shell > main {
+  min-width: 0;
+  max-width: 78ch;
+  justify-self: center;
+  width: 100%;
+}
+.shell--wide > main { max-width: 1120px; }
+
+
+/* ---------------- 表格横向滚动条 ----------------
+   14 列的表必须横滚，默认滚动条在两套主题下都很难看见。 */
+.tablewrap {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.tablewrap::-webkit-scrollbar { height: 9px; }
+.tablewrap::-webkit-scrollbar-track { background: var(--sunken); border-radius: 5px; }
+.tablewrap::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 5px;
+}
+.tablewrap::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+
+/* ---------------- 键盘跳转 ----------------
+   第一下 Tab 出现"跳到正文"，直接越过顶栏与侧栏。
+   不用 JS，靠 :focus 展开。 */
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 10px 18px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--signal);
+  border-radius: 0 0 5px 0;
+  box-shadow: none;
+}
+.skip:focus {
+  left: 0;
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* ---------------- 文档可信度状态带 ----------------
+   放在每篇文档顶部：这篇文章有多少处已验证、多少处未验证。
+   原来是散在正文里的零星标注，读者判断不了整篇可信度。
+   现在提到顶部，但不删正文里的任何一处。 */
+.docstatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 26px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
+  border-radius: 5px;
+  background: var(--sunken);
+}
+.docstatus__label {
+  font-size: 12px;
+  color: var(--ink-2);
+  letter-spacing: 0.02em;
+}
+.docstatus__hint {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-left: auto;
+}
+@media (max-width: 640px) {
+  .docstatus__hint { margin-left: 0; width: 100%; }
+}
+
+/* ==================================================================
+   视觉基调：仪器面板（Instrument）
+   ------------------------------------------------------------------
+   原来首屏是「纯白底 + 一根 1px 线 + 一堆文字」，像排版工整的 Word，
+   不像技术产品页。缺的不是装饰，是视觉重量与信息层级。
+   
+   做法：把首屏当成一块仪表面板——左侧读数条、型号用等宽字显示、
+   关键数字用超大等宽字。全部是排版与边框，不用粒子、不用发光。
+   ================================================================== */
+
+/* ---- 首屏：加一条垂直刻度尺，建立左基准线 ---- */
+.hero {
+  position: relative;
+  padding: 64px 0 48px 28px;
+  border-bottom: 1px solid var(--line-strong);
+  background:
+    linear-gradient(to bottom,
+      transparent 0,
+      transparent calc(100% - 1px),
+      var(--line-strong) calc(100% - 1px));
+}
+/* 左侧刻度：每 24px 一个小刻度，每 4 个加长——像示波器的格线 */
+.hero::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 24px; bottom: 24px;
+  width: 9px;
+  background-image:
+    repeating-linear-gradient(to bottom,
+      var(--line-strong) 0 1px,
+      transparent 1px 24px),
+    repeating-linear-gradient(to bottom,
+      var(--ink-3) 0 1.5px,
+      transparent 1.5px 96px);
+  background-size: 5px 100%, 9px 100%;
+  background-repeat: no-repeat, repeat-y;
+  background-position: right top, left top;
+  opacity: 0.75;
+}
+
+.hero h1 {
+  font-size: 38px;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  margin-bottom: 18px;
+  max-width: 24ch;
+}
+
+/* ---- 型号名：等宽 + 描边，让它像规格而不是普通词 ---- */
+.chip {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  color: var(--ink-2);
+  background: var(--sunken);
+}
+
+/* ---- 首屏读数条：四格改成带编号的仪表格 ---- */
+.spec-strip {
+  margin: 0 0 24px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  overflow: hidden;
+}
+.spec-strip__head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 14px;
+  font-size: 12.5px; color: var(--ink-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--sunken);
+}
+.spec-strip__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.spec-strip__item {
+  margin: 0;
+  padding: 14px 16px;
+  border-right: 1px solid var(--line);
+  position: relative;
+}
+.spec-strip__item:last-child { border-right: 0; }
+/* 每格顶部一条 2px 的信号色短杠，像仪表上的量程标记 */
+.spec-strip__item::before {
+  content: "";
+  position: absolute;
+  left: 16px; top: 0;
+  width: 22px; height: 2px;
+  background: var(--signal);
+}
+.spec-strip__item dt {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+  letter-spacing: 0.01em;
+}
+.spec-strip__item dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.spec-strip__item dd small {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-zh);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .spec-strip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec-strip__item:nth-child(2n) { border-right: 0; }
+  .spec-strip__item:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 560px) {
+  .spec-strip__grid { grid-template-columns: 1fr; }
+  .spec-strip__item { border-right: 0; border-bottom: 1px solid var(--line); }
+  .spec-strip__item:last-child { border-bottom: 0; }
+}
+
+/* ---- 可信度条：等宽数字 + 分隔，像仪表的告警区 ---- */
+.trust {
+  display: flex; flex-wrap: wrap; gap: 0;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--sunken);
+}
+.trust li {
+  padding: 9px 14px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  border-right: 1px solid var(--line);
+}
+.trust li:last-child { border-right: 0; margin-left: auto; }
+.trust .k {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  letter-spacing: 0.02em;
+}
+.trust b {
+  font-family: var(--font-mono);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---- 章节标题：编号改成左侧刻度柱，不只是文字 ---- */
+.sect { padding: 52px 0; border-bottom: 1px solid var(--line); }
+.sect__head { align-items: center; gap: 14px; margin-bottom: 26px; }
+.idx {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--signal);
+  letter-spacing: 0.06em;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--signal) 40%, transparent);
+  border-radius: 2px;
+  flex: none;
+}
+
+/* 顶栏：给底边一条信号色细线，替代"纯白一条线" */
+.topbar {
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 0 color-mix(in srgb, var(--signal) 22%, transparent);
+}
+
+/* ---------------- 首屏收口：文字与表格同宽 ----------------
+   实测问题：h1 限宽 24ch（912px）、lede 限宽 62ch（992px），
+   而内容区 1392px —— 右侧空出 400px 以上，视觉重心严重偏左。
+   表格却吃满 1352px，文字与表格宽度不匹配，读起来像两个页面拼起来。
+   解法：首屏文字放弃 ch 限宽，改成与内容区一致的百分比，
+   让标题、正文、读数条、表格共用同一条右边线。 */
+.hero h1 {
+  max-width: 34ch;      /* 中文 34 字/行，38px 下约 1292px，接近满宽但不贴边 */
+}
+.lede {
+  max-width: 72ch;      /* 17px 下约 1224px */
+}
+.hero .note,
+.hero .spec-strip,
+.hero .trust {
+  max-width: none;      /* 这三块本来就该跟内容区同宽 */
+}
+
+/* ---------------- 首屏刻度尺重做 ----------------
+   原来用 repeating-linear-gradient 做两层叠加，
+   实际渲染出来只有几个 1px 短横，看着像画面错误。
+   改成 ::before 画一条实线 + ::after 不做，刻度用背景渐变但保证可见。 */
+.hero::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 40px;
+  bottom: 40px;
+  width: 1px;
+  background: var(--line-strong);
+}
+/* 刻度挂在竖线上：每 26px 一道，每 4 道加长 */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 40px;
+  bottom: 40px;
+  width: 11px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--ink-3) 0 1px,
+    transparent 1px 26px);
+  background-size: 6px 100%;
+  background-repeat: no-repeat;
+  opacity: 0.5;
+}
+
+/* ---------------- 章节表与正文同宽 ----------------
+   表格原来吃满内容区，而章节标题在左侧，正文段落又限宽，
+   三者右边线不一致。统一到同一条线上。 */
+.sect > .tablewrap,
+.sect > .entries,
+.sect > p,
+.sect > ul,
+.sect > ol {
+  max-width: none;
+}
+
+/* ---------------- 表格紧凑化 ----------------
+   实测：14px 文字 + 上下各 10px padding + 1.6 行高 = 42px 行高，
+   信息密度太低，一屏放不下几行。技术表格应该更紧。
+   收紧到 7px padding、1.5 行高 → 约 34px，一屏多放 4 行。 */
+table.data th,
+table.data td {
+  padding: 7px 12px;
+}
+table.data {
+  line-height: 1.5;
+}
+table.data thead th {
+  padding: 8px 12px;
+}
+
+/* ---------------- 删掉无效刻度尺 ----------------
+   两版尝试（双层渐变、单线+短横）在实际渲染里都只是几条散落短线，
+   看着像画面破损而不是设计。技术站不需要这种装饰，
+   hero 的层次靠留白与字号已经够了。 */
+.hero::before,
+.hero::after {
+  content: none;
+  display: none;
+}
+/* 左侧改为一条干净的竖线，只做视觉基准，不假装是刻度 */
+.hero {
+  border-left: 1px solid var(--line);
+  padding-left: 32px;
+}
+
+/* ==================================================================
+   定稿方向：A+B+C 混搭
+   ------------------------------------------------------------------
+   B 的深色顶栏（终端感）、C 的大标题与留白、A 的细线与克制强调色。
+   不用 B 的网格背景（抢注意力），不用 C 的衬线体（中文小字号会糊）。
+   ================================================================== */
+
+/* ---- 等宽字体栈修复（真 bug，不是审美） ----
+   原来栈里 "Sarasa Mono SC" 是中文等宽字体，但多数机器没装，
+   回退到 Consolas —— 而 Consolas 没有中文字形，中文会渲染成方块。
+   弹窗里「经典 ESP32」、表格里的中文型号名都会中招。
+   修法：中文等宽优先用系统中确实存在的中文字体，等宽只用于数字与英文。 */
+:root {
+  --font-mono: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace;
+  /* 2026-12-08 修：--font-num 原来写的是 "Cascadia Mono", Consolas,
+     ui-monospace, monospace —— 全程没有中文字体。而注释声称它「纯数字/英文，无中文」，
+     实测不成立：204 个型号名样本里 131 个含中文（「WiFi 站点 / 热点」
+     「BLE 从机 / 主机 / 广播」），17 个值列里 9 个含中文，「双核 Xtensa LX6」，
+     4 个规格值全部含中文（「C3 160 MHz · 无 DAC / 触摸」）。
+     中文因此落到等宽字体的 CJK 兜底字形上，是「难看」的一处根因。
+     修法：排在 mono 之后补中文字体，数字与英文仍走等宽，中文回退到雅黑。 */
+  --font-num: "Cascadia Mono", Consolas, "Microsoft YaHei", ui-monospace, monospace;
+}
+/* 需要"对齐数字"的地方用 --font-num：数字与英文走等宽，中文回退雅黑 */
+.spec-strip__item dd,
+.res__side .stars,
+.trust b,
+.sect .num {
+  font-family: var(--font-num);
+}
+/* 含中文的等宽场景（弹窗型号名、文献路径）改用中文优先的栈 */
+.spec-strip__item dd .zh,
+.modeldlg__title span,
+.lit__orig,
+.res__orig {
+  font-family: "Microsoft YaHei", var(--font-zh);
+}
+
+/* ---- 深色顶栏（来自 B） ---- */
+.topbar {
+  background: #1A1D23;
+  border-bottom: 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--signal);
+}
+.topbar__id { color: #FFFFFF; }
+.topbar__id span { color: #9298A2; }
+.topbar__nav a { color: #9298A2; }
+.topbar__nav a:hover { color: #FFFFFF; }
+.topbar__nav a[aria-current="page"] {
+  color: #F0EEE9;
+  box-shadow: inset 0 -2px 0 0 var(--signal);
+}
+.topbar__end .iconbtn {
+  color: #9298A2;
+  border-color: #33363D;
+  background: transparent;
+}
+.topbar__end .iconbtn:hover { color: #FFFFFF; border-color: var(--signal); }
+
+/* 抽屉按钮同样处理 */
+.drawerbtn { color: #9298A2; border-color: #33363D; background: transparent; }
+
+/* ---- 大标题（来自 C 的字号，无衬线） ---- */
+.hero h1 {
+  font-size: 46px;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  max-width: 22ch;
+  margin-bottom: 20px;
+}
+@media (max-width: 760px) {
+  .hero h1 { font-size: 32px; max-width: none; }
+}
+
+/* ---- 栏目标签（来自 C） ---- */
+.hero .kicker {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--signal);
+}
+
+/* ---- 首屏标题下的一条短红线（来自 C） ---- */
+.hero h1::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin-top: 18px;
+  background: var(--signal);
+  border-radius: 1px;
+}
+
+/* ---- 状态行改为圆点式（来自 B） ---- */
+.trust li { border-right: 0; padding-left: 20px; position: relative; }
+.trust li::before {
+  content: "";
+  position: absolute;
+  left: 2px; top: 50%;
+  width: 7px; height: 7px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.trust li:nth-child(2)::before { background: var(--signal); }
+.trust li:nth-child(n+3)::before { display: none; }
+.trust li:nth-child(n+3) { padding-left: 14px; color: var(--ink-3); }
+
+/* ---------------- docs 页（有侧栏）的标题处理 ----------------
+   docs 页结构是 sidebar + article.read，不能套宽屏 hero。
+   但 h1 也该有同样的视觉重量，否则 14 个文档页和七个主页面像两个站。 */
+.read h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin: 0 0 10px;
+  max-width: none;
+  position: relative;
+  padding-bottom: 16px;
+}
+.read h1::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 40px; height: 3px;
+  background: var(--signal);
+  border-radius: 1px;
+}
+.read h2 {
+  font-size: 22px;
+  line-height: 1.35;
+  margin: 40px 0 14px;
+  max-width: none;
+}
+.read h2::before { content: none; }   /* 文档页不用章节锚线，标题已经够密 */
+.read h3 { font-size: 19px; margin: 26px 0 10px; }
+.read p { max-width: 68ch; }
+.read li { max-width: 66ch; }
+
+/* 文档页顶部状态带与标题之间留出气口 */
+.read .docstatus + h1,
+.read .docstatus + p { margin-top: 0; }
+.read > * + .docstatus { margin-top: 0; }
+
+@media (max-width: 760px) {
+  .read h1 { font-size: 26px; }
+  .read h2 { font-size: 19px; }
+}
+
+/* ---------------- 深色模式下顶栏的处理 ----------------
+   实测问题：深色底 #16181C、顶栏 #1A1D23，对比只有 1.053:1，
+   顶栏在深色主题下几乎和页面糊成一片，看不出边界。
+   深色下不能用"更深"，只能"更浅"（模拟光源在上），
+   再加信号色下边线兜底。 */
+html[data-theme="dark"] .topbar {
+  background: #23272E;
+  border-bottom: 1px solid var(--signal);
+}
+/* 顶栏内文字：深色下对比要够 */
+html[data-theme="dark"] .topbar__id { color: #F5F3EF; }
+html[data-theme="dark"] .topbar__id span { color: #9AA1AC; }
+html[data-theme="dark"] .topbar__nav a { color: #9AA1AC; }
+html[data-theme="dark"] .topbar__nav a:hover { color: #FFFFFF; }
+html[data-theme="dark"] .topbar__nav a[aria-current="page"] { color: #FFFFFF; }
+html[data-theme="dark"] .topbar__end .iconbtn,
+html[data-theme="dark"] .drawerbtn {
+  color: #C8CDD5;
+  border-color: #3A3F48;
+  background: transparent;
+}
+
+/* 深色下 hero 左侧基准线与分段线 */
+html[data-theme="dark"] .hero { border-left-color: var(--line); }
+html[data-theme="dark"] .spec-strip__item dd { color: var(--ink); }
+html[data-theme="dark"] .trust li:nth-child(n+3) { color: var(--ink-3); }
+
+/* 深色下表格表头：--sunken 与 --card 太接近，加一条更强的下沿 */
+html[data-theme="dark"] table.data thead th {
+  background: #262B32;
+  border-bottom: 1px solid var(--line-strong);
+}
+html[data-theme="dark"] table.data tbody tr:nth-child(even) td {
+  background: #1A1D22;
+}
+
+/* ---------------- 章节标题行（修 flex 丢失） ----------------
+   问题：.sect__head 的最后一条定义只写了 align-items / gap / margin-bottom，
+   把 display: flex 覆盖掉了 —— 没有 flex，编号徽标与标题各占一行，
+   视觉上是"01"在上、"标题"在下，完全错乱。 */
+.sect__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+.sect__head h2 {
+  padding-left: 0;      /* 有编号徽标时不需要左侧锚线内缩 */
+  margin: 0;
+}
+.sect__head h2::before { content: none; }   /* 徽标已经承担标记作用 */
+
+/* ---------------- 章节导语 ----------------
+   问题：capabilities 的 8 个节段里有 6 个是"标题 + 表格"，
+   连续读下来节奏完全一样，眼睛没有落点，像翻 Excel。
+   每节开头加一句导语，说明"这节回答什么问题"——
+   给眼睛一个入口，也让读者能跳读。 */
+.sect__lead {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  max-width: 68ch;
+  padding-left: 14px;
+  border-left: 2px solid var(--line);
+}
+
+/* ---------------- 表格边框 ----------------
+   之前只有斑马纹和行分隔线，没有外框和列线，
+   密集表格（14 行的能力矩阵）读起来行列对不齐，眼睛要"划"过去找。
+   补外框 + 列间细线，让行列有明确边界。 */
+.tablewrap {
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+}
+table.data th,
+table.data td {
+  border-right: 1px solid var(--line);
+}
+table.data th:last-child,
+table.data td:last-child {
+  border-right: 0;
+}
+/* 首列（通常是名称列）加粗、略宽感，便于纵向定位 */
+table.data tbody td:first-child {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ==================================================================
+   窄屏表格 → 卡片
+   ------------------------------------------------------------------
+   型号速查表 14 列，390px 下每列约 27px，中文被挤成竖条。
+   窄屏时把每行变成一张卡：型号做标题，其余列成"列名 / 值"两栏。
+   数据完全不变，只改显示方式。
+   ================================================================== */
+@media (max-width: 760px) {
+  table.data.table--cards {
+    border: 0;
+    background: none;
+  }
+  table.data.table--cards thead {
+    /* 表头不再单独显示，信息已经进到每张卡片的 data-label 里 */
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  table.data.table--cards tbody tr {
+    display: block;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    border-left: 3px solid var(--signal);
+  }
+  table.data.table--cards tbody td {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px 0;
+    border: 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 14px;
+  }
+  table.data.table--cards tbody td:last-child { border-bottom: 0; }
+  table.data.table--cards tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 84px;
+    font-size: 12px;
+    color: var(--ink-3);
+    text-align: right;
+  }
+  /* 第一格（型号）做卡片标题，不要标签 */
+  table.data.table--cards tbody td:first-child {
+    display: block;
+    padding: 0 0 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: 17px;
+    font-weight: 600;
+  }
+  table.data.table--cards tbody td:first-child::before { content: none; }
+  /* 第一格里的"经典版"小字保持次要 */
+  table.data.table--cards tbody td:first-child span {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+}
+
+/* 窄屏下 trust 状态条也要能折行 */
+@media (max-width: 760px) {
+  .trust { flex-direction: column; }
+  .trust li {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 12px 8px 20px;
+  }
+  .trust li:last-child { border-bottom: 0; margin-left: 0; }
+}
+
+/* ---------------- 卡片模式的层级加强 ----------------
+   手机端每张卡是一行表格，capabilities 有 14 行就是 14 张连续卡片。
+   原来的 14px 间距不足以分开它们，读起来像一张长列表。
+   改法：间距拉到 18px、标题加下沉底色、整卡左侧信号色改成更重的 4px。 */
+@media (max-width: 760px) {
+  table.data.table--cards tbody tr {
+    margin: 0 0 18px;
+    padding: 0 0 10px;
+    border: 1px solid var(--line-strong);
+    border-left: 4px solid var(--signal);
+    border-radius: 5px;
+    overflow: hidden;
+    background: var(--card);
+  }
+  /* 标题区做成卡片头：下沉底色 + 内边距 */
+  table.data.table--cards tbody td:first-child {
+    display: block;
+    padding: 10px 14px;
+    margin: 0 0 6px;
+    background: var(--sunken);
+    border-bottom: 1px solid var(--line);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  /* 其余单元格左右留出内边距 */
+  table.data.table--cards tbody td {
+    padding: 5px 14px;
+    border-bottom: 1px dashed var(--line);
+  }
+  table.data.table--cards tbody td:last-child { border-bottom: 0; padding-bottom: 0; }
+  table.data.table--cards tbody td::before {
+    flex: 0 0 76px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    text-align: right;
+  }
+}
+
+/* ---------------- 长路径在窄屏下的换行 ----------------
+   文献库每条元数据里有「本地 文献/pdf/esp32-p4_datasheet_en.pdf」，
+   390px 下这条路径会撑出可视区，把整行挤歪。
+   中文可以任意断行，但路径是英文，需要在斜杠处允许断开。 */
+@media (max-width: 760px) {
+  .lit .meta {
+    display: block;
+    line-height: 1.9;
+  }
+  .lit .meta code {
+    display: inline;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+  }
+}
+/* 桌面端也允许长路径在必要时换行，不撑破容器 */
+.lit .meta code,
+.modeldlg .meta code {
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+/* 文献名（英文原名）在窄屏下同样需要断行 */
+.lit__orig,
+.res__orig {
+  overflow-wrap: anywhere;
+}
+
+/* ---------------- 资源卡片在窄屏的数字行 ----------------
+   现象：390px 下「乐鑫官方 KiCad 符号与封装库 1,4522026」——
+   star 数 1,452 与日期 2026 粘在一起，跑到了标题后面。
+   原因：.res 在 640px 断点已改单栏，但 .res__side 内部仍是
+   「stars + date」纵向堆叠，改单栏后两者被挤进同一行且无分隔。
+
+   改法：窄屏下 .res__side 内部也强制块级，数字与日期各占一行，
+   并在前面加「star」「更新」这类小标签，避免两个数字连读。 */
+@media (max-width: 760px) {
+  .res__side {
+    display: block;
+    text-align: left;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .res__side .stars,
+  .res__side .date {
+    display: inline-block;
+    margin-right: 12px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .res__side .date {
+    color: var(--ink-3);
+    margin-top: 0;
+  }
+  /* 两个数字并排时加分隔符，避免读成一个大数 */
+  .res__side .stars + .date::before {
+    content: "· ";
+    color: var(--ink-3);
+  }
+}
+
+/* ---------------- 卡片标题与长词的断行保险 ----------------
+   卡片头部是表格第一格，里面可能有「EDGE AI FOUNDATION」这类长英文词。
+   中文能任意断行，英文长词默认不断，会把卡片撑宽。
+   统一允许在必要时断词，避免溢出（真实浏览器里表现为横向滚动条）。 */
+table.data.table--cards tbody td:first-child {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+table.data.table--cards tbody td {
+  overflow-wrap: anywhere;
+}
+
+/* ---------------- 型号与规格数字用等宽字体 ----------------
+   技术文档的专业感，很大一部分来自"数字与型号用等宽、正文用比例字体"。
+   实测：capabilities 与 models 两页的等宽元素是 0——表格里全是比例字体，
+   型号名（ESP32-S3）、通道数（14 通道）、引脚数看不出是"规格"。
+
+   处理原则：
+   - 型号名（纯 ASCII 的 ESP32 系列）用等宽
+   - 纯数字或"数字+单位"的单元格用等宽 + 右对齐
+   - 中文描述保持比例字体，不硬套等宽（中文等宽会更难读） */
+
+/* 型号名：表格首列里的 <strong>，以及正文里的型号标记 */
+table.data tbody td:first-child strong,
+.model-name {
+  font-family: var(--font-num);
+  letter-spacing: 0.01em;
+}
+/* 表格里"数字 + 单位"形式的单元格 */
+table.data tbody td[data-v] {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+/* 能力页表格的"详见"列是文档编号，等宽更好对齐 */
+table.data tbody td:last-child a[href*="docs/"] {
+  font-family: var(--font-num);
+  font-size: 12.5px;
+}
+/* 型号详情弹窗里的参数列表：值用等宽（含数字） */
+.modeldlg dd {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 变现页：新增路径的标记（2026-12-07） ---- */
+.sect .tag-new {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border: 1px solid var(--signal);
+  border-radius: 3px;
+  color: var(--signal);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  vertical-align: middle;
+  transform: translateY(-2px);
+}
+.data tr.is-new td:first-child {
+  box-shadow: inset 3px 0 0 var(--signal);
+  padding-left: 12px;
+}
+.sect.is-new-sec > .sect__head h2 {
+  color: var(--ink);
+}
+
+/* ==================================================================
+   文献库条目的左侧标示栏
+   ------------------------------------------------------------------
+   问题：19 条文献的结构完全相同（标题 + 元数据 + 导读 + 备注），
+   视觉权重一样。扫读时分不出哪条是数据手册（电气参数的最终依据）、
+   哪条是论文（方法参考），必须回头看很远的 h2 才知道。
+
+   改法：每条左侧立一根标示栏，竖排显示「类别 / 序号 / 字数」。
+   类别和字数用等宽数字，序号用信号橙——和全站的规格数字语言一致。
+   窄屏时这根栏收进标题上方，横排一行。
+   ================================================================== */
+.lit {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0 20px;
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--line);
+}
+.lit__rail {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 3px;
+  border-right: 1px solid var(--line);
+  padding-right: 14px;
+  font-family: var(--font-num);
+  line-height: 1.3;
+}
+.lit__cat {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  writing-mode: horizontal-tb;
+  /* 类别名是中文（数据手册 / 手册与指南 / 论文），
+     父级 .lit__rail 设的是 --font-num（无中文回退），必须在这儿改回中文字体，
+     否则中文会落到等宽字体的 CJK 兜底字形上。 */
+  font-family: var(--font-zh);
+}
+.lit__no {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--signal);
+  letter-spacing: 0.01em;
+}
+.lit__wc {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  /* 内容是「185,333 字」，含中文单位。父级 --font-num 没有中文回退，
+     这里换 --font-mono（其回退链带 "Microsoft YaHei"）：
+     数字仍按 Cascadia Mono 对齐，「字」回退到雅黑。 */
+  font-family: var(--font-mono);
+}
+/* 右栏内容归到第二列：标题、原名、元数据、导读、备注 */
+.lit > :not(.lit__rail) {
+  grid-column: 2;
+}
+.lit h3 { margin-top: 0; }
+
+/* 窄屏：标示栏横排到标题上方 */
+@media (max-width: 760px) {
+  .lit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .lit > :not(.lit__rail) { grid-column: 1; }
+  .lit__rail {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0 0 7px;
+    margin-bottom: 8px;
+  }
+  .lit__no { font-size: 15px; }
+  .lit__no::before { content: "No."; font-size: 10px; opacity: 0.6; margin-right: 1px; }
+}
+
+/* ============================================================================
+   顶栏单行化修复（2026-12-11）
+   ----------------------------------------------------------------------------
+   病因：整个 style.css 里没有 .topbar 的 display 规则，默认 block，于是
+     品牌 <a>（inline）      → 第 1 行
+     .topbar__nav（flex=块级）→ 第 2 行，实测宽 1415px
+     .topbar__end（flex=块级）→ 第 3 行，left=0，贴着屏幕左边缘
+   实测 1440px 视口下顶栏高 97.9px，而设计变量 --h-bar 是 56px。
+   渲染器不解析这条（render_full.py 只判 narrowbar = W <= 1024），
+   所以三张渲染图一直是对的，真浏览器里是错的三行。
+   修法：单行 flex，导航吃剩余宽度并自带横向滚动，结束区靠右；顺手做吸顶。
+   ========================================================================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--h-bar);
+  padding: 0 20px;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+}
+
+.topbar__nav {
+  flex: 1 1 auto;
+  min-width: 0;
+  scrollbar-width: none;
+}
+
+.topbar__nav::-webkit-scrollbar { height: 0; }
+
+.topbar__end {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+@media (max-width: 1024px) {
+  .topbar { gap: 10px; padding: 0 14px; }
+}

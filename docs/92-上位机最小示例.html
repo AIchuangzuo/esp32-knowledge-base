@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上位机最小示例 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发能力：上位机最小示例">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="topbar__id" href="../index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false"
+          style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav"><a href="../index.html">首页</a><a href="../国外.html">国外</a><a href="../创意发明.html">创意发明</a><a href="../变现.html">变现</a><a href="../capabilities.html">能力全景</a><a href="../models.html">型号对照</a><a href="../resources.html">资源库</a><a href="../文献库.html">文献库</a><a href="../docs/91-对接准备-协议与数据帧.html">对接协议</a></nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+<div class="sidebar__group">
+<p class="sidebar__label">本页</p>
+<a href="#0-环境准备-windows" style="padding-left:0px">0. 环境准备（Windows）</a>
+<a href="#1-串口方案-l0-先跑这个" style="padding-left:0px">1. 串口方案（L0，先跑这个）</a>
+<a href="#1-1-文件" style="padding-left:14px">1.1 文件</a>
+<a href="#1-2-三条命令就够" style="padding-left:14px">1.2 三条命令就够</a>
+<a href="#1-3-预期输出" style="padding-left:14px">1.3 预期输出</a>
+<a href="#1-4-代码结构-关键片段" style="padding-left:14px">1.4 代码结构（关键片段）</a>
+<a href="#2-mqtt-方案-l1" style="padding-left:0px">2. MQTT 方案（L1）</a>
+<a href="#2-1-文件" style="padding-left:14px">2.1 文件</a>
+<a href="#2-2-用法" style="padding-left:14px">2.2 用法</a>
+<a href="#2-3-主题映射-与-91-一致" style="padding-left:14px">2.3 主题映射（与 91 一致）</a>
+<a href="#3-怎么判断-对接成功了" style="padding-left:0px">3. 怎么判断&quot;对接成功了&quot;</a>
+<a href="#4-常见问题" style="padding-left:0px">4. 常见问题</a>
+<a href="#5-压测与稳定性" style="padding-left:0px">5. 压测与稳定性</a>
+<a href="#6-对接后续演进" style="padding-left:0px">6. 对接后续演进</a>
+<a href="#7-核实状态" style="padding-left:0px">7. 核实状态</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">概览</p>
+<a href="README.html">从这里开始</a>
+<a href="说明.html">这块板子能做什么</a>
+<a href="报告.html">评估报告：优先级与风险</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">核心能力</p>
+<a href="01-开发环境与烧录.html">开发环境与烧录</a>
+<a href="02-WiFi与网络.html">WiFi 与网络</a>
+<a href="03-BLE蓝牙.html">BLE 蓝牙</a>
+<a href="04-外设与引脚.html">外设与引脚</a>
+<a href="05-FreeRTOS任务模型.html">FreeRTOS 任务模型</a>
+<a href="06-低功耗与OTA.html">低功耗与 OTA</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">选型与对接</p>
+<a href="07-进阶能力清单.html">进阶能力清单</a>
+<a href="90-型号差异与核实清单.html">型号差异与核实</a>
+<a href="91-对接准备-协议与数据帧.html">对接协议与数据帧</a>
+<a href="92-上位机最小示例.html" class="is-current">上位机最小示例</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">参考</p>
+<a href="99-术语与索引.html">术语与索引</a>
+</div>
+</nav>
+<main id="main">
+<article class="read">
+<div class="docstatus"><span class="docstatus__label">本文可信度</span><span class="state state--yes">已验证 6 处</span><span class="state state--no">未验证 2 处</span><span class="state state--warn">需注意 1 处</span><span class="docstatus__hint">标注保留在正文原处，未做合并或删改</span></div>
+<h1 id="92-上位机最小示例">92 · 上位机最小示例</h1>
+<blockquote><p>这里的代码是<strong>能直接跑</strong>的。串口那份不依赖网络，MQTT 那份需要 broker。 两份都以 <a href="91-对接准备-协议与数据帧.html">91</a> 的帧格式为准。</p></blockquote>
+<hr>
+<h2 id="0-环境准备-windows">0. 环境准备（Windows）</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>powershell</span><button class="codeblock__copy" type="button">复制</button></div><pre><code># 串口方案
+pip install pyserial
+
+# MQTT 方案（可选）
+pip install paho-mqtt</code></pre></div>
+<blockquote><p>下载/安装如果在国内慢，pip 换镜像：<code>pip install pyserial -i https://pypi.tuna.tsinghua.edu.cn/simple</code></p></blockquote>
+<hr>
+<h2 id="1-串口方案-l0-先跑这个">1. 串口方案（L0，先跑这个）</h2>
+<h3 id="1-1-文件">1.1 文件</h3>
+<ul><li><a href="../../示例/host_serial.py">示例/host_serial.py</a> —— 完整实现，含帧编解码、重同步、命令/ACK 往返、压测</li></ul>
+<h3 id="1-2-三条命令就够">1.2 三条命令就够</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>powershell</span><button class="codeblock__copy" type="button">复制</button></div><pre><code># 1) 只监听，看设备在发什么
+python 示例\host_serial.py --port COM3 --listen
+
+# 2) 发一条 ping 并等 ACK
+python 示例\host_serial.py --port COM3 --cmd ping
+
+# 3) 改上报周期为 5 秒
+python 示例\host_serial.py --port COM3 --cmd set_interval --args &quot;{\&quot;sec\&quot;:5}&quot;</code></pre></div>
+<h3 id="1-3-预期输出">1.3 预期输出</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>[INFO] 打开 COM3 @115200
+[FRAME] TYPE=1 SEQ=42 len=58 {&quot;ts&quot;:12345,&quot;t&quot;:23.5,&quot;h&quot;:58,&quot;v&quot;:3.29,&quot;rssi&quot;:-67}
+[FRAME] TYPE=5 SEQ=0  len=52 {&quot;ts&quot;:13345,&quot;ver&quot;:&quot;1.2.3&quot;,&quot;up&quot;:100,...}
+[ACK]   seq=42 ok=True code=0 data={}</code></pre></div>
+<p><strong>看到 <code>[FRAME]</code> 就说明链路通了；看到 <code>[ACK]</code> 就说明双向通了。</strong></p>
+<h3 id="1-4-代码结构-关键片段">1.4 代码结构（关键片段）</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>python</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>import serial, struct, json, time
+
+MAGIC = b&quot;\xA5\x5A&quot;
+MAX_PAYLOAD = 1024
+
+def crc16_ccitt(data: bytes) -&gt; int:
+    crc = 0xFFFF
+    for byte in data:
+        crc ^= byte &lt;&lt; 8
+        for _ in range(8):
+            if crc &amp; 0x8000:
+                crc = ((crc &lt;&lt; 1) ^ 0x1021) &amp; 0xFFFF
+            else:
+                crc = (crc &lt;&lt; 1) &amp; 0xFFFF
+    return crc
+
+def build_frame(ftype: int, seq: int, obj: dict) -&gt; bytes:
+    payload = json.dumps(obj, separators=(&quot;,&quot;, &quot;:&quot;), ensure_ascii=False).encode(&quot;utf-8&quot;)
+    body = struct.pack(&quot;&lt;BBHH&quot;, 0x01, ftype, seq, len(payload)) + payload
+    #      ^VER ^TYPE ^SEQ  ^LEN                 ^PAYLOAD
+    return MAGIC + body + struct.pack(&quot;&lt;H&quot;, crc16_ccitt(body))</code></pre></div>
+<blockquote><p>注意：<code>struct.pack("&lt;BBHH", ...)</code> 从 VER 开始打包，正好对应 CRC 覆盖范围，所以 <code>crc16_ccitt(body)</code> 就是"覆盖 VER..PAYLOAD"。</p></blockquote>
+<hr>
+<h2 id="2-mqtt-方案-l1">2. MQTT 方案（L1）</h2>
+<h3 id="2-1-文件">2.1 文件</h3>
+<ul><li><a href="../../示例/host_mqtt.py">示例/host_mqtt.py</a></li></ul>
+<h3 id="2-2-用法">2.2 用法</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>powershell</span><button class="codeblock__copy" type="button">复制</button></div><pre><code># 先起一个本地 broker（任选其一）
+#   mosquitto -v
+#   或用公共测试 broker（仅调试，勿放敏感数据）
+
+python 示例\host_mqtt.py --host 127.0.0.1 --port 1883 --dev a1b2c3 --listen
+python 示例\host_mqtt.py --host 127.0.0.1 --port 1883 --dev a1b2c3 --cmd ping</code></pre></div>
+<h3 id="2-3-主题映射-与-91-一致">2.3 主题映射（与 91 一致）</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>用途</th>
+<th>主题</th>
+</tr></thead><tbody>
+<tr>
+<td>遥测</td>
+<td><code>dev/{dev}/up/telemetry</code></td>
+</tr>
+<tr>
+<td>事件</td>
+<td><code>dev/{dev}/up/event</code></td>
+</tr>
+<tr>
+<td>心跳</td>
+<td><code>dev/{dev}/up/hb</code></td>
+</tr>
+<tr>
+<td>应答</td>
+<td><code>dev/{dev}/up/ack</code></td>
+</tr>
+<tr>
+<td>命令</td>
+<td><code>dev/{dev}/down/cmd</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>MQTT 承载时不带 MAGIC/CRC</strong>（TCP 已保证完整性），payload 直接是 JSON 对象。</p>
+<hr>
+<h2 id="3-怎么判断-对接成功了">3. 怎么判断"对接成功了"</h2>
+<p>按这个顺序验证，每一步都有明确的成功信号：</p>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>步</th>
+<th>动作</th>
+<th>成功信号</th>
+<th>失败说明什么</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>跑 gen_test.ps1 或 CRC 自测</td>
+<td><code>crc16("123456789")=0x29B1</code></td>
+<td>你的 CRC 实现错了</td>
+</tr>
+<tr>
+<td>2</td>
+<td>设备只发、上位机只收</td>
+<td>收到连续 TELEMETRY</td>
+<td>设备侧帧封装有问题</td>
+</tr>
+<tr>
+<td>3</td>
+<td>上位机发 ping、设备回 ACK</td>
+<td><code>[ACK] ok=True</code></td>
+<td>设备侧解析或应答有问题</td>
+</tr>
+<tr>
+<td>4</td>
+<td>上位机发 set_interval</td>
+<td>之后遥测间隔变化</td>
+<td>命令执行逻辑有问题</td>
+</tr>
+<tr>
+<td>5</td>
+<td>拔掉设备再插上</td>
+<td>上位机能重新收到帧（不卡死）</td>
+<td>重同步逻辑有问题</td>
+</tr>
+</tbody></table></div>
+<p><strong>第 5 步最容易被跳过，但它才是"能长期运行"的证明。</strong></p>
+<hr>
+<h2 id="4-常见问题">4. 常见问题</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>现象</th>
+<th>原因</th>
+<th>处理</th>
+</tr></thead><tbody>
+<tr>
+<td><code>SerialException: could not open port</code></td>
+<td>端口被占用 / 端口号错</td>
+<td>关掉串口助手；设备管理器确认</td>
+</tr>
+<tr>
+<td>一帧都收不到</td>
+<td>波特率错 / 设备没发 / MAGIC 不匹配</td>
+<td>先用串口助手看原始字节</td>
+</tr>
+<tr>
+<td>收到乱码</td>
+<td>波特率或数据位不对</td>
+<td>115200 8N1</td>
+</tr>
+<tr>
+<td>帧长度一直不对</td>
+<td>字节序反了</td>
+<td>SEQ/LEN/CRC 都是小端</td>
+</tr>
+<tr>
+<td>偶尔丢帧</td>
+<td>没做重同步</td>
+<td>见 91 的 5.1</td>
+</tr>
+<tr>
+<td>ACK 一直超时</td>
+<td>设备把 reboot 类命令先执行后应答</td>
+<td>先 ACK 再执行</td>
+</tr>
+<tr>
+<td>MQTT 收不到</td>
+<td>主题写错 / QoS 不匹配 / 没订阅通配符</td>
+<td>用 <code>dev/+/up/#</code> 先全订</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="5-压测与稳定性">5. 压测与稳定性</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>powershell</span><button class="codeblock__copy" type="button">复制</button></div><pre><code># 连续发 100 条 ping，统计成功率和往返延迟
+python 示例\host_serial.py --port COM3 --stress 100</code></pre></div>
+<p><strong>要看三个数</strong>：</p>
+<ul><li>成功率（应接近 100%，偶发 1~2 次可接受）</li><li>平均/最大往返延迟（最大值暴露设备侧阻塞问题）</li><li>解析失败帧数（应稳定为 0；随时间增长说明有同步问题）</li></ul>
+<hr>
+<h2 id="6-对接后续演进">6. 对接后续演进</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>阶段</th>
+<th>做什么</th>
+</tr></thead><tbody>
+<tr>
+<td>现在</td>
+<td>串口跑通，确认帧格式正确</td>
+</tr>
+<tr>
+<td>下一步</td>
+<td>换 MQTT，payload 不变，只改承载</td>
+</tr>
+<tr>
+<td>再下一步</td>
+<td>加 TLS，加设备证书</td>
+</tr>
+<tr>
+<td>生产</td>
+<td>加入 OTA 指令流、版本管理、日志上报</td>
+</tr>
+</tbody></table></div>
+<p><strong>关键原则：payload 一旦定下就不要轻易改字段名。</strong> 加字段可以（向后兼容），改名/删字段会破坏所有已部署设备。</p>
+<hr>
+<h2 id="7-核实状态">7. 核实状态</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>状态</th>
+</tr></thead><tbody>
+<tr>
+<td>CRC 算法与测试向量</td>
+<td>是 <strong>已实测</strong>：<code>crc16("123456789") = 0x29B1</code></td>
+</tr>
+<tr>
+<td>组帧/解帧往返</td>
+<td>是 <strong>已实测</strong>：48 字节往返，字段完全还原</td>
+</tr>
+<tr>
+<td>噪声后重同步</td>
+<td>是 <strong>已实测</strong>：前置 <code>00 A5 11 FF 5A</code> 后仍能正确锁定帧头</td>
+</tr>
+<tr>
+<td>CRC 损坏拒收</td>
+<td>是 <strong>已实测</strong>：篡改最后一字节后被正确丢弃</td>
+</tr>
+<tr>
+<td>Python 语法</td>
+<td>是 <strong>已实测</strong>：<code>py_compile</code> 通过</td>
+</tr>
+<tr>
+<td>C 侧实现</td>
+<td>注意 <strong>未编译</strong>（本机无 C 编译器）；逻辑与已验证的 Python 版同构</td>
+</tr>
+<tr>
+<td>pyserial / paho-mqtt 运行时</td>
+<td>注意 未在本机安装验证（API 为通用写法）</td>
+</tr>
+<tr>
+<td>端到端互通（真机↔上位机）</td>
+<td>否 <strong>未实测</strong>，需要你插上板子</td>
+</tr>
+</tbody></table></div>
+<p><strong>复现命令</strong>（不需要硬件）：</p>
+<div class="codeblock"><div class="codeblock__bar"><span>powershell</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>cd 示例
+python host_serial.py --selftest</code></pre></div>
+<p>期望输出：</p>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>[TEST] crc16(&#x27;123456789&#x27;) = 0x29B1 (期望 0x29B1)  OK
+[TEST] 组帧/解帧往返 OK  (48 bytes)
+[TEST] 前置噪声后重同步 OK
+[TEST] CRC 损坏被拒收 OK
+[RESULT] 全部通过</code></pre></div>
+<p>完整输出已存档在 <a href="../../示例/自测记录-20261203.log">示例/自测记录-20261203.log</a>。</p>
+</article>
+</main>
+</div>
+<footer class="foot">
+  <span>文档正文为工作笔记原件，保留原始判断与未核实标记</span>
+  <a href="../index.html">返回首页</a>
+  <a href="../resources.html">资源库</a>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

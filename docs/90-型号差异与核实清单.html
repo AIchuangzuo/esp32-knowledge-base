@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>型号差异与核实 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发能力：型号差异与核实">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="topbar__id" href="../index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false"
+          style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav"><a href="../index.html">首页</a><a href="../国外.html">国外</a><a href="../创意发明.html">创意发明</a><a href="../变现.html">变现</a><a href="../capabilities.html">能力全景</a><a href="../models.html">型号对照</a><a href="../resources.html">资源库</a><a href="../文献库.html">文献库</a><a href="../docs/91-对接准备-协议与数据帧.html">对接协议</a></nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+<div class="sidebar__group">
+<p class="sidebar__label">本页</p>
+<a href="#0-我的板型-请先填这张表" style="padding-left:0px">0. 我的板型（请先填这张表）</a>
+<a href="#1-三大主流型号差异表" style="padding-left:0px">1. 三大主流型号差异表</a>
+<a href="#1-1-核心架构" style="padding-left:14px">1.1 核心架构</a>
+<a href="#1-2-无线" style="padding-left:14px">1.2 无线</a>
+<a href="#1-3-模拟与触摸" style="padding-left:14px">1.3 模拟与触摸</a>
+<a href="#1-4-接口与外设" style="padding-left:14px">1.4 接口与外设</a>
+<a href="#1-5-内存与存储" style="padding-left:14px">1.5 内存与存储</a>
+<a href="#1-6-低功耗" style="padding-left:14px">1.6 低功耗</a>
+<a href="#2-核实清单-9-项骨架" style="padding-left:0px">2. 核实清单（9 项骨架）</a>
+<a href="#3-其他型号速查-非主流但会遇到" style="padding-left:0px">3. 其他型号速查（非主流但会遇到）</a>
+<a href="#4-选型决策树-给自己或给别人选板用" style="padding-left:0px">4. 选型决策树（给自己或给别人选板用）</a>
+<a href="#5-常见误判-真实项目里踩过的" style="padding-left:0px">5. 常见误判（真实项目里踩过的）</a>
+<a href="#6-本文档的核实状态" style="padding-left:0px">6. 本文档的核实状态</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">概览</p>
+<a href="README.html">从这里开始</a>
+<a href="说明.html">这块板子能做什么</a>
+<a href="报告.html">评估报告：优先级与风险</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">核心能力</p>
+<a href="01-开发环境与烧录.html">开发环境与烧录</a>
+<a href="02-WiFi与网络.html">WiFi 与网络</a>
+<a href="03-BLE蓝牙.html">BLE 蓝牙</a>
+<a href="04-外设与引脚.html">外设与引脚</a>
+<a href="05-FreeRTOS任务模型.html">FreeRTOS 任务模型</a>
+<a href="06-低功耗与OTA.html">低功耗与 OTA</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">选型与对接</p>
+<a href="07-进阶能力清单.html">进阶能力清单</a>
+<a href="90-型号差异与核实清单.html" class="is-current">型号差异与核实</a>
+<a href="91-对接准备-协议与数据帧.html">对接协议与数据帧</a>
+<a href="92-上位机最小示例.html">上位机最小示例</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">参考</p>
+<a href="99-术语与索引.html">术语与索引</a>
+</div>
+</nav>
+<main id="main">
+<article class="read">
+<div class="docstatus"><span class="docstatus__label">本文可信度</span><span class="state state--no">未验证 2 处</span><span class="docstatus__hint">标注保留在正文原处，未做合并或删改</span></div>
+<h1 id="90-型号差异与核实清单-重点">90 · 型号差异与核实清单 重点</h1>
+<blockquote><p><strong>这是整套文档的收敛点。</strong> 所有"需按型号核实"的项，最终都在这一页收敛。 拿到板子的第一件事：把第一节填完。</p></blockquote>
+<hr>
+<h2 id="0-我的板型-请先填这张表">0. 我的板型（请先填这张表）</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>模组丝印：______________________   （例：ESP32-WROOM-32 / ESP32-S3-WROOM-1 / ESP32-C3-MINI-1）
+芯片型号：______________________   （esptool.py chip_id 的输出，例：ESP32-D0WD-V3 rev3.1）
+Flash 容量：____________________   （esptool.py flash_id 的输出）
+PSRAM：    □ 有 ____MB   □ 无     （有则记容量）
+USB 口：   □ 1 个（转串口）  □ 2 个（转串口 + 原生 USB）
+板载外设： □ LED(GPIO__) □ 按键(GPIO__) □ 屏幕 □ 传感器______ □ 无
+供电方式： □ USB  □ 外部 5V  □ 电池</code></pre></div>
+<p>填完后，下面表格里对应的列就是你的<strong>有效列</strong>，其余列可以忽略。</p>
+<hr>
+<h2 id="1-三大主流型号差异表">1. 三大主流型号差异表</h2>
+<blockquote><p>置信度说明：<strong>高</strong> = 广泛公开且稳定的事实；<strong>中</strong> = 大体正确但细节可能随版本微调；<strong>需核实</strong> = 必须查你型号的 datasheet。</p></blockquote>
+<h3 id="1-1-核心架构">1.1 核心架构</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>ESP32（经典）</th>
+<th>ESP32-S3</th>
+<th>ESP32-C3</th>
+<th>置信度</th>
+</tr></thead><tbody>
+<tr>
+<td>内核</td>
+<td>双核 Xtensa LX6</td>
+<td>双核 Xtensa LX7</td>
+<td><strong>单核 RISC-V</strong></td>
+<td>高</td>
+</tr>
+<tr>
+<td>主频</td>
+<td>240MHz 级</td>
+<td>240MHz 级</td>
+<td>160MHz 级</td>
+<td>高</td>
+</tr>
+<tr>
+<td>双核亲和性（pin to core）</td>
+<td>有</td>
+<td>有</td>
+<td><strong>不适用</strong>（单核）</td>
+<td>高</td>
+</tr>
+<tr>
+<td>AI 向量指令</td>
+<td>无</td>
+<td><strong>有</strong></td>
+<td>无</td>
+<td>中</td>
+</tr>
+<tr>
+<td>ULP 协处理器</td>
+<td>有（FSM）</td>
+<td>有</td>
+<td>有（RISC-V LP core）</td>
+<td>中</td>
+</tr>
+</tbody></table></div>
+<h3 id="1-2-无线">1.2 无线</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>ESP32</th>
+<th>ESP32-S3</th>
+<th>ESP32-C3</th>
+<th>置信度</th>
+</tr></thead><tbody>
+<tr>
+<td>WiFi</td>
+<td>2.4G b/g/n</td>
+<td>2.4G b/g/n</td>
+<td>2.4G b/g/n</td>
+<td>高</td>
+</tr>
+<tr>
+<td>5GHz</td>
+<td>无</td>
+<td>无</td>
+<td>无</td>
+<td>高</td>
+</tr>
+<tr>
+<td><strong>蓝牙经典（BR/EDR）</strong></td>
+<td><strong>有</strong></td>
+<td><strong>无</strong></td>
+<td><strong>无</strong></td>
+<td>高</td>
+</tr>
+<tr>
+<td>BLE</td>
+<td>有（4.2）</td>
+<td>有（5.0）</td>
+<td>有（5.0）</td>
+<td>中</td>
+</tr>
+<tr>
+<td>802.15.4</td>
+<td>无</td>
+<td>无</td>
+<td>无</td>
+<td>高</td>
+</tr>
+</tbody></table></div>
+<blockquote><p><strong>决策影响</strong>：要做<strong>蓝牙音频（A2DP）或经典 SPP 串口透传</strong>，只有经典 ESP32 可以。这一条经常被忽略。</p></blockquote>
+<h3 id="1-3-模拟与触摸">1.3 模拟与触摸</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>ESP32</th>
+<th>ESP32-S3</th>
+<th>ESP32-C3</th>
+<th>置信度</th>
+</tr></thead><tbody>
+<tr>
+<td>ADC</td>
+<td>2×SAR（12bit）</td>
+<td>2×SAR（12bit）</td>
+<td>2×SAR（12bit）</td>
+<td>高</td>
+</tr>
+<tr>
+<td><strong>DAC</strong></td>
+<td><strong>有（2 通道 8bit）</strong></td>
+<td><strong>无</strong></td>
+<td><strong>无</strong></td>
+<td>高</td>
+</tr>
+<tr>
+<td>触摸传感</td>
+<td><strong>有（约 10 路）</strong></td>
+<td><strong>有（约 14 路）</strong></td>
+<td><strong>无</strong></td>
+<td>中</td>
+</tr>
+<tr>
+<td>ADC2 与 WiFi 冲突</td>
+<td><strong>是</strong></td>
+<td>需核实</td>
+<td>需核实</td>
+<td>中</td>
+</tr>
+</tbody></table></div>
+<blockquote><p><strong>决策影响</strong>：要做"模拟电压输出"（音频、基准）→ 只有经典 ESP32 有 DAC。C3 做触摸按键 → 不行。</p></blockquote>
+<h3 id="1-4-接口与外设">1.4 接口与外设</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>ESP32</th>
+<th>ESP32-S3</th>
+<th>ESP32-C3</th>
+<th>置信度</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>摄像头并口（LCD_CAM）</strong></td>
+<td>无（可 I2S 取巧）</td>
+<td><strong>有</strong></td>
+<td>无</td>
+<td>高</td>
+</tr>
+<tr>
+<td><strong>USB OTG（Host/Device）</strong></td>
+<td>无</td>
+<td><strong>有</strong></td>
+<td><strong>无</strong></td>
+<td>高</td>
+</tr>
+<tr>
+<td>USB Serial/JTAG</td>
+<td>无</td>
+<td>有</td>
+<td>有</td>
+<td>中</td>
+</tr>
+<tr>
+<td><strong>以太网 MAC（内置 EMAC）</strong></td>
+<td><strong>有</strong>（需外 PHY）</td>
+<td><strong>有</strong>（需外 PHY）</td>
+<td><strong>无</strong></td>
+<td>中</td>
+</tr>
+<tr>
+<td>CAN / TWAI</td>
+<td>有</td>
+<td>有</td>
+<td>无（需核实）</td>
+<td>需核实</td>
+</tr>
+<tr>
+<td>SD/MMC</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+<td>中</td>
+</tr>
+<tr>
+<td>MCPWM</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+<td>中</td>
+</tr>
+<tr>
+<td>I2S</td>
+<td>2 路</td>
+<td>2 路</td>
+<td>1 路</td>
+<td>需核实</td>
+</tr>
+<tr>
+<td>SPI / I2C / UART 路数</td>
+<td>较多</td>
+<td>较多</td>
+<td>较少</td>
+<td>需核实</td>
+</tr>
+<tr>
+<td>GPIO 数量</td>
+<td>约 34（模组可用更少）</td>
+<td>约 45</td>
+<td>约 22</td>
+<td>需核实</td>
+</tr>
+</tbody></table></div>
+<blockquote><p><strong>决策影响</strong>： - 要摄像头 → 必须 S3 - 要接 U 盘/键鼠 → 必须 S3（或 S2） - 要网线 → 经典或 S3，C3 只能外挂 SPI 网卡 - 引脚少的小项目 → C3 够用且便宜</p></blockquote>
+<h3 id="1-5-内存与存储">1.5 内存与存储</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>ESP32</th>
+<th>ESP32-S3</th>
+<th>ESP32-C3</th>
+<th>置信度</th>
+</tr></thead><tbody>
+<tr>
+<td>片内 SRAM</td>
+<td>约 520KB</td>
+<td>约 512KB</td>
+<td>约 400KB</td>
+<td>中</td>
+</tr>
+<tr>
+<td>外部 PSRAM</td>
+<td>部分变体（WROVER）</td>
+<td>部分变体（可较大）</td>
+<td>少见</td>
+<td>需核实</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>模组决定（常见 4~16MB）</td>
+<td>同</td>
+<td>同</td>
+<td>需核实</td>
+</tr>
+</tbody></table></div>
+<blockquote><p><strong>决策影响</strong>：摄像头、RGB 屏、边缘 AI 都吃 PSRAM。<strong>买板前先确认有没有 PSRAM</strong>。</p></blockquote>
+<h3 id="1-6-低功耗">1.6 低功耗</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>ESP32</th>
+<th>ESP32-S3</th>
+<th>ESP32-C3</th>
+<th>置信度</th>
+</tr></thead><tbody>
+<tr>
+<td>Deep-sleep</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+<td>高</td>
+</tr>
+<tr>
+<td>Light-sleep</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+<td>高</td>
+</tr>
+<tr>
+<td>Hibernation</td>
+<td>部分</td>
+<td>部分</td>
+<td>需核实</td>
+<td>需核实</td>
+</tr>
+<tr>
+<td>触摸唤醒</td>
+<td>有</td>
+<td>有</td>
+<td>无</td>
+<td>中</td>
+</tr>
+<tr>
+<td><strong>唤醒电流数值</strong></td>
+<td>否 <span class="state state--no">未实测</span></td>
+<td>否</td>
+<td>否</td>
+<td><strong>必须自测</strong></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="2-核实清单-9-项骨架">2. 核实清单（9 项骨架）</h2>
+<p>拿到板子后，按这张表逐条打勾。这 9 项决定了 90% 的能力边界。</p>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>#</th>
+<th>核实项</th>
+<th>怎么查</th>
+<th>结果</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td><strong>有没有 DAC</strong></td>
+<td>datasheet「Peripherals」章节</td>
+<td>□有 □无</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>有没有 CAN/TWAI 控制器</strong></td>
+<td>datasheet</td>
+<td>□有 □无</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>有没有触摸传感</strong></td>
+<td>datasheet</td>
+<td>□有 □无</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>有没有 USB OTG</strong>（不是 Serial/JTAG）</td>
+<td>datasheet + 板子 USB 口数量</td>
+<td>□有 □无</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>有没有内置以太网 MAC</strong></td>
+<td>datasheet</td>
+<td>□有 □无</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>有没有 PSRAM、多大</strong></td>
+<td><code>esptool.py flash_id</code> 或模组型号</td>
+<td>____MB</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>WiFi/BLE 协议版本</strong></td>
+<td>datasheet</td>
+<td>WiFi___ BLE___</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>deep-sleep 电流</strong></td>
+<td><strong>自测</strong>（万用表串在电源上）</td>
+<td>____µA</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>GPIO 总数与可用数</strong></td>
+<td>datasheet「Pin Definitions」</td>
+<td>总___ 可用___</td>
+</tr>
+</tbody></table></div>
+<p><strong>附加必查</strong>（接线前）：</p>
+<ul><li>[ ] 哪些是 Flash 占用脚（绝对不能用）</li><li>[ ] 哪些是 strapping 脚（上电瞬间决定启动模式）</li><li>[ ] 哪些是仅输入脚</li><li>[ ] 哪些脚上电有抖动</li><li>[ ] 调试串口是哪两个脚</li></ul>
+<hr>
+<h2 id="3-其他型号速查-非主流但会遇到">3. 其他型号速查（非主流但会遇到）</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>型号</th>
+<th>特点</th>
+<th>何时会遇到</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>ESP32-S2</strong></td>
+<td>单核，有 USB OTG，<strong>无蓝牙</strong></td>
+<td>早期 USB 项目</td>
+</tr>
+<tr>
+<td><strong>ESP32-C6</strong></td>
+<td>RISC-V，<strong>有 802.15.4</strong>（Thread/Zigbee）+ WiFi6</td>
+<td>智能家居生态</td>
+</tr>
+<tr>
+<td><strong>ESP32-H2</strong></td>
+<td><strong>只有 802.15.4 + BLE，无 WiFi</strong></td>
+<td>纯 Thread/Zigbee 节点</td>
+</tr>
+<tr>
+<td><strong>ESP32-C5</strong></td>
+<td>支持 <strong>5GHz WiFi</strong>（较新）</td>
+<td>5G 频段需求</td>
+</tr>
+<tr>
+<td><strong>ESP32-P4</strong></td>
+<td>高性能，主打多媒体/HMI，<strong>无 WiFi</strong>（需外挂）</td>
+<td>高端显示/摄像头</td>
+</tr>
+<tr>
+<td><strong>ESP32-S31</strong></td>
+<td>较新（arduino-esp32 4.0.0 起支持）</td>
+<td>具体规格需查官方</td>
+</tr>
+</tbody></table></div>
+<blockquote><p>注意 上表为"型号定位"层面的描述，<strong>具体参数一律以官方 datasheet 为准</strong>。C5/P4/S31 属较新芯片，文档生态还在完善。</p></blockquote>
+<hr>
+<h2 id="4-选型决策树-给自己或给别人选板用">4. 选型决策树（给自己或给别人选板用）</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>需要蓝牙音频 / 经典 SPP？
+├─ 是 → 经典 ESP32
+└─ 否 ↓
+
+需要摄像头 / USB Host / 高刷屏？
+├─ 是 → ESP32-S3（确认有 PSRAM）
+└─ 否 ↓
+
+需要网线？
+├─ 是 → 经典 ESP32 或 S3（+PHY）
+└─ 否 ↓
+
+需要模拟输出（DAC）/ 触摸？
+├─ 是 → 经典 ESP32
+└─ 否 ↓
+
+需要 5GHz WiFi？
+├─ 是 → ESP32-C5
+└─ 否 ↓
+
+要更便宜、引脚够用就行？
+└─ ESP32-C3</code></pre></div>
+<hr>
+<h2 id="5-常见误判-真实项目里踩过的">5. 常见误判（真实项目里踩过的）</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>误判</th>
+<th>实际</th>
+</tr></thead><tbody>
+<tr>
+<td>"ESP32 都有 DAC"</td>
+<td>C3/S3 没有</td>
+</tr>
+<tr>
+<td>"ESP32 都能接摄像头"</td>
+<td>只有 S3 有专用并口</td>
+</tr>
+<tr>
+<td>"有 USB 口就能接 U 盘"</td>
+<td>要 OTG，C3 只有 Serial/JTAG</td>
+</tr>
+<tr>
+<td>"WiFi 能连 5G"</td>
+<td>全系只支持 2.4G（C5 例外）</td>
+</tr>
+<tr>
+<td>"蓝牙就是蓝牙"</td>
+<td>经典/低功耗是两套东西</td>
+</tr>
+<tr>
+<td>"双核就能并行跑满"</td>
+<td>协议栈占 core 0，实际可用算力要打折</td>
+</tr>
+<tr>
+<td>"引脚编号通用"</td>
+<td>不同模组/开发板布线完全不同</td>
+</tr>
+<tr>
+<td>"买的板子有 34 个 IO 都能用"</td>
+<td>扣掉 Flash 脚、strapping 脚、USB 占用，实际可用少很多</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="6-本文档的核实状态">6. 本文档的核实状态</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>状态</th>
+</tr></thead><tbody>
+<tr>
+<td>三型号的架构差异（核数/内核）</td>
+<td>是 高置信度公开事实</td>
+</tr>
+<tr>
+<td>DAC/摄像头/OTG/EMAC 有无</td>
+<td>是 高置信度，但仍建议 datasheet 复核</td>
+</tr>
+<tr>
+<td>具体引脚数量</td>
+<td>注意 未给准确数字，标"约"</td>
+</tr>
+<tr>
+<td>电流/功耗数值</td>
+<td>否 全部未给，必须自测</td>
+</tr>
+<tr>
+<td>S31/C5/P4 具体规格</td>
+<td>注意 <span class="state state--no">未核实</span>，只给定位</td>
+</tr>
+</tbody></table></div>
+</article>
+</main>
+</div>
+<footer class="foot">
+  <span>文档正文为工作笔记原件，保留原始判断与未核实标记</span>
+  <a href="../index.html">返回首页</a>
+  <a href="../resources.html">资源库</a>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

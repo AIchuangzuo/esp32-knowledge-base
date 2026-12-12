@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对接协议与数据帧 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发能力：对接协议与数据帧">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="topbar__id" href="../index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false"
+          style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav"><a href="../index.html">首页</a><a href="../国外.html">国外</a><a href="../创意发明.html">创意发明</a><a href="../变现.html">变现</a><a href="../capabilities.html">能力全景</a><a href="../models.html">型号对照</a><a href="../resources.html">资源库</a><a href="../文献库.html">文献库</a><a href="../docs/91-对接准备-协议与数据帧.html">对接协议</a></nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+<div class="sidebar__group">
+<p class="sidebar__label">本页</p>
+<a href="#1-三层承载架构" style="padding-left:0px">1. 三层承载架构</a>
+<a href="#2-l0-帧格式-核心规范" style="padding-left:0px">2. L0 帧格式（核心规范）</a>
+<a href="#2-1-字节布局" style="padding-left:14px">2.1 字节布局</a>
+<a href="#2-2-帧类型-type" style="padding-left:14px">2.2 帧类型（TYPE）</a>
+<a href="#2-3-为什么要-seq" style="padding-left:14px">2.3 为什么要 SEQ</a>
+<a href="#2-4-为什么-crc-覆盖范围不含-magic" style="padding-left:14px">2.4 为什么 CRC 覆盖范围不含 MAGIC</a>
+<a href="#2-5-payload-约定" style="padding-left:14px">2.5 Payload 约定</a>
+<a href="#2-6-crc16-ccitt-实现-两端必须一致" style="padding-left:14px">2.6 CRC16-CCITT 实现（两端必须一致）</a>
+<a href="#3-业务-payload-定义" style="padding-left:0px">3. 业务 payload 定义</a>
+<a href="#3-1-telemetry-0x01-设备-上位机" style="padding-left:14px">3.1 TELEMETRY（0x01）设备 → 上位机</a>
+<a href="#3-2-event-0x02-设备-上位机" style="padding-left:14px">3.2 EVENT（0x02）设备 → 上位机</a>
+<a href="#3-3-command-0x03-上位机-设备" style="padding-left:14px">3.3 COMMAND（0x03）上位机 → 设备</a>
+<a href="#3-4-ack-0x04-双向" style="padding-left:14px">3.4 ACK（0x04）双向</a>
+<a href="#3-5-heartbeat-0x05-设备-上位机" style="padding-left:14px">3.5 HEARTBEAT（0x05）设备 → 上位机</a>
+<a href="#4-错误码表" style="padding-left:0px">4. 错误码表</a>
+<a href="#5-通信可靠性设计" style="padding-left:0px">5. 通信可靠性设计</a>
+<a href="#5-1-帧同步丢失怎么恢复" style="padding-left:14px">5.1 帧同步丢失怎么恢复</a>
+<a href="#5-2-超时与重试" style="padding-left:14px">5.2 超时与重试</a>
+<a href="#5-3-去重" style="padding-left:14px">5.3 去重</a>
+<a href="#5-4-断线重连-l1-l2" style="padding-left:14px">5.4 断线重连（L1/L2）</a>
+<a href="#6-l1-mqtt-承载映射" style="padding-left:0px">6. L1：MQTT 承载映射</a>
+<a href="#6-1-websocket-承载" style="padding-left:14px">6.1 WebSocket 承载</a>
+<a href="#6-2-http-承载-只上报时" style="padding-left:14px">6.2 HTTP 承载（只上报时）</a>
+<a href="#7-工业承载-modbus-rtu-附录" style="padding-left:0px">7. 工业承载：Modbus RTU（附录）</a>
+<a href="#7-1-物理层" style="padding-left:14px">7.1 物理层</a>
+<a href="#7-2-软件要点" style="padding-left:14px">7.2 软件要点</a>
+<a href="#7-3-与统一协议的关系" style="padding-left:14px">7.3 与统一协议的关系</a>
+<a href="#8-落地检查清单" style="padding-left:0px">8. 落地检查清单</a>
+<a href="#9-常见设计错误" style="padding-left:0px">9. 常见设计错误</a>
+<a href="#10-核实状态" style="padding-left:0px">10. 核实状态</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">概览</p>
+<a href="README.html">从这里开始</a>
+<a href="说明.html">这块板子能做什么</a>
+<a href="报告.html">评估报告：优先级与风险</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">核心能力</p>
+<a href="01-开发环境与烧录.html">开发环境与烧录</a>
+<a href="02-WiFi与网络.html">WiFi 与网络</a>
+<a href="03-BLE蓝牙.html">BLE 蓝牙</a>
+<a href="04-外设与引脚.html">外设与引脚</a>
+<a href="05-FreeRTOS任务模型.html">FreeRTOS 任务模型</a>
+<a href="06-低功耗与OTA.html">低功耗与 OTA</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">选型与对接</p>
+<a href="07-进阶能力清单.html">进阶能力清单</a>
+<a href="90-型号差异与核实清单.html">型号差异与核实</a>
+<a href="91-对接准备-协议与数据帧.html" class="is-current">对接协议与数据帧</a>
+<a href="92-上位机最小示例.html">上位机最小示例</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">参考</p>
+<a href="99-术语与索引.html">术语与索引</a>
+</div>
+</nav>
+<main id="main">
+<article class="read">
+<div class="docstatus"><span class="docstatus__label">本文可信度</span><span class="state state--no">未验证 1 处</span><span class="docstatus__hint">标注保留在正文原处，未做合并或删改</span></div>
+<h1 id="91-对接准备-协议与数据帧-重点">91 · 对接准备：协议与数据帧 重点</h1>
+<blockquote><p><strong>这是"对接准备"的正文。</strong> 目标：任何一个人，读完这一篇，能独立写出 ESP32 端或上位机端的代码，两端能互通。 设计原则：<strong>一套 payload，三种承载</strong>。今天用串口，明天换 MQTT，应用层代码不用改。</p></blockquote>
+<hr>
+<h2 id="1-三层承载架构">1. 三层承载架构</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>应用层   JSON payload（业务字段）        ← 只写一次
+         {&quot;t&quot;:23.5,&quot;h&quot;:58,&quot;ts&quot;:123456}
+   │
+   ▼
+帧封装   帧头 + 类型 + 长度 + CRC        ← 三层共用同一套
+   │
+   ├── L0   USB 串口
+   │        直连、当天能通、能抓包
+   │
+   ├── L1   局域网   MQTT / WebSocket
+   │        设备需在局域网、要 broker 分发
+   │
+   └── L2   云       TLS + MQTT
+            出厂设备、远程管理，要证书</code></pre></div>
+<blockquote><p>为什么用左缩进而不是方框图：中文在等宽字体里按双倍宽度渲染， 方框图的右边框必然错位。左边缘对齐的树形图不受影响。</p></blockquote>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>层</th>
+<th>承载</th>
+<th>何时用</th>
+<th>实现成本</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>L0</strong></td>
+<td>USB 串口（UART/USB-CDC）</td>
+<td><strong>首选</strong>。当天能通、能抓包、能回放</td>
+<td>极低</td>
+</tr>
+<tr>
+<td><strong>L1</strong></td>
+<td>MQTT / WebSocket（局域网）</td>
+<td>多设备、需要 broker 分发</td>
+<td>中</td>
+</tr>
+<tr>
+<td><strong>L2</strong></td>
+<td>MQTT over TLS / HTTPS（云）</td>
+<td>出厂设备、远程管理</td>
+<td>中高（证书）</td>
+</tr>
+</tbody></table></div>
+<p><strong>为什么不直接上 MQTT</strong>：broker 部署 + 证书 + 重连策略 + 主题设计，会把"第一次跑通"从 30 分钟拉长到半天，而且出问题时你不知道是协议错、网络错、还是 broker 错。串口排除了所有网络变量。</p>
+<hr>
+<h2 id="2-l0-帧格式-核心规范">2. L0 帧格式（核心规范）</h2>
+<h3 id="2-1-字节布局">2.1 字节布局</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>偏移  长度  字段     说明
+ 0     2    MAGIC    固定 0xA5 0x5A（帧同步标志）
+ 2     1    VER      协议版本，当前 0x01
+ 3     1    TYPE     帧类型（见 2.2）
+ 4     2    SEQ      序列号，小端，0~65535 循环（用于应答匹配与去重）
+ 6     2    LEN      PAYLOAD 长度，小端，0~1024
+ 8     LEN  PAYLOAD  JSON（UTF-8，无 BOM）
+8+LEN   2    CRC16    CRC16-CCITT，覆盖 VER..PAYLOAD（即偏移 2 到 7+LEN）</code></pre></div>
+<p>总长度 = 10 + LEN 字节。</p>
+<h3 id="2-2-帧类型-type">2.2 帧类型（TYPE）</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>值</th>
+<th>名称</th>
+<th>方向</th>
+<th>用途</th>
+</tr></thead><tbody>
+<tr>
+<td><code>0x01</code></td>
+<td>TELEMETRY</td>
+<td>设备 → 上位机</td>
+<td>周期性数据上报</td>
+</tr>
+<tr>
+<td><code>0x02</code></td>
+<td>EVENT</td>
+<td>设备 → 上位机</td>
+<td>异步事件（上线/离线/错误/OTA 状态）</td>
+</tr>
+<tr>
+<td><code>0x03</code></td>
+<td>COMMAND</td>
+<td>上位机 → 设备</td>
+<td>下发指令</td>
+</tr>
+<tr>
+<td><code>0x04</code></td>
+<td>ACK</td>
+<td>双向</td>
+<td>对 COMMAND 的应答（含原 SEQ）</td>
+</tr>
+<tr>
+<td><code>0x05</code></td>
+<td>HEARTBEAT</td>
+<td>设备 → 上位机</td>
+<td>保活，含版本与状态</td>
+</tr>
+</tbody></table></div>
+<h3 id="2-3-为什么要-seq">2.3 为什么要 SEQ</h3>
+<ul><li><strong>应答匹配</strong>：ACK 里带回原命令的 SEQ，上位机才知道这条 ACK 对应哪条命令</li><li><strong>去重</strong>：重发时若收到重复 SEQ，接收方可以只处理一次</li><li><strong>排错</strong>：日志里能追踪一次完整往返</li></ul>
+<h3 id="2-4-为什么-crc-覆盖范围不含-magic">2.4 为什么 CRC 覆盖范围不含 MAGIC</h3>
+<p>MAGIC 只用于<strong>找帧头</strong>（重同步）。CRC 校验业务字段，避免"重同步时误把数据里的 A5 5A 当帧头"这种错误被 CRC 掩盖。</p>
+<h3 id="2-5-payload-约定">2.5 Payload 约定</h3>
+<ul><li>一律 <strong>UTF-8 JSON 对象</strong>（不是数组，不是裸字符串）</li><li><strong>必需字段</strong>：<code>ts</code>（设备侧毫秒时间戳，uint32）</li><li>字段名<strong>短小</strong>（省带宽），含义在本文档固定</li><li>数值用数字类型，不要用字符串包裹数字</li><li>浮点保留合理位数（温度 1 位、湿度 1 位即可），避免 <code>23.4999999</code></li></ul>
+<h3 id="2-6-crc16-ccitt-实现-两端必须一致">2.6 CRC16-CCITT 实现（两端必须一致）</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>c</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>/* 参数：poly=0x1021, init=0xFFFF, 不反射, xorout=0x0000 */
+uint16_t crc16_ccitt(const uint8_t *data, size_t len)
+{
+    uint16_t crc = 0xFFFF;
+    for (size_t i = 0; i &lt; len; i++) {
+        crc ^= (uint16_t)data[i] &lt;&lt; 8;
+        for (int b = 0; b &lt; 8; b++) {
+            crc = (crc &amp; 0x8000) ? (uint16_t)((crc &lt;&lt; 1) ^ 0x1021) : (uint16_t)(crc &lt;&lt; 1);
+        }
+    }
+    return crc;
+}</code></pre></div>
+<div class="codeblock"><div class="codeblock__bar"><span>python</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>def crc16_ccitt(data: bytes) -&gt; int:
+    crc = 0xFFFF
+    for byte in data:
+        crc ^= byte &lt;&lt; 8
+        for _ in range(8):
+            crc = ((crc &lt;&lt; 1) ^ 0x1021) &amp; 0xFFFF if (crc &amp; 0x8000) else (crc &lt;&lt; 1) &amp; 0xFFFF
+    return crc</code></pre></div>
+<blockquote><p><strong>这两段必须产出相同结果</strong>。测试向量：<code>crc16_ccitt(b"123456789") == 0x29B1</code>（CCITT-FALSE 标准测试值）。</p></blockquote>
+<hr>
+<h2 id="3-业务-payload-定义">3. 业务 payload 定义</h2>
+<h3 id="3-1-telemetry-0x01-设备-上位机">3.1 TELEMETRY（0x01）设备 → 上位机</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>json</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>{
+  &quot;ts&quot;: 123456,          // 设备毫秒时间戳（开机计时或 RTC）
+  &quot;seq&quot;: 42,             // 可选：设备侧采样序号，用于丢包检测
+  &quot;t&quot;: 23.5,             // 温度 ℃
+  &quot;h&quot;: 58.0,             // 湿度 %RH
+  &quot;v&quot;: 3.29,             // 供电电压 V
+  &quot;rssi&quot;: -67            // WiFi 信号强度 dBm
+}</code></pre></div>
+<p><strong>约定</strong>：字段缺失 = 该传感器不存在或读取失败。<strong>不要用 0 表示失败</strong>（0 可能是合法值）。读失败就省略该字段。</p>
+<h3 id="3-2-event-0x02-设备-上位机">3.2 EVENT（0x02）设备 → 上位机</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>json</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>{
+  &quot;ts&quot;: 123456,
+  &quot;ev&quot;: &quot;boot&quot;,                    // 事件类型
+  &quot;detail&quot;: { &quot;reason&quot;: &quot;power_on&quot; }
+}</code></pre></div>
+<p>事件类型表：</p>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th><code>ev</code></th>
+<th>含义</th>
+<th>detail 示例</th>
+</tr></thead><tbody>
+<tr>
+<td><code>boot</code></td>
+<td>启动</td>
+<td>`{"reason":"power_on"\</td>
+<td>"deep_sleep"\</td>
+<td>"wdt"\</td>
+<td>"panic"}`</td>
+</tr>
+<tr>
+<td><code>wifi_up</code></td>
+<td>联网成功</td>
+<td><code>{"ip":"192.168.1.50","rssi":-67}</code></td>
+</tr>
+<tr>
+<td><code>wifi_down</code></td>
+<td>断线</td>
+<td><code>{"code":201,"retry":3}</code></td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>业务错误</td>
+<td><code>{"code":"SENSOR_TIMEOUT","msg":"..."}</code></td>
+</tr>
+<tr>
+<td><code>ota_start</code></td>
+<td>开始升级</td>
+<td><code>{"from":"1.2.2","to":"1.2.3"}</code></td>
+</tr>
+<tr>
+<td><code>ota_done</code></td>
+<td>升级完成</td>
+<td><code>{"ver":"1.2.3","reboot":true}</code></td>
+</tr>
+<tr>
+<td><code>ota_fail</code></td>
+<td>升级失败</td>
+<td><code>{"stage":"write","code":-1}</code></td>
+</tr>
+</tbody></table></div>
+<h3 id="3-3-command-0x03-上位机-设备">3.3 COMMAND（0x03）上位机 → 设备</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>json</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>{
+  &quot;ts&quot;: 123456,
+  &quot;cmd&quot;: &quot;set_interval&quot;,
+  &quot;args&quot;: { &quot;sec&quot;: 30 }
+}</code></pre></div>
+<p>命令表：</p>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th><code>cmd</code></th>
+<th>args</th>
+<th>含义</th>
+<th>是否有 ACK</th>
+</tr></thead><tbody>
+<tr>
+<td><code>ping</code></td>
+<td><code>{}</code></td>
+<td>探活</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>get_config</code></td>
+<td><code>{}</code></td>
+<td>读配置</td>
+<td>是（ACK 带 config）</td>
+</tr>
+<tr>
+<td><code>set_config</code></td>
+<td><code>{...}</code></td>
+<td>改配置</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>set_interval</code></td>
+<td><code>{"sec":N}</code></td>
+<td>改上报周期</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>reboot</code></td>
+<td><code>{}</code></td>
+<td>重启</td>
+<td>是（先 ACK 再重启）</td>
+</tr>
+<tr>
+<td><code>ota</code></td>
+<td><code>{"url":"...","ver":"1.2.3"}</code></td>
+<td>触发 OTA</td>
+<td>是（ACK 后异步执行）</td>
+</tr>
+<tr>
+<td><code>gpio</code></td>
+<td>`{"pin":N,"val":0\</td>
+<td>1}`</td>
+<td>控制 IO</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>raw</code></td>
+<td><code>{"data":"..."}</code></td>
+<td>透传（调试用）</td>
+<td>是</td>
+</tr>
+</tbody></table></div>
+<p><strong>重要</strong>：<code>reboot</code> 和 <code>ota</code> 这类会导致连接中断的命令，<strong>必须先回 ACK，再执行动作</strong>。否则上位机永远收不到应答，会误判超时。</p>
+<h3 id="3-4-ack-0x04-双向">3.4 ACK（0x04）双向</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>json</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>{
+  &quot;ts&quot;: 123457,
+  &quot;seq&quot;: 42,                       // 原命令的 SEQ
+  &quot;ok&quot;: true,                      // 成功/失败
+  &quot;code&quot;: 0,                       // 0=成功，非 0 见错误码表
+  &quot;data&quot;: { }                      // 可选返回数据（如 get_config 的结果）
+}</code></pre></div>
+<h3 id="3-5-heartbeat-0x05-设备-上位机">3.5 HEARTBEAT（0x05）设备 → 上位机</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>json</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>{
+  &quot;ts&quot;: 123456,
+  &quot;ver&quot;: &quot;1.2.3&quot;,                  // 固件版本（OTA 必需）
+  &quot;up&quot;: 3600,                      // 已运行秒数
+  &quot;heap&quot;: 180000,                  // 空闲堆（字节）
+  &quot;rssi&quot;: -67,
+  &quot;state&quot;: &quot;ok&quot;                    // ok | degraded | error
+}</code></pre></div>
+<p><strong>心跳是 OTA 的前置</strong>：上位机靠它知道设备版本，才能决定"要不要升级"。</p>
+<hr>
+<h2 id="4-错误码表">4. 错误码表</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>code</th>
+<th>名称</th>
+<th>含义</th>
+<th>上位机该怎么处理</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>OK</td>
+<td>成功</td>
+<td>——</td>
+</tr>
+<tr>
+<td>1</td>
+<td>UNKNOWN_CMD</td>
+<td>未知命令</td>
+<td>检查命令拼写/版本</td>
+</tr>
+<tr>
+<td>2</td>
+<td>BAD_ARGS</td>
+<td>参数错误</td>
+<td>修正参数，不重试</td>
+</tr>
+<tr>
+<td>3</td>
+<td>BUSY</td>
+<td>设备忙</td>
+<td>退避后重试</td>
+</tr>
+<tr>
+<td>4</td>
+<td>NOT_SUPPORTED</td>
+<td>当前型号/版本不支持</td>
+<td>不重试</td>
+</tr>
+<tr>
+<td>5</td>
+<td>TIMEOUT</td>
+<td>设备内部超时</td>
+<td>可重试 1 次</td>
+</tr>
+<tr>
+<td>6</td>
+<td>HW_ERROR</td>
+<td>硬件故障</td>
+<td>告警，人工介入</td>
+</tr>
+<tr>
+<td>7</td>
+<td>STORAGE_ERROR</td>
+<td>NVS/Flash 错误</td>
+<td>告警</td>
+</tr>
+<tr>
+<td>8</td>
+<td>NET_ERROR</td>
+<td>网络错误</td>
+<td>重试</td>
+</tr>
+<tr>
+<td>9</td>
+<td>OTA_ERROR</td>
+<td>升级失败</td>
+<td>查事件帧 detail</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="5-通信可靠性设计">5. 通信可靠性设计</h2>
+<h3 id="5-1-帧同步丢失怎么恢复">5.1 帧同步丢失怎么恢复</h3>
+<p>接收方状态机：</p>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>找 MAGIC(0xA5 0x5A)
+   ↓ 找到
+读 VER/TYPE/SEQ/LEN（6 字节）
+   ↓ LEN &lt;= 1024 ?
+读 PAYLOAD + CRC
+   ↓ CRC 正确 ?
+交付上层
+   ↓ CRC 错 / LEN 超限 / 超时
+丢弃该帧，从&quot;找 MAGIC&quot;重来（滑窗 1 字节）</code></pre></div>
+<p><strong>关键</strong>：CRC 失败时<strong>只丢一帧</strong>，不要把整个缓冲区清空——因为可能只是错了一帧，后面还有好帧。</p>
+<p><strong>滑动重同步</strong>：不是"丢掉 buffer 里所有字节"，而是"从下一个字节开始重新找 MAGIC"。否则数据里的 <code>A5</code> 会被误判。</p>
+<h3 id="5-2-超时与重试">5.2 超时与重试</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>场景</th>
+<th>超时</th>
+<th>重试</th>
+</tr></thead><tbody>
+<tr>
+<td>命令 → ACK</td>
+<td>2 秒</td>
+<td>最多 3 次，间隔 500ms/1s/2s</td>
+</tr>
+<tr>
+<td>心跳</td>
+<td>3 个心跳周期</td>
+<td>判定离线</td>
+</tr>
+<tr>
+<td>帧内字节间隔</td>
+<td>200ms</td>
+<td>视为帧不完整，丢弃</td>
+</tr>
+</tbody></table></div>
+<h3 id="5-3-去重">5.3 去重</h3>
+<ul><li>设备侧：维护"最近处理过的 SEQ"小窗口（比如最近 8 个），重复的直接回 ACK 但不重复执行</li><li>上位机侧：同理</li></ul>
+<h3 id="5-4-断线重连-l1-l2">5.4 断线重连（L1/L2）</h3>
+<ul><li>MQTT：<code>keepalive=30s</code>，遗嘱消息 <code>{"ev":"offline"}</code> retained</li><li>重连退避：1s → 2s → 4s → ... → 30s 封顶</li><li>重连后<strong>重新发一次 HEARTBEAT</strong>，让服务端知道版本和状态</li></ul>
+<hr>
+<h2 id="6-l1-mqtt-承载映射">6. L1：MQTT 承载映射</h2>
+<p>帧格式不变，<strong>payload 直接作为 MQTT message body</strong>（省掉 MAGIC/CRC，因为 TCP 保证完整性和顺序）。</p>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>用途</th>
+<th>主题</th>
+<th>QoS</th>
+<th>Retain</th>
+</tr></thead><tbody>
+<tr>
+<td>遥测上行</td>
+<td><code>dev/{dev_id}/up/telemetry</code></td>
+<td>1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>事件上行</td>
+<td><code>dev/{dev_id}/up/event</code></td>
+<td>1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>心跳上行</td>
+<td><code>dev/{dev_id}/up/hb</code></td>
+<td>0</td>
+<td>是（保留最后状态）</td>
+</tr>
+<tr>
+<td>命令下行</td>
+<td><code>dev/{dev_id}/down/cmd</code></td>
+<td>1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>应答上行</td>
+<td><code>dev/{dev_id}/up/ack</code></td>
+<td>1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>遗嘱</td>
+<td><code>dev/{dev_id}/up/event</code></td>
+<td>1</td>
+<td>是</td>
+</tr>
+</tbody></table></div>
+<p><strong>dev_id 建议</strong>：MAC 地址后 6 位小写，如 <code>a1b2c3</code>。全局唯一且可现场读出。</p>
+<p><strong>QoS 选择理由</strong>：</p>
+<ul><li>遥测/事件用 1（至少一次），重复比丢失好，靠 SEQ 去重</li><li>心跳用 0（最多一次），丢了下一拍补上</li><li>命令用 1（不能丢）</li></ul>
+<h3 id="6-1-websocket-承载">6.1 WebSocket 承载</h3>
+<ul><li>连接：<code>ws://[HOST]:[PORT]/ws</code></li><li>每条消息 = 一个完整帧（二进制模式）或 payload JSON（文本模式）</li><li>必须实现心跳（ping/pong 或应用层 HEARTBEAT）</li></ul>
+<h3 id="6-2-http-承载-只上报时">6.2 HTTP 承载（只上报时）</h3>
+<ul><li><code>POST /api/v1/telemetry</code>，body 为 payload JSON，header 带 <code>X-Device-Id</code></li><li>设备侧不做长连接，适合低频（&gt;1 分钟一次）</li></ul>
+<hr>
+<h2 id="7-工业承载-modbus-rtu-附录">7. 工业承载：Modbus RTU（附录）</h2>
+<p>ESP32 作为 Modbus <strong>主站</strong>（Master）去轮询现场设备时：</p>
+<h3 id="7-1-物理层">7.1 物理层</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>ESP32 UART TX ──→ MAX485 DI
+ESP32 UART RX ←── MAX485 RO
+ESP32 GPIO   ──→ MAX485 DE+RE（方向控制，收发切换）
+A / B ── 双绞线 ──→ 从站设备，两端 120Ω 终端电阻</code></pre></div>
+<h3 id="7-2-软件要点">7.2 软件要点</h3>
+<ul><li>波特率/校验位/停止位必须与从站一致（9600 8E1 常见）</li><li><strong>方向引脚时序</strong>：拉高 DE → 发送 → 等 UART 发送完成（<code>uart_wait_tx_done</code>）→ 拉低 DE。<strong>早了会截断，晚了会阻塞总线</strong></li><li>帧间静默 ≥3.5 字符时间（Modbus RTU 规定）</li><li>从站无响应要超时（通常 100~500ms），不能死等</li></ul>
+<h3 id="7-3-与统一协议的关系">7.3 与统一协议的关系</h3>
+<p>Modbus 采集到的数据，<strong>转换成 TELEMETRY payload 上报</strong>，不要原样透传。这样上位机不需要懂 Modbus。</p>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>Modbus 寄存器 0x0000..0x0003 ──解析──→ {&quot;ts&quot;:...,&quot;t&quot;:23.5,&quot;h&quot;:58}</code></pre></div>
+<hr>
+<h2 id="8-落地检查清单">8. 落地检查清单</h2>
+<p>对接前逐条确认：</p>
+<ul><li>[ ] CRC16 两端一致（用 <code>crc16_ccitt(b"123456789")==0x29B1</code> 验证）</li><li>[ ] 字节序一致（SEQ/LEN/CRC 都是<strong>小端</strong>）</li><li>[ ] LEN 上限两端都是 1024</li><li>[ ] 收到未知 TYPE 时<strong>丢弃但不崩</strong></li><li>[ ] ACK 能正确带回原 SEQ</li><li>[ ] 命令超时能重试且不重复执行</li><li>[ ] 心跳间隔一致</li><li>[ ] 设备断线后上位机能检测到（不给"永久在线"的假象）</li><li>[ ] 版本号在心跳里，OTA 前能读到</li><li>[ ] 双方都记录了"帧解析失败次数"这个指标</li></ul>
+<hr>
+<h2 id="9-常见设计错误">9. 常见设计错误</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>错误</th>
+<th>后果</th>
+<th>正确做法</th>
+</tr></thead><tbody>
+<tr>
+<td>没有 MAGIC，靠换行符分隔</td>
+<td>二进制数据里出现换行就错位</td>
+<td>用 MAGIC + LEN</td>
+</tr>
+<tr>
+<td>没有版本号</td>
+<td>以后改协议无法兼容</td>
+<td>有 VER 字段，且不兼容时升版本</td>
+</tr>
+<tr>
+<td>没有 SEQ</td>
+<td>无法匹配应答、无法去重</td>
+<td>必须有</td>
+</tr>
+<tr>
+<td>CRC 只覆盖 payload</td>
+<td>无法发现 TYPE/LEN 被篡改</td>
+<td>覆盖 VER..PAYLOAD</td>
+</tr>
+<tr>
+<td>用字符串 <code>"null"</code> 表示空</td>
+<td>解析歧义</td>
+<td>省略字段</td>
+</tr>
+<tr>
+<td>命令和事件共用一条流不分类型</td>
+<td>上位机要猜</td>
+<td>TYPE 明确区分</td>
+</tr>
+<tr>
+<td>心跳里不带版本号</td>
+<td>OTA 无法判断</td>
+<td>必带 <code>ver</code></td>
+</tr>
+<tr>
+<td>reboot 先重启后回 ACK</td>
+<td>上位机永远超时</td>
+<td>先 ACK 再重启</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="10-核实状态">10. 核实状态</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>状态</th>
+</tr></thead><tbody>
+<tr>
+<td>帧格式与 CRC 参数</td>
+<td>是 自洽设计，测试向量可验证</td>
+</tr>
+<tr>
+<td>CRC 实现（C/Python 两段）</td>
+<td>是 逻辑等价，可用 <code>123456789→0x29B1</code> 自测</td>
+</tr>
+<tr>
+<td>Modbus 方向控制要点</td>
+<td>注意 通用工程实践，具体时序以收发器手册为准</td>
+</tr>
+<tr>
+<td>端到端互通</td>
+<td>否 <strong>未实测</strong>，需真机 + 上位机各跑一次</td>
+</tr>
+</tbody></table></div>
+</article>
+</main>
+</div>
+<footer class="foot">
+  <span>文档正文为工作笔记原件，保留原始判断与未核实标记</span>
+  <a href="../index.html">返回首页</a>
+  <a href="../resources.html">资源库</a>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

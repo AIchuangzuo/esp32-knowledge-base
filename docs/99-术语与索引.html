@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>术语与索引 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发能力：术语与索引">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="topbar__id" href="../index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false"
+          style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav"><a href="../index.html">首页</a><a href="../国外.html">国外</a><a href="../创意发明.html">创意发明</a><a href="../变现.html">变现</a><a href="../capabilities.html">能力全景</a><a href="../models.html">型号对照</a><a href="../resources.html">资源库</a><a href="../文献库.html">文献库</a><a href="../docs/91-对接准备-协议与数据帧.html">对接协议</a></nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+<div class="sidebar__group">
+<p class="sidebar__label">本页</p>
+<a href="#按首字母-拼音索引" style="padding-left:0px">按首字母/拼音索引</a>
+<a href="#a-e" style="padding-left:14px">A–E</a>
+<a href="#f-l" style="padding-left:14px">F–L</a>
+<a href="#m-r" style="padding-left:14px">M–R</a>
+<a href="#s-z" style="padding-left:14px">S–Z</a>
+<a href="#按问题索引" style="padding-left:0px">按问题索引</a>
+<a href="#版本速查-2026-12-03-核对上游-release" style="padding-left:0px">版本速查（2026-12-03 核对上游 Release）</a>
+<a href="#一句话备忘" style="padding-left:0px">一句话备忘</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">概览</p>
+<a href="README.html">从这里开始</a>
+<a href="说明.html">这块板子能做什么</a>
+<a href="报告.html">评估报告：优先级与风险</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">核心能力</p>
+<a href="01-开发环境与烧录.html">开发环境与烧录</a>
+<a href="02-WiFi与网络.html">WiFi 与网络</a>
+<a href="03-BLE蓝牙.html">BLE 蓝牙</a>
+<a href="04-外设与引脚.html">外设与引脚</a>
+<a href="05-FreeRTOS任务模型.html">FreeRTOS 任务模型</a>
+<a href="06-低功耗与OTA.html">低功耗与 OTA</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">选型与对接</p>
+<a href="07-进阶能力清单.html">进阶能力清单</a>
+<a href="90-型号差异与核实清单.html">型号差异与核实</a>
+<a href="91-对接准备-协议与数据帧.html">对接协议与数据帧</a>
+<a href="92-上位机最小示例.html">上位机最小示例</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">参考</p>
+<a href="99-术语与索引.html" class="is-current">术语与索引</a>
+</div>
+</nav>
+<main id="main">
+<article class="read">
+
+<h1 id="99-术语与索引">99 · 术语与索引</h1>
+<h2 id="按首字母-拼音索引">按首字母/拼音索引</h2>
+<h3 id="a-e">A–E</h3>
+<ul><li><strong>ADC</strong> — 模数转换，读模拟电压。见 <a href="04-外设与引脚.html">04</a></li><li><strong>A2DP</strong> — 蓝牙音频传输协议，仅经典 ESP32 支持。见 <a href="03-BLE蓝牙.html">03</a></li><li><strong>AP（Access Point）</strong> — 自己开热点。见 <a href="02-WiFi与网络.html">02</a></li><li><strong>ACK</strong> — 应答帧。见 <a href="91-对接准备-协议与数据帧.html">91</a></li><li><strong>Bluedroid</strong> — 乐鑫的完整蓝牙协议栈，支持经典蓝牙。见 <a href="03-BLE蓝牙.html">03</a></li><li><strong>brownout</strong> — 掉压复位，多为供电不足。见 <a href="01-开发环境与烧录.html">01</a></li><li><strong>CRC16-CCITT</strong> — 帧校验算法，参数 poly=0x1021/init=0xFFFF。见 <a href="91-对接准备-协议与数据帧.html">91</a></li><li><strong>Deep-sleep</strong> — 深度睡眠，醒来等同重启。见 <a href="06-低功耗与OTA.html">06</a></li><li><strong>DAC</strong> — 数模转换，<strong>仅经典 ESP32 有</strong>。见 <a href="90-型号差异与核实清单.html">90</a></li><li><strong>EMAC</strong> — 内置以太网 MAC。经典/S3 有，C3 无。见 <a href="07-进阶能力清单.html">07</a></li><li><strong>ESP-IDF</strong> — 乐鑫官方 SDK，能力覆盖最全。见 <a href="01-开发环境与烧录.html">01</a></li><li><strong>ESP-NOW</strong> — 无路由器的点对点协议。见 <a href="07-进阶能力清单.html">07</a></li><li><strong>EIM</strong> — ESP-IDF Installation Manager，官方推荐安装方式。见 <a href="01-开发环境与烧录.html">01</a></li></ul>
+<h3 id="f-l">F–L</h3>
+<ul><li><strong>FreeRTOS</strong> — ESP-IDF 内置的实时操作系统。见 <a href="05-FreeRTOS任务模型.html">05</a></li><li><strong>GATT</strong> — BLE 的数据组织结构（Service/Characteristic）。见 <a href="03-BLE蓝牙.html">03</a></li><li><strong>GPIO</strong> — 通用输入输出引脚。见 <a href="04-外设与引脚.html">04</a></li><li><strong>I2C</strong> — 两线总线（SCL/SDA）。见 <a href="04-外设与引脚.html">04</a></li><li><strong>I2S</strong> — 数字音频总线。见 <a href="04-外设与引脚.html">04</a></li><li><strong>LEDC</strong> — ESP32 的 PWM 外设。见 <a href="04-外设与引脚.html">04</a></li><li><strong>Light-sleep</strong> — 浅睡，RAM 保持。见 <a href="06-低功耗与OTA.html">06</a></li></ul>
+<h3 id="m-r">M–R</h3>
+<ul><li><strong>MAGIC</strong> — 帧同步标志 <code>0xA5 0x5A</code>。见 <a href="91-对接准备-协议与数据帧.html">91</a></li><li><strong>MCPWM</strong> — 电机专用 PWM 外设。见 <a href="07-进阶能力清单.html">07</a></li><li><strong>mDNS</strong> — 局域网内 <code>设备名.local</code> 解析。见 <a href="02-WiFi与网络.html">02</a></li><li><strong>Modem-sleep</strong> — WiFi 已连时的省电模式。见 <a href="06-低功耗与OTA.html">06</a></li><li><strong>Modbus RTU</strong> — 工业串口协议。见 <a href="07-进阶能力清单.html">07</a>、<a href="91-对接准备-协议与数据帧.html">91</a> 附录</li><li><strong>MQTT</strong> — 物联网发布/订阅协议。见 <a href="02-WiFi与网络.html">02</a></li><li><strong>MTU</strong> — BLE 单包最大字节数，默认 23。见 <a href="03-BLE蓝牙.html">03</a></li><li><strong>NimBLE</strong> — 轻量 BLE 协议栈，推荐默认。见 <a href="03-BLE蓝牙.html">03</a></li><li><strong>Notify</strong> — BLE 主动推送（不等确认）。见 <a href="03-BLE蓝牙.html">03</a></li><li><strong>NVS</strong> — 非易失存储，存配置。见 <a href="06-低功耗与OTA.html">06</a></li><li><strong>OTA</strong> — 空中升级。见 <a href="06-低功耗与OTA.html">06</a></li><li><strong>otadata</strong> — 记录当前启动哪个 app 槽的分区。见 <a href="06-低功耗与OTA.html">06</a></li><li><strong>PCNT</strong> — 脉冲计数外设。见 <a href="04-外设与引脚.html">04</a></li><li><strong>PSRAM</strong> — 外部伪静态 RAM，摄像头/AI/大屏需要。见 <a href="90-型号差异与核实清单.html">90</a></li><li><strong>RMT</strong> — 可编程脉冲外设，驱动 WS2812/红外。见 <a href="04-外设与引脚.html">04</a></li><li><strong>RS485</strong> — 差分半双工总线，需方向控制。见 <a href="07-进阶能力清单.html">07</a></li></ul>
+<h3 id="s-z">S–Z</h3>
+<ul><li><strong>SEQ</strong> — 帧序列号，用于应答匹配与去重。见 <a href="91-对接准备-协议与数据帧.html">91</a></li><li><strong>SNTP</strong> — 网络时间同步。见 <a href="02-WiFi与网络.html">02</a></li><li><strong>SPI</strong> — 四线高速总线。见 <a href="04-外设与引脚.html">04</a></li><li><strong>STA（Station）</strong> — 连别人的路由器。见 <a href="02-WiFi与网络.html">02</a></li><li><strong>Strapping 脚</strong> — 上电瞬间电平决定启动模式的引脚。见 <a href="04-外设与引脚.html">04</a></li><li><strong>TELEMETRY</strong> — 遥测数据帧。见 <a href="91-对接准备-协议与数据帧.html">91</a></li><li><strong>TWAI</strong> — ESP32 上的 CAN 控制器（需外接收发器）。见 <a href="07-进阶能力清单.html">07</a></li><li><strong>ULP</strong> — 超低功耗协处理器。见 <a href="06-低功耗与OTA.html">06</a></li><li><strong>UART</strong> — 异步串口。见 <a href="04-外设与引脚.html">04</a></li></ul>
+<hr>
+<h2 id="按问题索引">按问题索引</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>我想…</th>
+<th>看这里</th>
+</tr></thead><tbody>
+<tr>
+<td>知道我这块板是什么型号</td>
+<td><a href="90-型号差异与核实清单.html">90 §0</a></td>
+</tr>
+<tr>
+<td>第一次点亮</td>
+<td><a href="01-开发环境与烧录.html">01</a></td>
+</tr>
+<tr>
+<td>解决"烧录失败"</td>
+<td><a href="01-开发环境与烧录.html">01 §5</a></td>
+</tr>
+<tr>
+<td>解决"一联网就重启"</td>
+<td><a href="01-开发环境与烧录.html">01 §5.4</a>、<a href="04-外设与引脚.html">04 §2</a></td>
+</tr>
+<tr>
+<td>让板子连 WiFi</td>
+<td><a href="02-WiFi与网络.html">02</a></td>
+</tr>
+<tr>
+<td>让手机连上板子</td>
+<td><a href="03-BLE蓝牙.html">03</a></td>
+</tr>
+<tr>
+<td>接一个传感器</td>
+<td><a href="04-外设与引脚.html">04</a></td>
+</tr>
+<tr>
+<td>接继电器/电机/灯带</td>
+<td><a href="04-外设与引脚.html">04 §4</a></td>
+</tr>
+<tr>
+<td>知道某个脚能不能用</td>
+<td><a href="04-外设与引脚.html">04 §2</a> + datasheet</td>
+</tr>
+<tr>
+<td>写不出卡死的代码</td>
+<td><a href="05-FreeRTOS任务模型.html">05</a></td>
+</tr>
+<tr>
+<td>用电池跑几个月</td>
+<td><a href="06-低功耗与OTA.html">06</a></td>
+</tr>
+<tr>
+<td>远程升级固件</td>
+<td><a href="06-低功耗与OTA.html">06</a></td>
+</tr>
+<tr>
+<td>接摄像头</td>
+<td><a href="07-进阶能力清单.html">07 §1</a></td>
+</tr>
+<tr>
+<td>接屏幕</td>
+<td><a href="07-进阶能力清单.html">07 §2</a></td>
+</tr>
+<tr>
+<td>接工业设备</td>
+<td><a href="07-进阶能力清单.html">07 §8</a>、<a href="91-对接准备-协议与数据帧.html">91 §7</a></td>
+</tr>
+<tr>
+<td><strong>和上位机对接</strong></td>
+<td><a href="91-对接准备-协议与数据帧.html">91</a></td>
+</tr>
+<tr>
+<td><strong>上位机代码怎么写</strong></td>
+<td><a href="92-上位机最小示例.html">92</a>、<a href="../../示例/">示例/</a></td>
+</tr>
+<tr>
+<td>判断能不能做某个项目</td>
+<td><a href="说明.html">说明 §3/§4</a></td>
+</tr>
+<tr>
+<td>看优先级和风险</td>
+<td><a href="报告.html">报告</a></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="版本速查-2026-12-03-核对上游-release">版本速查（2026-12-03 核对上游 Release）</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>组件</th>
+<th>版本</th>
+<th>发布日期</th>
+<th>备注</th>
+</tr></thead><tbody>
+<tr>
+<td>ESP-IDF</td>
+<td><strong>v6.1.1</strong></td>
+<td>2026-11-16</td>
+<td>主线 SDK；<code>esp_https_ota</code> 默认拒明文 HTTP</td>
+</tr>
+<tr>
+<td>arduino-esp32</td>
+<td><strong>4.0.0</strong></td>
+<td>2026-11-19</td>
+<td>基于 ESP-IDF v6.1.1</td>
+</tr>
+<tr>
+<td>MicroPython</td>
+<td><strong>v1.29.0</strong></td>
+<td>2026-08-24</td>
+<td>esp32 port 用 IDF v5.5.2，与主线不同代</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="一句话备忘">一句话备忘</h2>
+<ul><li><strong>不确认型号，后面全是白干。</strong></li><li><strong>3.3V 不耐 5V。</strong></li><li><strong>WiFi 掉压 = 换线换口，不是改代码。</strong></li><li><strong>队列解耦，别在 app_main 里写死循环。</strong></li><li><strong>OTA 记得 <code>mark_app_valid</code>，否则永远回滚。</strong></li><li><strong>对接先串口，再 MQTT；payload 只设计一次。</strong></li></ul>
+</article>
+</main>
+</div>
+<footer class="foot">
+  <span>文档正文为工作笔记原件，保留原始判断与未核实标记</span>
+  <a href="../index.html">返回首页</a>
+  <a href="../resources.html">资源库</a>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

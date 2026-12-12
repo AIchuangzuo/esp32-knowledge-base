@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>国外 · 前沿科技与创客站点 · ESP32 开发能力</title>
+<meta name="description" content="国外的前沿科技、发明、小创意、私人定制与小批量制造站点：Edge AI Foundation、Hackaday、Hackster、Crowd Supply、Tindie、OSH Park、AISLER、Seeed Fusion 等。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <a class="topbar__id" href="index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false" style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav">
+    <a href="index.html">首页</a>
+    <a href="国外.html" aria-current="page">国外</a>
+    <a href="创意发明.html">创意发明</a>
+    <a href="变现.html">变现</a>
+    <a href="capabilities.html">能力全景</a>
+    <a href="models.html">型号对照</a>
+    <a href="resources.html">资源库</a>
+    <a href="文献库.html">文献库</a>
+    <a href="docs/91-对接准备-协议与数据帧.html">对接协议</a>
+    <a href="docs/README.html">文档</a>
+  </nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+
+<div class="shell shell--wide">
+<main id="main">
+
+<section class="hero">
+  <span class="kicker">外部参考</span>
+<h1>国外 · 前沿科技与创客站点</h1>
+<p class="lede">
+  国内能搜到的东西，多半是二手转述。这一页收的是原始出处：谁在做新东西、从哪儿找灵感、
+  小批量怎么打样、别人把一件事做到什么程度。按你关心的方向分成六组，
+  每组只留能直接用的站点，写清楚它到底提供什么。
+</p>
+</section>
+
+<div class="note note--warn">
+  <span class="note__label">怎么用这一页</span>
+  找方向看第一组，找灵感看第二组，找别人的成品看第三组，要打样看第四组。
+  每组第一个链接是最值得先看的那个。带「中文界面」标记的站点有中文页面，其余是英文。
+</div>
+
+<section class="sect"><div class="sect__head"><span class="idx">01</span><h2>前沿科技</h2></div>
+<p>
+  这一组不是新闻站，是「新东西第一次出现的地方」：学术会议、厂商开发者博客、
+  开源项目的原始发布。想比别人早知道半年，看这些。
+</p>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>站点</th><th>是什么</th><th>值得看的理由</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><a href="https://www.edgeaifoundation.org/" target="_blank" rel="noopener noreferrer">边缘 AI 基金会（EDGE AI FOUNDATION）</a></td>
+      <td>原 tinyML Foundation，边缘 AI 的非营利组织</td>
+      <td>边缘推理这条线的行业基线都从这里出。他们发布的 benchmark 与白皮书，比厂商宣传页可信。</td>
+    </tr>
+    <tr>
+      <td><a href="https://developer.espressif.com/blog/" target="_blank" rel="noopener noreferrer">Espressif 开发者博客</a></td>
+      <td>乐鑫官方开发者站，发新工具与新玩法的长文</td>
+      <td>新特性往往是先在这里发技术长文，几个月后才进正式文档。比如浏览器里跑 ESP32-S3 指令级仿真那篇。</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.embedded-world.eu/" target="_blank" rel="noopener noreferrer">embedded world 嵌入式展（纽伦堡）</a></td>
+      <td>纽伦堡嵌入式展与会议，每年一届</td>
+      <td>看展商名录就知道明年供应链上会有什么。会议论文偏工程落地，不是纯学术。</td>
+    </tr>
+    <tr>
+      <td><a href="https://interconnected.org/home/" target="_blank" rel="noopener noreferrer">Interconnected</a></td>
+      <td>Matt Webb 的个人站，做「设备与人的关系」这类实验</td>
+      <td>他的 Resident 项目让 AI 直接往单片机里写代码、不用编译烧录。这类想法比产品早两三年。</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.oshwa.org/" target="_blank" rel="noopener noreferrer">OSHWA 开源硬件协会</a></td>
+      <td>开源硬件认证的制定方</td>
+      <td>看到「OSHW 认证」标志就知道这个项目的图纸是真公开的，不是只放个 PDF 原理图。</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Zephyr 实时操作系统（Linux 基金会）</a></td>
+      <td>Linux 基金会下的嵌入式 RTOS</td>
+      <td>ESP32 系列在 Zephyr 里的支持度一直在涨。要长期维护的产品，这条路比 Arduino 稳。</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">02</span><h2>发明与项目</h2></div>
+<p>
+  别人已经做出来的东西。重点不是抄，是看他在哪个环节卡住、怎么绕过去——
+  这些细节教程里从来不写。
+</p>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>站点</th><th>是什么</th><th>值得看的理由</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><a href="https://hackaday.io/" target="_blank" rel="noopener noreferrer">Hackaday.io</a></td>
+      <td>最大的开源硬件项目库，按项目记录进展</td>
+      <td>项目页常带原理图、固件、失败记录。搜 <a href="https://hackaday.io/search?term=esp32" target="_blank" rel="noopener noreferrer">esp32</a> 能看到别人做到什么程度。</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.hackster.io/" target="_blank" rel="noopener noreferrer">Hackster.io</a></td>
+      <td>厂商赞助的项目社区，教程质量整齐</td>
+      <td>官方赞助的比赛项目集中在这里，代码多半能跑。比个人博客少踩坑。</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.crowdsupply.com/" target="_blank" rel="noopener noreferrer">Crowd Supply 开源硬件众筹</a></td>
+      <td>硬件众筹平台，只收开源项目</td>
+      <td>能在这上线的板子，原理图和固件必须公开。想找「买到就能改」的硬件，来这里。</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.groupgets.com/" target="_blank" rel="noopener noreferrer">GroupGets 工程师拼单</a></td>
+      <td>工程师拼单平台，凑够量就开产</td>
+      <td>芯片原厂最小起订量几千片时，这里是唯一能买到十片的地方。新芯片尝鲜走这条。</td>
+    </tr>
+    <tr>
+      <td><a href="https://hackaday.com/" target="_blank" rel="noopener noreferrer">Hackaday 主站</a></td>
+      <td>硬件创客新闻博客，每天更新</td>
+      <td>编辑会把项目拆开讲原理，不光给链接。翻旧文能补很多底层常识。</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">03</span><h2>小创意</h2></div>
+<p>
+  不需要打板、一个周末能做完的东西。这类项目用来练手最合适——
+  做成了有成就感，做砸了也不亏钱。
+</p>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>站点</th><th>是什么</th><th>值得看的理由</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><a href="https://www.instructables.com/" target="_blank" rel="noopener noreferrer">Instructables DIY 教程库</a></td>
+      <td>老牌 DIY 教程站，什么门类都有</td>
+      <td>步骤写得极细，连胶水型号都写。缺点是技术深度浅，适合入门不适合进阶。</td>
+    </tr>
+    <tr>
+      <td><a href="https://learn.adafruit.com/" target="_blank" rel="noopener noreferrer">Adafruit 学习系统（教程库）</a></td>
+      <td>Adafruit 的教程库，按产品组织</td>
+      <td>每篇都配接线图和可跑代码，代码风格一致。学「怎么写示例」都值。</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.youtube.com/@bitluni" target="_blank" rel="noopener noreferrer">bitluni（YouTube）</a></td>
+      <td>德国创客，专做「用奇怪方式实现」的项目</td>
+      <td>他用 ESP32 直接合成视频信号、做 LED 矩阵。看完会重新理解「外设」的边界。</td>
+    </tr>
+    <tr>
+      <td><a href="https://sensorsiot.org/" target="_blank" rel="noopener noreferrer">SensorsIOT（Andreas Spiess 实测配套站）</a></td>
+      <td>Andreas Spiess 的配套站</td>
+      <td>他视频里测的功耗、量程、精度，代码和图都放在这。买传感器前先查他的实测。</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.tindie.com/" target="_blank" rel="noopener noreferrer">Tindie</a></td>
+      <td>创客自建小店，卖自己做的板子</td>
+      <td>很多冷门外设只有这里有卖，卖家就是设计者，能直接问原理。</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">04</span><h2>私人定制与小批量</h2></div>
+<p>
+  打样这件事，国内价格已经很低。这一组留着的理由是另外两点：
+  别人有现成的开源设计可以直接改，以及某些工艺国内不方便做。
+</p>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>站点</th><th>是什么</th><th>值得看的理由</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><a href="https://oshpark.com/" target="_blank" rel="noopener noreferrer">OSH Park 美国打样</a></td>
+      <td>美国社区拼板厂，紫色阻焊是它的标志</td>
+      <td>按平方英寸计价，几块板也能下单。工艺稳定，缺点是慢、要等国际邮寄。</td>
+    </tr>
+    <tr>
+      <td><a href="https://aisler.net/" target="_blank" rel="noopener noreferrer">AISLER</a></td>
+      <td>德国打样与贴片，两天出货</td>
+      <td>欧洲本地交付，含元器件采购与贴装。要发往欧洲客户时比国内发快递省事。</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.seeedstudio.com/pcb-assembly.html" target="_blank" rel="noopener noreferrer">Seeed Fusion 打样与贴片</a></td>
+      <td>Seeed 的 PCB 与贴片服务</td>
+      <td>起订量低，能连元器件一起采购。做十片二十片的小批量比较顺手。</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.tindie.com/" target="_blank" rel="noopener noreferrer">Tindie（定制入口）</a></td>
+      <td>找创客按需求改现有设计</td>
+      <td>想要「别人那块板再加一个接口」，在这是能谈的，比找工厂开模现实。</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.crowdsupply.com/guide/why-open-source" target="_blank" rel="noopener noreferrer">Crowd Supply 开源指南</a></td>
+      <td>官方写的「为什么要把设计开源」</td>
+      <td>不是道德说教，是讲开源怎么降低小批量生产的风险。要量产前值得读一遍。</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">05</span><h2>最新思路</h2></div>
+<p>
+  这几个地方看的是「接下来半年大家会做什么」，不是现在能买到什么。
+  看不懂是正常的，能提前判断方向就够了。
+</p>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>站点</th><th>是什么</th><th>值得看的理由</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><a href="https://forum.edgeimpulse.com/" target="_blank" rel="noopener noreferrer">Edge Impulse 论坛</a></td>
+      <td>边缘 AI 开发者问答区</td>
+      <td>模型量化到多小还能跑、哪种传感器采样率够用，这类问题这里有人给实测数字。</td>
+    </tr>
+    <tr>
+      <td><a href="https://blog.leopardcode.ai/en/esp32-box-as-the-body-of-an-always-on-agent/" target="_blank" rel="noopener noreferrer">把 ESP32 做成常驻 AI 的「身体」</a></td>
+      <td>一篇把 S3-BOX-3 做成 AI 实体入口的长文</td>
+      <td>它讨论的不是技术选型，是「设备该长什么样」。这类文章国内很少见。</td>
+    </tr>
+    <tr>
+      <td><a href="https://developer.espressif.com/blog/2026/10/cirkit-esp32-s3-browser-simulation/" target="_blank" rel="noopener noreferrer">浏览器里的 ESP32-S3 指令级仿真</a></td>
+      <td>Cirkit Designer 用 Rust 写仿真器编译成 WASM</td>
+      <td>不插板子就能验证固件逻辑。做教学和 CI 自动测试时，这个思路能省掉一堆硬件。</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.eevblog.com/forum/" target="_blank" rel="noopener noreferrer">EEVblog 论坛</a></td>
+      <td>澳洲工程师 Dave 的电子论坛</td>
+      <td>吵架多，但技术判断常有硬数据支撑。硬件设计上的争议问题，这里的讨论比教程深入。</td>
+    </tr>
+    <tr>
+      <td><a href="https://arxiv.org/list/eess.SY/recent" target="_blank" rel="noopener noreferrer">arXiv · 系统与控制</a></td>
+      <td>预印本，还没经过同行评审</td>
+      <td>比期刊早半年到一年。本站<a href="文献库.html">文献库</a>里已经抓了几篇 ESP32 相关的全文。</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">06</span><h2>怎么用这些站点</h2></div>
+<p>
+  这几个站点信息量大，直接翻会浪费时间。按下面的顺序用效率高一些：
+</p>
+<ol>
+  <li><b>先定方向再看项目。</b>去 Edge AI Foundation 或 embedded world 的议题列表扫一遍，
+      确定「我要做的这类事别人做到哪一步了」，再去 Hackaday 找具体实现。</li>
+  <li><b>搜项目用英文关键词加型号。</b>搜 <code>ESP32-S3 PSRAM camera</code> 比搜「ESP32 摄像头」命中质量高一个档。</li>
+  <li><b>买之前先查实测。</b>SensorsIOT 上有功耗和精度的实测数据，比商品页的参数表可信。</li>
+  <li><b>要改设计就去 Tindie 找作者。</b>比在论坛发帖等回复快。</li>
+  <li><b>打样别只看价格。</b>OSH Park 贵但工艺稳，Seeed 便宜但要自己盯元器件库存。</li>
+</ol>
+
+<div class="note note--warn">
+  <span class="note__label">一句实话</span>
+  这些站点全是英文，且大部分内容需要一定基础才看得懂。真正的门槛不在语言，
+  在于能不能判断「这个项目对我有没有用」。判断力只能靠动手积累，看再多项目页也替代不了。
+</div>
+
+<div class="note note--warn">
+  <span class="note__label">链接探测的实际情况</span>
+  本页 26 条外部链接逐条探测过：21 条返回 200，内容正常。
+  另有 5 条返回 403——<a href="https://www.hackster.io/" target="_blank" rel="noopener noreferrer">Hackster.io</a>、
+  <a href="https://www.crowdsupply.com/" target="_blank" rel="noopener noreferrer">Crowd Supply</a>、
+  <a href="https://www.tindie.com/" target="_blank" rel="noopener noreferrer">Tindie</a>、
+  <a href="https://aisler.net/" target="_blank" rel="noopener noreferrer">AISLER</a>
+  以及 Crowd Supply 的开源指南页。这几个站用 Cloudflare 挡脚本，程序取不到页面，
+  但浏览器打开是正常的——搜索引擎也能取到它们的正文，说明站点本身活着。
+  <b>这 5 条没有在本机用浏览器实测过</b>，点开若有异常属于站点侧限制，不是链接写错。
+</div>
+
+</section></main>
+</div>
+
+<footer class="foot">
+  <span>站点按 2026-12 检索整理。26 条外部链接中 21 条已探测确认可访问，另 5 条被 Cloudflare 拦脚本，详见下注</span>
+  <a href="index.html">返回首页</a>
+  <a href="resources.html">资源库</a>
+</footer>
+
+<script src="assets/site.js"></script>
+<script src="assets/motion.js" defer></script>
+</body>
+</html>

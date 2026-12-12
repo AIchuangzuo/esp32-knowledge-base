@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>进阶能力清单 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发能力：进阶能力清单">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="topbar__id" href="../index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false"
+          style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav"><a href="../index.html">首页</a><a href="../国外.html">国外</a><a href="../创意发明.html">创意发明</a><a href="../变现.html">变现</a><a href="../capabilities.html">能力全景</a><a href="../models.html">型号对照</a><a href="../resources.html">资源库</a><a href="../文献库.html">文献库</a><a href="../docs/91-对接准备-协议与数据帧.html">对接协议</a></nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+<div class="sidebar__group">
+<p class="sidebar__label">本页</p>
+<a href="#1-摄像头" style="padding-left:0px">1. 摄像头</a>
+<a href="#2-显示-lcd-oled-lvgl" style="padding-left:0px">2. 显示（LCD / OLED / LVGL）</a>
+<a href="#3-语音" style="padding-left:0px">3. 语音</a>
+<a href="#4-边缘-ai" style="padding-left:0px">4. 边缘 AI</a>
+<a href="#5-esp-now-无路由器点对点" style="padding-left:0px">5. ESP-NOW（无路由器点对点）</a>
+<a href="#6-wifi-mesh" style="padding-left:0px">6. WiFi Mesh</a>
+<a href="#7-以太网" style="padding-left:0px">7. 以太网</a>
+<a href="#8-can-twai" style="padding-left:0px">8. CAN / TWAI</a>
+<a href="#9-rs485-modbus" style="padding-left:0px">9. RS485 / Modbus</a>
+<a href="#10-usb-host-device" style="padding-left:0px">10. USB（Host / Device）</a>
+<a href="#11-802-15-4-zigbee-thread-matter" style="padding-left:0px">11. 802.15.4 / Zigbee / Thread / Matter</a>
+<a href="#12-安全启动与-flash-加密" style="padding-left:0px">12. 安全启动与 Flash 加密</a>
+<a href="#13-优先级建议-如果只能做三件事" style="padding-left:0px">13. 优先级建议（如果只能做三件事）</a>
+<a href="#14-核实清单" style="padding-left:0px">14. 核实清单</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">概览</p>
+<a href="README.html">从这里开始</a>
+<a href="说明.html">这块板子能做什么</a>
+<a href="报告.html">评估报告：优先级与风险</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">核心能力</p>
+<a href="01-开发环境与烧录.html">开发环境与烧录</a>
+<a href="02-WiFi与网络.html">WiFi 与网络</a>
+<a href="03-BLE蓝牙.html">BLE 蓝牙</a>
+<a href="04-外设与引脚.html">外设与引脚</a>
+<a href="05-FreeRTOS任务模型.html">FreeRTOS 任务模型</a>
+<a href="06-低功耗与OTA.html">低功耗与 OTA</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">选型与对接</p>
+<a href="07-进阶能力清单.html" class="is-current">进阶能力清单</a>
+<a href="90-型号差异与核实清单.html">型号差异与核实</a>
+<a href="91-对接准备-协议与数据帧.html">对接协议与数据帧</a>
+<a href="92-上位机最小示例.html">上位机最小示例</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">参考</p>
+<a href="99-术语与索引.html">术语与索引</a>
+</div>
+</nav>
+<main id="main">
+<article class="read">
+<div class="docstatus"><span class="docstatus__label">本文可信度</span><span class="state state--no">未验证 3 处</span><span class="state state--warn">需注意 2 处</span><span class="docstatus__hint">标注保留在正文原处，未做合并或删改</span></div>
+<h1 id="07-进阶能力清单">07 · 进阶能力清单</h1>
+<blockquote><p>这一篇只给<strong>能力边界、型号门槛、最小前置条件</strong>，不给全流程教程。 理由：这些能力每一项都强绑定具体型号和额外硬件，写"通用教程"必然写错。</p></blockquote>
+<hr>
+<h2 id="1-摄像头">1. 摄像头</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>型号门槛</strong></td>
+<td>ESP32-S3 有专用 <code>LCD_CAM</code> 并口，是最合适的选择。经典 ESP32 无专用接口，需用 I2S 并口取巧（带宽受限）。C3 无。</td>
+</tr>
+<tr>
+<td><strong>额外硬件</strong></td>
+<td>摄像头模组（OV2640/OV3660 等）+ 连接座</td>
+</tr>
+<tr>
+<td><strong>能做什么</strong></td>
+<td>定时抓拍 JPEG、简单运动检测、局域网图传（低帧率）、二维码识别</td>
+</tr>
+<tr>
+<td><strong>做不到</strong></td>
+<td>高帧率视频流、H.264 硬件编码、高分辨率连续采集</td>
+</tr>
+<tr>
+<td><strong>前置条件</strong></td>
+<td>足够 PSRAM（建议 8MB 变体）、足够 Flash 分区</td>
+</tr>
+<tr>
+<td><strong>成本</strong></td>
+<td>L（需选型 + 引脚核实 + 内存调优）</td>
+</tr>
+</tbody></table></div>
+<p><strong>决策</strong>：要做视觉，先确认板子是 S3 且有 PSRAM。否则换方案。</p>
+<hr>
+<h2 id="2-显示-lcd-oled-lvgl">2. 显示（LCD / OLED / LVGL）</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>接口</strong></td>
+<td>SPI（最通用）、I2C（小 OLED）、并口/RGB（S3 支持，需大 RAM）</td>
+</tr>
+<tr>
+<td><strong>能做什么</strong></td>
+<td>状态面板、图表、菜单、简单动画（LVGL）</td>
+</tr>
+<tr>
+<td><strong>性能影响因素</strong></td>
+<td>SPI 时钟频率、色彩深度、刷新区域大小、是否用 DMA</td>
+</tr>
+<tr>
+<td><strong>前置条件</strong></td>
+<td>屏幕驱动 IC 要有对应库；RGB 屏需要 PSRAM</td>
+</tr>
+<tr>
+<td><strong>成本</strong></td>
+<td>M（SPI 屏最省事）</td>
+</tr>
+</tbody></table></div>
+<p><strong>建议</strong>：先用 SPI + LVGL 跑通，别一上来搞 RGB 并口屏。</p>
+<hr>
+<h2 id="3-语音">3. 语音</h2>
+<p>分两级，别混为一谈：</p>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>级别</th>
+<th>能力</th>
+<th>型号门槛</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>L1 能出声</strong></td>
+<td>I2S 输出到功放（MAX98357 等），播放 WAV/MP3（软解）</td>
+<td>全系可做</td>
+</tr>
+<tr>
+<td><strong>L2 能识别</strong></td>
+<td>麦克风阵列采集 + 唤醒词 + 语音命令识别</td>
+<td>基本要 S3 + PSRAM（ESP-SR 组件）</td>
+</tr>
+<tr>
+<td><strong>L3 能对话</strong></td>
+<td>录音上传云端 ASR → LLM → TTS 回放</td>
+<td>全系可做（但算力全在云端）</td>
+</tr>
+</tbody></table></div>
+<p><strong>成本</strong>：L1 = M；L2 = XL（要模型、要调参）；L3 = L（板上只做录音与播放，逻辑在云）。</p>
+<hr>
+<h2 id="4-边缘-ai">4. 边缘 AI</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>框架</strong></td>
+<td>ESP-DL（推理）、ESP-SR（语音）、TFLite Micro</td>
+</tr>
+<tr>
+<td><strong>型号门槛</strong></td>
+<td>S3 有向量指令加速，实际可用；经典 ESP32 能跑但慢；C3 单核受限</td>
+</tr>
+<tr>
+<td><strong>能做什么</strong></td>
+<td>关键词识别、简单图像分类、异常检测、手势识别</td>
+</tr>
+<tr>
+<td><strong>前置条件</strong></td>
+<td>模型转换工具链、量化（int8）、足够 RAM/PSRAM</td>
+</tr>
+<tr>
+<td><strong>成本</strong></td>
+<td>XL</td>
+</tr>
+</tbody></table></div>
+<p><strong>现实建议</strong>：板上只做"采集 + 预处理 + 简单判定"，复杂推理放云端。除非你的场景明确要求离线。</p>
+<hr>
+<h2 id="5-esp-now-无路由器点对点">5. ESP-NOW（无路由器点对点）</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>本质</strong></td>
+<td>基于 WiFi 管理帧的轻量协议，<strong>不需要路由器、不需要连接</strong></td>
+</tr>
+<tr>
+<td><strong>延迟</strong></td>
+<td>很低（毫秒级）</td>
+</tr>
+<tr>
+<td><strong>距离</strong></td>
+<td>视距几十到几百米（视天线与环境）</td>
+</tr>
+<tr>
+<td><strong>拓扑</strong></td>
+<td>一对一、一对多、多对多（需自己设计）</td>
+</tr>
+<tr>
+<td><strong>限制</strong></td>
+<td>单包 payload 有限（约 250 字节量级，需核实）；<strong>不能跨路由器</strong>；与 WiFi 共信道</td>
+</tr>
+<tr>
+<td><strong>何时选它</strong></td>
+<td>多节点遥控、低延迟群控、无网络现场</td>
+</tr>
+<tr>
+<td><strong>成本</strong></td>
+<td>M</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="6-wifi-mesh">6. WiFi Mesh</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>本质</strong></td>
+<td>多节点自组网，节点间自动选路，整体作为一个网络对外</td>
+</tr>
+<tr>
+<td><strong>能做什么</strong></td>
+<td>大范围覆盖（厂房、农场）、多跳中继</td>
+</tr>
+<tr>
+<td><strong>复杂度</strong></td>
+<td>高：路由表、父子节点关系、根节点选举、断线重连</td>
+</tr>
+<tr>
+<td><strong>何时选它</strong></td>
+<td>单点覆盖不够，且布线困难</td>
+</tr>
+<tr>
+<td><strong>何时不选</strong></td>
+<td>节点少（&lt;5）且能用普通 WiFi —— 直接用 STA 更简单</td>
+</tr>
+<tr>
+<td><strong>成本</strong></td>
+<td>L</td>
+</tr>
+</tbody></table></div>
+<p><strong>判断</strong>：先问"我到底需要覆盖多大面积"。多数项目不需要 Mesh。</p>
+<hr>
+<h2 id="7-以太网">7. 以太网</h2>
+<p>两条完全不同的路：</p>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>方案</th>
+<th>原理</th>
+<th>型号要求</th>
+<th>优缺点</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>内置 EMAC + 外部 PHY</strong></td>
+<td>芯片自带 MAC，外接 PHY 芯片（LAN8720 等）+ 网络变压器 + RJ45</td>
+<td>经典 ESP32、S3 <strong>有</strong>；C3 <strong>无</strong></td>
+<td>稳定、速率高；硬件复杂（要画 PHY 电路）</td>
+</tr>
+<tr>
+<td><strong>SPI 网卡模块</strong></td>
+<td>外挂 W5500 之类，走 SPI</td>
+<td>全系可用</td>
+<td>接线简单；速率受 SPI 限制</td>
+</tr>
+</tbody></table></div>
+<p><strong>何时选以太网</strong>：工业现场（WiFi 干扰大/不稳定）、要固定布线、要 PoE 供电。 <strong>成本</strong>：L（内置 PHY 方案）；M（SPI 模块方案）。</p>
+<hr>
+<h2 id="8-can-twai">8. CAN / TWAI</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>本质</strong></td>
+<td>芯片内置 TWAI 控制器（CAN 协议控制器），<strong>但没有收发器</strong></td>
+</tr>
+<tr>
+<td><strong>必须外接</strong></td>
+<td>CAN 收发器（TJA1050 / SN65HVD230 等）+ 终端电阻 120Ω</td>
+</tr>
+<tr>
+<td><strong>能做什么</strong></td>
+<td>读汽车 CAN、工业设备通信、多机总线</td>
+</tr>
+<tr>
+<td><strong>型号门槛</strong></td>
+<td>部分型号有 TWAI，<strong>需按型号核实</strong></td>
+</tr>
+<tr>
+<td><strong>成本</strong></td>
+<td>M</td>
+</tr>
+</tbody></table></div>
+<p><strong>接线要点</strong>：</p>
+<div class="codeblock"><div class="codeblock__bar"><span>text</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>ESP32 TX ──→ 收发器 TXD
+ESP32 RX ←── 收发器 RXD
+3V3/GND 供电（收发器多为 5V，注意电平！）
+CAN_H / CAN_L ── 双绞线，两端各 120Ω 终端电阻</code></pre></div>
+<hr>
+<h2 id="9-rs485-modbus">9. RS485 / Modbus</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>本质</strong></td>
+<td>RS485 是物理层（差分半双工），Modbus RTU 是上面跑的协议</td>
+</tr>
+<tr>
+<td><strong>必须外接</strong></td>
+<td>RS485 收发器（MAX485 / SP3485 等）</td>
+</tr>
+<tr>
+<td><strong>关键点</strong></td>
+<td><strong>半双工要控制方向引脚</strong>（DE/RE），发完立刻切回接收，否则收不到回应</td>
+</tr>
+<tr>
+<td><strong>能做什么</strong></td>
+<td>读电表、PLC、变频器、各类工业传感器</td>
+</tr>
+<tr>
+<td><strong>成本</strong></td>
+<td>M</td>
+</tr>
+</tbody></table></div>
+<p><strong>这是"对接准备"最值得投入的工业能力</strong>，因为大量现场设备都是 Modbus RTU。要点见 <a href="91-对接准备-协议与数据帧.html">91</a> 附录。</p>
+<hr>
+<h2 id="10-usb-host-device">10. USB（Host / Device）</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>型号门槛</th>
+<th>能做什么</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>USB Serial/JTAG</strong></td>
+<td>S3/C3/C6 等较新型号</td>
+<td>免驱串口 + 调试，<strong>替代 UART 转串口芯片</strong></td>
+</tr>
+<tr>
+<td><strong>USB OTG（Host/Device）</strong></td>
+<td>仅 S2/S3</td>
+<td>接 U 盘、键鼠、USB 摄像头、做 USB 设备（HID/MSC/CDC）</td>
+</tr>
+</tbody></table></div>
+<p><strong>注意</strong>：C3 只有 Serial/JTAG，<strong>没有 OTG</strong>，接不了 U 盘。</p>
+<hr>
+<h2 id="11-802-15-4-zigbee-thread-matter">11. 802.15.4 / Zigbee / Thread / Matter</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>型号门槛</strong></td>
+<td>需要带 802.15.4 射频的型号（C6 / H2 系）</td>
+</tr>
+<tr>
+<td><strong>能做什么</strong></td>
+<td>接入智能家居生态（Matter/Thread）、低功耗网状网络</td>
+</tr>
+<tr>
+<td><strong>现实判断</strong></td>
+<td>如果你的板不是 C6/H2，这条线直接关闭</td>
+</tr>
+<tr>
+<td><strong>成本</strong></td>
+<td>XL</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="12-安全启动与-flash-加密">12. 安全启动与 Flash 加密</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>能做什么</strong></td>
+<td>防止固件被读出、防止刷入未签名固件</td>
+</tr>
+<tr>
+<td><strong>何时必须开</strong></td>
+<td>产品要出货、固件含密钥/算法、担心被抄板</td>
+</tr>
+<tr>
+<td><strong>注意 不可逆风险</strong></td>
+<td>某些配置（如启用安全启动后关闭 JTAG）<strong>一旦烧写就无法回退</strong>，配错直接变砖</td>
+</tr>
+<tr>
+<td><strong>成本</strong></td>
+<td>L（且需要极其谨慎的操作流程）</td>
+</tr>
+</tbody></table></div>
+<p><strong>建议</strong>：开发阶段绝对不要开；量产前在独立板子上验证完整流程后再批量。</p>
+<hr>
+<h2 id="13-优先级建议-如果只能做三件事">13. 优先级建议（如果只能做三件事）</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>顺序</th>
+<th>做什么</th>
+<th>理由</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td><strong>摄像头（若板是 S3）</strong></td>
+<td>视觉是最直观的差异化能力</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>RS485/Modbus</strong></td>
+<td>工业对接刚需，直接服务"对接准备"</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>LVGL 屏幕</strong></td>
+<td>本地交互，脱离上位机也能操作</td>
+</tr>
+</tbody></table></div>
+<p>其余按项目实际需求再展开。</p>
+<hr>
+<h2 id="14-核实清单">14. 核实清单</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>状态</th>
+</tr></thead><tbody>
+<tr>
+<td>各能力的型号门槛</td>
+<td>注意 通用认知，<strong>必须按型号 datasheet 复核</strong></td>
+</tr>
+<tr>
+<td>ESP-NOW payload 上限</td>
+<td>注意 需核实具体数值</td>
+</tr>
+<tr>
+<td>摄像头分辨率/帧率</td>
+<td>否 <span class="state state--no">未实测</span></td>
+</tr>
+<tr>
+<td>语音识别效果</td>
+<td>否 <span class="state state--no">未实测</span></td>
+</tr>
+<tr>
+<td>以太网速率</td>
+<td>否 <span class="state state--no">未实测</span></td>
+</tr>
+<tr>
+<td>安全启动不可逆性</td>
+<td>注意 方向正确，具体配置项以官方文档为准，<strong>操作前必须读官方安全章节</strong></td>
+</tr>
+</tbody></table></div>
+</article>
+</main>
+</div>
+<footer class="foot">
+  <span>文档正文为工作笔记原件，保留原始判断与未核实标记</span>
+  <a href="../index.html">返回首页</a>
+  <a href="../resources.html">资源库</a>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

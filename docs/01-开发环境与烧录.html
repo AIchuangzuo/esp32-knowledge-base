@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开发环境与烧录 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 开发能力：开发环境与烧录">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="topbar__id" href="../index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false"
+          style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav"><a href="../index.html">首页</a><a href="../国外.html">国外</a><a href="../创意发明.html">创意发明</a><a href="../变现.html">变现</a><a href="../capabilities.html">能力全景</a><a href="../models.html">型号对照</a><a href="../resources.html">资源库</a><a href="../文献库.html">文献库</a><a href="../docs/91-对接准备-协议与数据帧.html">对接协议</a></nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="页面导航">
+<div class="sidebar__group">
+<p class="sidebar__label">本页</p>
+<a href="#1-三条路-先选一条" style="padding-left:0px">1. 三条路，先选一条</a>
+<a href="#2-主线-esp-idf-安装" style="padding-left:0px">2. 主线：ESP-IDF 安装</a>
+<a href="#2-1-windows-安装-官方推荐-eim" style="padding-left:14px">2.1 Windows 安装（官方推荐 EIM）</a>
+<a href="#2-2-传统方式-如果-eim-装不上" style="padding-left:14px">2.2 传统方式（如果 EIM 装不上）</a>
+<a href="#2-3-每次开新终端" style="padding-left:14px">2.3 每次开新终端</a>
+<a href="#3-第一次烧录-5-分钟金路径" style="padding-left:0px">3. 第一次烧录（5 分钟金路径）</a>
+<a href="#4-认板-怎么知道我这是哪个型号" style="padding-left:0px">4. 认板：怎么知道我这是哪个型号</a>
+<a href="#4-1-看丝印-最快" style="padding-left:14px">4.1 看丝印（最快）</a>
+<a href="#4-2-用工具读-最准-不用拆机" style="padding-left:14px">4.2 用工具读（最准，不用拆机）</a>
+<a href="#4-3-看有几个-usb-口" style="padding-left:14px">4.3 看有几个 USB 口</a>
+<a href="#5-报错决策树-按你看到的那句话查" style="padding-left:0px">5. 报错决策树（按你看到的那句话查）</a>
+<a href="#5-1-设备管理器里没有-com-口" style="padding-left:14px">5.1 设备管理器里没有 COM 口</a>
+<a href="#5-2-failed-to-connect-to-esp32-timed-out-waiting" style="padding-left:14px">5.2 `Failed to connect to ESP32: Timed out waiting for packet header`</a>
+<a href="#5-3-烧录成功-但串口没有输出" style="padding-left:14px">5.3 烧录成功，但串口没有输出</a>
+<a href="#5-4-反复重启-日志里有-brownout" style="padding-left:14px">5.4 反复重启 / 日志里有 `brownout`</a>
+<a href="#5-5-a-fatal-error-occurred-md5-of-file-does-not-" style="padding-left:14px">5.5 `A fatal error occurred: MD5 of file does not match data in flash`</a>
+<a href="#5-6-编译报-undefined-reference-to" style="padding-left:14px">5.6 编译报 `undefined reference to ...`</a>
+<a href="#6-备选路线-不想装-idf-时" style="padding-left:0px">6. 备选路线（不想装 IDF 时）</a>
+<a href="#6-1-arduino-esp32-4-0-0" style="padding-left:14px">6.1 Arduino-ESP32 4.0.0</a>
+<a href="#6-2-micropython-v1-29-0" style="padding-left:14px">6.2 MicroPython v1.29.0</a>
+<a href="#7-本文档的核实状态" style="padding-left:0px">7. 本文档的核实状态</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">概览</p>
+<a href="README.html">从这里开始</a>
+<a href="说明.html">这块板子能做什么</a>
+<a href="报告.html">评估报告：优先级与风险</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">核心能力</p>
+<a href="01-开发环境与烧录.html" class="is-current">开发环境与烧录</a>
+<a href="02-WiFi与网络.html">WiFi 与网络</a>
+<a href="03-BLE蓝牙.html">BLE 蓝牙</a>
+<a href="04-外设与引脚.html">外设与引脚</a>
+<a href="05-FreeRTOS任务模型.html">FreeRTOS 任务模型</a>
+<a href="06-低功耗与OTA.html">低功耗与 OTA</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">选型与对接</p>
+<a href="07-进阶能力清单.html">进阶能力清单</a>
+<a href="90-型号差异与核实清单.html">型号差异与核实</a>
+<a href="91-对接准备-协议与数据帧.html">对接协议与数据帧</a>
+<a href="92-上位机最小示例.html">上位机最小示例</a>
+</div>
+<div class="sidebar__group">
+<p class="sidebar__label">参考</p>
+<a href="99-术语与索引.html">术语与索引</a>
+</div>
+</nav>
+<main id="main">
+<article class="read">
+<div class="docstatus"><span class="docstatus__label">本文可信度</span><span class="state state--yes">已验证 1 处</span><span class="state state--warn">需注意 1 处</span><span class="docstatus__hint">标注保留在正文原处，未做合并或删改</span></div>
+<h1 id="01-开发环境与烧录">01 · 开发环境与烧录</h1>
+<blockquote><p>目标：从"板子插上电脑"走到"串口滚出你自己的打印"，全程可判定成功与否。</p></blockquote>
+<hr>
+<h2 id="1-三条路-先选一条">1. 三条路，先选一条</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>路线</th>
+<th>适合</th>
+<th>能力覆盖</th>
+<th>上手成本</th>
+<th>版本（2026-12-03 核对）</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>ESP-IDF</strong>（推荐主线）</td>
+<td>要"全部能力"</td>
+<td>100%（OTA/低功耗/协议栈/组件全在）</td>
+<td>中（要懂 CMake + 命令行）</td>
+<td><strong>v6.1.1</strong></td>
+</tr>
+<tr>
+<td><strong>Arduino-ESP32</strong></td>
+<td>快速点亮、库多</td>
+<td>~70%（OTA/低功耗配置能力弱）</td>
+<td>低（IDE 点按钮）</td>
+<td><strong>4.0.0</strong>（基于 IDF 6.1.1）</td>
+</tr>
+<tr>
+<td><strong>MicroPython</strong></td>
+<td>免编译试玩、教学</td>
+<td>~60%（实时性/内存受限）</td>
+<td>最低（拖个 .py 就运行）</td>
+<td><strong>v1.29.0</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>关键坑</strong>：IDF 6.x 和 arduino 4.x 是<strong>同一底座</strong>，但 API 完全不同。<code>WiFi.begin()</code>（Arduino）和 <code>esp_wifi_start()</code>（IDF）不能混抄，看到网上教程先看它写的是哪套。</p>
+<hr>
+<h2 id="2-主线-esp-idf-安装">2. 主线：ESP-IDF 安装</h2>
+<h3 id="2-1-windows-安装-官方推荐-eim">2.1 Windows 安装（官方推荐 EIM）</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>powershell</span><button class="codeblock__copy" type="button">复制</button></div><pre><code># 装 EIM（ESP-IDF Installation Manager），然后：
+eim install -i v6.1.1</code></pre></div>
+<p>EIM 会装好工具链、Python 环境、以及一个"ESP-IDF PowerShell"启动项。</p>
+<p><strong>预期看到</strong>：安装结束提示成功，开始菜单出现 ESP-IDF 相关快捷方式。</p>
+<h3 id="2-2-传统方式-如果-eim-装不上">2.2 传统方式（如果 EIM 装不上）</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>powershell</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>git clone -b v6.1.1 --recursive https://github.com/espressif/esp-idf.git esp-idf-v6.1.1
+cd esp-idf-v6.1.1
+.\install.ps1</code></pre></div>
+<blockquote><p>国内网络慢可以换乐鑫镜像（<code>IDF_GITHUB_ASSETS</code> 环境变量指向 dl.espressif.com），或直接下 <code>esp-idf-v6.1.1.zip</code>（约 328MB，含 submodule，官方 Release 附件）。</p></blockquote>
+<h3 id="2-3-每次开新终端">2.3 每次开新终端</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>powershell</span><button class="codeblock__copy" type="button">复制</button></div><pre><code># 在 ESP-IDF 的 PowerShell 里（或手动执行 export.ps1）
+idf.py --version</code></pre></div>
+<p><strong>预期看到</strong>：<code>ESP-IDF v6.1.1</code> 字样。看不到就是环境没激活，别往下走。</p>
+<hr>
+<h2 id="3-第一次烧录-5-分钟金路径">3. 第一次烧录（5 分钟金路径）</h2>
+<div class="codeblock"><div class="codeblock__bar"><span>bash</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>idf.py create-project hello
+cd hello
+idf.py set-target esp32          # 换成 esp32s3 / esp32c3 对应你的板
+idf.py build
+idf.py -p COM3 flash monitor     # COM3 换成你的实际端口</code></pre></div>
+<p><strong>每一步的"你应该看到"：</strong></p>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>步骤</th>
+<th>成功信号</th>
+<th>失败信号</th>
+</tr></thead><tbody>
+<tr>
+<td><code>set-target</code></td>
+<td><code>Build files have been written to ...</code></td>
+<td><code>unknown target</code> → 拼写错或 IDF 版本不支持该芯片</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td>末尾 <code>Project build complete.</code> + 一行 <code>hello.bin binary size 0x... bytes</code></td>
+<td>编译错误 → 看第一条 error，通常缺组件</td>
+</tr>
+<tr>
+<td><code>flash</code></td>
+<td><code>Hash of data verified.</code> + <code>Leaving...</code></td>
+<td><code>Failed to connect</code> / <code>Timed out waiting for packet header</code></td>
+</tr>
+<tr>
+<td><code>monitor</code></td>
+<td>一串启动日志 + 你的 <code>printf</code> 内容</td>
+<td>有日志但无你的打印 → 代码没跑或波特率不对</td>
+</tr>
+</tbody></table></div>
+<p><strong>退出 monitor</strong>：<code>Ctrl + ]</code></p>
+<hr>
+<h2 id="4-认板-怎么知道我这是哪个型号">4. 认板：怎么知道我这是哪个型号</h2>
+<h3 id="4-1-看丝印-最快">4.1 看丝印（最快）</h3>
+<p>模组金属屏蔽罩上印着型号，形如：</p>
+<ul><li><code>ESP32-WROOM-32</code> / <code>ESP32-WROVER-E</code> → <strong>经典 ESP32</strong>（WROVER 带 PSRAM）</li><li><code>ESP32-S3-WROOM-1</code> / <code>ESP32-S3-WROVER</code> → <strong>ESP32-S3</strong></li><li><code>ESP32-C3-MINI-1</code> / <code>ESP32-C3-WROOM-02</code> → <strong>ESP32-C3</strong></li></ul>
+<h3 id="4-2-用工具读-最准-不用拆机">4.2 用工具读（最准，不用拆机）</h3>
+<div class="codeblock"><div class="codeblock__bar"><span>bash</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>esptool.py --port COM3 chip_id
+# 或
+esptool.py --port COM3 flash_id</code></pre></div>
+<p><strong>预期看到</strong>：<code>Chip is ESP32-D0WD-V3 (revision 3.1)</code> 之类。这一行直接给出芯片型号、核数、Flash 容量。 把这一行的输出抄进 <a href="90-型号差异与核实清单.html">90-型号差异与核实清单.md</a> 的"我的板型"栏。</p>
+<blockquote><p>IDF 6.x 里 esptool 可能作为 <code>idf.py</code> 子命令或独立 python 包存在；环境激活后 <code>esptool.py</code> 一般可直接用。</p></blockquote>
+<h3 id="4-3-看有几个-usb-口">4.3 看有几个 USB 口</h3>
+<ul><li><strong>一个 Micro-USB / Type-C</strong>：走板载 USB 转串口芯片（CP210x / CH340 / FTDI）→ 需要装驱动</li><li><strong>两个 Type-C</strong>（S3/C3 常见）：一个是原生 USB（USB Serial/JTAG，通常免驱），一个是转串口芯片；<strong>优先插标着 UART/COM 的那个</strong>做烧录</li></ul>
+<hr>
+<h2 id="5-报错决策树-按你看到的那句话查">5. 报错决策树（按你看到的那句话查）</h2>
+<h3 id="5-1-设备管理器里没有-com-口">5.1 设备管理器里没有 COM 口</h3>
+<ol><li>换线：<strong>大量失败是"充电线"</strong>（只有电源两根线）。换一根确定能传数据的线。</li><li>换口：直插主板后置 USB 口，不要用前面板、不要用无源 Hub。</li><li>装驱动：按板载芯片装 CP210x / CH340 驱动（设备管理器里会出现带黄色感叹号的未知设备，看它的 VID/PID 判断）。</li><li>原生 USB 口：S3/C3 的原生 USB 在某些系统/工具上不被识别为 COM，改用另一个口。</li></ol>
+<h3 id="5-2-failed-to-connect-to-esp32-timed-out-waiting">5.2 <code>Failed to connect to ESP32: Timed out waiting for packet header</code></h3>
+<p>板子没进<strong>下载模式</strong>。</p>
+<ol><li>手动进：按住 <strong>BOOT</strong>（GPIO0）不放 → 点一下 <strong>EN/RST</strong> → 松开 BOOT → 再执行 flash。</li><li>降低波特率：<code>idf.py -p COM3 -b 115200 flash</code></li><li>检查 COM 口是否被串口助手/<code>monitor</code> 占用（同一个口不能被两个程序打开）。</li><li>检查是否有外设接在 GPIO0/GPIO2/GPIO12 上把它拉住了。</li></ol>
+<h3 id="5-3-烧录成功-但串口没有输出">5.3 烧录成功，但串口没有输出</h3>
+<ol><li>波特率：默认 115200，<code>monitor</code> 默认会自己设；用别的串口工具时要手动设成 115200 8N1。</li><li>按一下 RST，看是否重新打印启动日志。</li><li>代码问题：<code>app_main</code> 里如果第一句就死循环或崩溃，会看不到你的打印。先烧 <code>hello_world</code> 官方例程验证。</li><li>有些板子的 UART0 被板载设备占用，换 USB 口试。</li></ol>
+<h3 id="5-4-反复重启-日志里有-brownout">5.4 反复重启 / 日志里有 <code>brownout</code></h3>
+<p><strong>供电不足</strong>，不是代码 bug。</p>
+<ol><li>换短、粗的线，直插主板 USB3 口。</li><li>拔掉所有外设（尤其舵机、继电器、LED 灯带）再试。</li><li>外设独立供电，只共地。</li><li>日志里如果出现 <code>rst:0x8 (TG1WDT_SYS_RESET)</code> 之类，是看门狗，看 <a href="05-FreeRTOS任务模型.html">05</a>。</li></ol>
+<h3 id="5-5-a-fatal-error-occurred-md5-of-file-does-not-">5.5 <code>A fatal error occurred: MD5 of file does not match data in flash</code></h3>
+<p>Flash 写入不稳定，多为供电或线材问题。重试一次；连续失败按 5.4 处理。</p>
+<h3 id="5-6-编译报-undefined-reference-to">5.6 编译报 <code>undefined reference to ...</code></h3>
+<p>组件没在 <code>CMakeLists.txt</code> 的 <code>idf_component_register(... REQUIRES ...)</code> 里声明。IDF 6.x 对组件依赖检查更严。</p>
+<hr>
+<h2 id="6-备选路线-不想装-idf-时">6. 备选路线（不想装 IDF 时）</h2>
+<h3 id="6-1-arduino-esp32-4-0-0">6.1 Arduino-ESP32 4.0.0</h3>
+<ol><li>Arduino IDE → 首选项 → 附加开发板管理器网址填：</li></ol>
+<p><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></p>
+<ol><li>开发板管理器搜 <code>esp32</code> → 装 <strong>4.0.0</strong></li><li>选板型 → 选口 → 上传</li></ol>
+<p>最小验证程序：</p>
+<div class="codeblock"><div class="codeblock__bar"><span>cpp</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>void setup() { Serial.begin(115200); }
+void loop()  { Serial.println(&quot;alive&quot;); delay(1000); }</code></pre></div>
+<h3 id="6-2-micropython-v1-29-0">6.2 MicroPython v1.29.0</h3>
+<ol><li>从 micropython.org 下对应板型的 <code>.bin</code></li><li>擦除后烧：<code>esptool.py --chip esp32 --port COM3 erase_flash</code> 然后 <code>write_flash -z 0x1000 firmware.bin</code></li><li>用 <code>mpremote</code> 或 Thonny 连上，REPL 里直接：</li></ol>
+<div class="codeblock"><div class="codeblock__bar"><span>python</span><button class="codeblock__copy" type="button">复制</button></div><pre><code>import machine, time
+led = machine.Pin(2, machine.Pin.OUT)
+while True:
+    led.value(not led.value()); time.sleep(0.5)</code></pre></div>
+<blockquote><p>注意：MicroPython 的 esp32 port 在 v1.29.0 用的是 IDF <strong>v5.5.2</strong>，与 IDF 主线的 6.1.1 不同代；两边的 API 细节不要互抄。</p></blockquote>
+<hr>
+<h2 id="7-本文档的核实状态">7. 本文档的核实状态</h2>
+<div class="tablewrap"><table class="data">
+<thead><tr>
+<th>项</th>
+<th>状态</th>
+</tr></thead><tbody>
+<tr>
+<td>三个 SDK 版本号</td>
+<td>是 <span class="state state--yes">已核对</span>上游 GitHub Release（2026-12-03）</td>
+</tr>
+<tr>
+<td>安装命令</td>
+<td>注意 依据官方文档，未在本机执行</td>
+</tr>
+<tr>
+<td>报错文本</td>
+<td>注意 依据公开文档与通用经验，具体措辞随版本略有差异</td>
+</tr>
+<tr>
+<td>引脚号 / 波特率默认值</td>
+<td>注意 115200 为通用默认，需按你的板核实</td>
+</tr>
+<tr>
+<td>真机实测</td>
+<td>否 未执行</td>
+</tr>
+</tbody></table></div>
+<p><strong>待你回填</strong>：<code>esptool.py chip_id</code> 的输出、你的 COM 口号、实际遇到的报错原文。</p>
+</article>
+</main>
+</div>
+<footer class="foot">
+  <span>文档正文为工作笔记原件，保留原始判断与未核实标记</span>
+  <a href="../index.html">返回首页</a>
+  <a href="../resources.html">资源库</a>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

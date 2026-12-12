@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文献库 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 数据手册、技术参考手册与技术论文的本地库：正文已抓取入库，可离线全文检索。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <a class="topbar__id" href="index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false" style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav">
+    <a href="index.html">首页</a>
+    <a href="国外.html">国外</a>
+    <a href="变现.html">变现</a>
+    <a href="capabilities.html">能力全景</a>
+    <a href="models.html">型号对照</a>
+    <a href="resources.html">资源库</a>
+    <a href="文献库.html" aria-current="page">文献库</a>
+    <a href="docs/91-对接准备-协议与数据帧.html">对接协议</a>
+    <a href="docs/README.html">文档</a>
+  </nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+
+<div class="shell shell--wide">
+<main id="main">
+
+<section class="hero">
+  <span class="kicker">本地文献库</span>
+  <h1>文献库</h1>
+  <p class="lede">19 份原始文献，正文已抓进本地数据库，共 1,760,758 字。不是链接墙——是能查的东西。</p>
+</section>
+
+    <section id="what">
+      <h2>这里放的是什么</h2>
+      <p>下面这些不是链接列表——每一条的正文都已经抓下来存在本地数据库
+        <code>数据库/esp32.db</code> 里，离线可查、可全文检索、可拿去做自己的索引。</p>
+      <p>乐鑫的数据手册与技术参考手册整份 PDF 存在 <code>数据库/文献/pdf/</code>，
+        文字由 pypdf 抽取后写入数据库；论文取的是 arXiv 的 HTML 正文，
+        走 DOI 的那几篇用 OpenAlex 还原摘要——出版商页面要订阅，摘要能拿到，
+        正文拿不到，这一点在每条备注里都写明了。</p>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>类型</th><th class="num">份数</th><th class="num">字节</th><th>用途</th></tr></thead>
+          <tbody>
+<tr><td>数据手册</td><td class="num">7</td><td class="num">6.9 MB</td><td>电气特性、引脚定义、封装尺寸的最终依据。参数有疑问时以这里为准，不要以教程为准。</td></tr>
+<tr><td>手册与指南</td><td class="num">6</td><td class="num">33.6 MB</td><td>寄存器、外设行为、硬件设计规范。查具体位域和时序时看这里。</td></tr>
+<tr><td>论文</td><td class="num">6</td><td class="num">129 KB</td><td>把 ESP32 当作研究对象来测的文献。带方法、数据与结论，不是教程。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="meta">库内共 19 份文献、1,760,758 字；另有资源条目 113 条、视频 16 条、社区 12 条。
+        统计时间 2026-12-12 01:01。</p>
+    </section>
+
+    <section id="datasheet">
+      <h2>数据手册</h2>
+<article class="lit" data-cat="数据手册">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">数据手册</span><span class="lit__no">01</span><span class="lit__wc">185,333 字</span></span>
+  <h3><a href="https://www.espressif.com/sites/default/files/documentation/esp32-p4_datasheet_en.pdf" target="_blank" rel="noopener noreferrer">ESP32-P4 数据手册</a></h3>
+  <p class="meta">1.5 MB · 本地 <code>文献\pdf\esp32-p4_datasheet_en.pdf</code></p>
+  <p class="lit__ex">P4 的规格书。带 MIPI 摄像头与显示接口、以太网 MAC，芯片本身没有无线。</p>
+  <p class="note"><span class="note__label">备注</span>本地已有，跳过下载 正文由 pypdf 抽取。</p>
+</article>
+<article class="lit" data-cat="数据手册">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">数据手册</span><span class="lit__no">02</span><span class="lit__wc">147,913 字</span></span>
+  <h3><a href="https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf" target="_blank" rel="noopener noreferrer">ESP32-S3 数据手册</a></h3>
+  <p class="meta">1.0 MB · 本地 <code>文献\pdf\esp32-s3_datasheet_en.pdf</code></p>
+  <p class="lit__ex">S3 的规格书。要确认 N16R8 这类丝印对应的 Flash 与 PSRAM 容量，查这里的产品型号表。</p>
+  <p class="note"><span class="note__label">备注</span>本地已有，跳过下载 正文由 pypdf 抽取。</p>
+</article>
+<article class="lit" data-cat="数据手册">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">数据手册</span><span class="lit__no">03</span><span class="lit__wc">137,263 字</span></span>
+  <h3><a href="https://www.espressif.com/sites/default/files/documentation/esp32-c6_datasheet_en.pdf" target="_blank" rel="noopener noreferrer">ESP32-C6 数据手册</a></h3>
+  <p class="meta">980 KB · 本地 <code>文献\pdf\esp32-c6_datasheet_en.pdf</code></p>
+  <p class="lit__ex">C6 的规格书。要 WiFi 6 或 Thread/Zigbee 就查这一份。</p>
+  <p class="note"><span class="note__label">备注</span>本地已有，跳过下载 正文由 pypdf 抽取。</p>
+</article>
+<article class="lit" data-cat="数据手册">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">数据手册</span><span class="lit__no">04</span><span class="lit__wc">125,074 字</span></span>
+  <h3><a href="https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf" target="_blank" rel="noopener noreferrer">ESP32 数据手册</a></h3>
+  <p class="meta">966 KB · 本地 <code>文献\pdf\esp32_datasheet_en.pdf</code></p>
+  <p class="lit__ex">经典版的全套电气参数与引脚定义。查电压、电流、绝对最大值、封装尺寸时以它为准。</p>
+  <p class="note"><span class="note__label">备注</span>本地已有，跳过下载 正文由 pypdf 抽取。</p>
+</article>
+<article class="lit" data-cat="数据手册">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">数据手册</span><span class="lit__no">05</span><span class="lit__wc">112,458 字</span></span>
+  <h3><a href="https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf" target="_blank" rel="noopener noreferrer">ESP32-C3 数据手册</a></h3>
+  <p class="meta">881 KB · 本地 <code>文献\pdf\esp32-c3_datasheet_en.pdf</code></p>
+  <p class="lit__ex">C3 的规格书。最便宜的 WiFi+BLE 方案，看清楚它没有 DAC、触摸与摄像头接口。</p>
+  <p class="note"><span class="note__label">备注</span>本地已有，跳过下载 正文由 pypdf 抽取。</p>
+</article>
+<article class="lit" data-cat="数据手册">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">数据手册</span><span class="lit__no">06</span><span class="lit__wc">107,017 字</span></span>
+  <h3><a href="https://www.espressif.com/sites/default/files/documentation/esp32-s2_datasheet_en.pdf" target="_blank" rel="noopener noreferrer">ESP32-S2 数据手册</a></h3>
+  <p class="meta">819 KB · 本地 <code>文献\pdf\esp32-s2_datasheet_en.pdf</code></p>
+  <p class="lit__ex">S2 的规格书。它带原生 USB OTG 与摄像头接口但没有蓝牙，选型时先看这一条。</p>
+  <p class="note"><span class="note__label">备注</span>本地已有，跳过下载 正文由 pypdf 抽取。</p>
+</article>
+<article class="lit" data-cat="数据手册">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">数据手册</span><span class="lit__no">07</span><span class="lit__wc">101,343 字</span></span>
+  <h3><a href="https://www.espressif.com/sites/default/files/documentation/esp32-h2_datasheet_en.pdf" target="_blank" rel="noopener noreferrer">ESP32-H2 数据手册</a></h3>
+  <p class="meta">766 KB · 本地 <code>文献\pdf\esp32-h2_datasheet_en.pdf</code></p>
+  <p class="lit__ex">H2 的规格书。注意它没有 WiFi，只有 BLE 与 802.15.4。</p>
+  <p class="note"><span class="note__label">备注</span>本地已有，跳过下载 正文由 pypdf 抽取。</p>
+</article>
+    </section>
+
+    <section id="manual">
+      <h2>手册与指南</h2>
+<article class="lit" data-cat="手册与指南">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">手册与指南</span><span class="lit__no">01</span><span class="lit__wc">186,226 字</span></span>
+  <h3><a href="https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_en.pdf" target="_blank" rel="noopener noreferrer">ESP32-S3 技术参考手册</a></h3>
+  <p class="meta">14.5 MB · 本地 <code>文献\pdf\esp32-s3_technical_reference_manual_en.pdf</code></p>
+  <p class="lit__ex">S3 的外设与寄存器手册。LCD_CAM、USB OTG、向量指令这些只在 S3 上有的外设都在里面。</p>
+  <p class="note"><span class="note__label">备注</span>本地已有，跳过下载 正文由 pypdf 抽取。</p>
+</article>
+<article class="lit" data-cat="手册与指南">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">手册与指南</span><span class="lit__no">02</span><span class="lit__wc">196,515 字</span></span>
+  <h3><a href="https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf" target="_blank" rel="noopener noreferrer">ESP32 技术参考手册</a></h3>
+  <p class="meta">9.7 MB · 本地 <code>文献\pdf\esp32_technical_reference_manual_en.pdf</code></p>
+  <p class="lit__ex">经典版的外设行为与寄存器。查某个位域怎么配、时序怎么走时看它，几百页，先用检索定位。</p>
+  <p class="note"><span class="note__label">备注</span>本地已有，跳过下载 正文由 pypdf 抽取。</p>
+</article>
+<article class="lit" data-cat="手册与指南">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">手册与指南</span><span class="lit__no">03</span><span class="lit__wc">191,322 字</span></span>
+  <h3><a href="https://www.espressif.com/sites/default/files/documentation/esp32-c3_technical_reference_manual_en.pdf" target="_blank" rel="noopener noreferrer">ESP32-C3 技术参考手册</a></h3>
+  <p class="meta">9.2 MB · 本地 <code>文献\pdf\esp32-c3_technical_reference_manual_en.pdf</code></p>
+  <p class="lit__ex">C3 的外设与寄存器手册。RISC-V 单核，外设比 S3 少一半，查不到的东西大概率就是没有。</p>
+  <p class="note"><span class="note__label">备注</span>本地已有，跳过下载 正文由 pypdf 抽取。</p>
+</article>
+<article class="lit" data-cat="手册与指南">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">手册与指南</span><span class="lit__no">04</span><span class="lit__wc">59,491 字</span></span>
+  <h3><a href="https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/index.html" target="_blank" rel="noopener noreferrer">ESP32-S3 硬件设计指南</a></h3>
+  <p class="meta">58 KB</p>
+  <p class="lit__ex">S3 的硬件设计约束。USB 走线、PSRAM 供电、天线净空这几条与经典版不同。</p>
+  <p class="note"><span class="note__label">备注</span>在线文档，爬取 6 页并合并正文。</p>
+</article>
+<article class="lit" data-cat="手册与指南">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">手册与指南</span><span class="lit__no">05</span><span class="lit__wc">55,391 字</span></span>
+  <h3><a href="https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/index.html" target="_blank" rel="noopener noreferrer">ESP32 硬件设计指南</a></h3>
+  <p class="meta">54 KB</p>
+  <p class="lit__ex">画板子之前必读：电源、去耦、射频布局、strapping 脚怎么接。官方给的设计约束都在这。</p>
+  <p class="note"><span class="note__label">备注</span>在线文档，爬取 6 页并合并正文。</p>
+</article>
+<article class="lit" data-cat="手册与指南">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">手册与指南</span><span class="lit__no">06</span><span class="lit__wc">24,828 字</span></span>
+  <h3><a href="https://docs.espressif.com/projects/esp-hardware-design-guidelines/zh_CN/latest/esp32/index.html" target="_blank" rel="noopener noreferrer">ESP32 硬件设计指南（中文）</a></h3>
+  <p class="meta">47 KB</p>
+  <p class="lit__ex">上面那份的中文版。术语对照着看，翻译质量按官方水准，个别地方仍建议核对英文原版。</p>
+  <p class="note"><span class="note__label">备注</span>在线文档，爬取 6 页并合并正文。</p>
+</article>
+    </section>
+
+    <section id="paper">
+      <h2>论文</h2>
+<article class="lit" data-cat="论文">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">论文</span><span class="lit__no">01</span><span class="lit__wc">65,053 字</span></span>
+  <h3><a href="https://arxiv.org/abs/2610.38739" target="_blank" rel="noopener noreferrer">在单片机上做流式语音识别：ESP32-P4 上的 6570 万参数 Transducer（2 位与 4 位量化）</a></h3>
+  <p class="lit__orig">Streaming Speech Recognition on a Microcontroller: a 65.7M-Parameter Transducer in 2 and 4 Bits on the ESP32-P4</p>
+  <p class="meta">Billal Boumedine · [Submitted on 28 Oct 2026] · 65 KB</p>
+  <p class="lit__ex">把 6570 万参数的语音识别模型压到 2 位和 4 位，在 P4 上做流式识别。想知道「单片机能跑多复杂的语音模型」看这篇。</p>
+  <p class="note"><span class="note__label">备注</span>正文取自 https://arxiv.org/html/2610.38739v1</p>
+</article>
+<article class="lit" data-cat="论文">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">论文</span><span class="lit__no">02</span><span class="lit__wc">40,209 字</span></span>
+  <h3><a href="https://arxiv.org/abs/2503.10207" target="_blank" rel="noopener noreferrer">在 ESP32 上高效实现 CRYSTALS-KYBER 密钥封装</a></h3>
+  <p class="lit__orig">Efficient Implementation of CRYSTALS-KYBER Key Encapsulation Mechanism on ESP32</p>
+  <p class="meta">Fabian Segatz , Muhammad Ihsan Al Hafiz · [Submitted on 13 Mar 2025] · 40 KB</p>
+  <p class="lit__ex">后量子密码 KYBER 在 ESP32 上的实现与优化。做安全通信又受算力限制时的参考。</p>
+  <p class="note"><span class="note__label">备注</span>正文取自 https://arxiv.org/html/2503.10207v1</p>
+</article>
+<article class="lit" data-cat="论文">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">论文</span><span class="lit__no">03</span><span class="lit__wc">23,201 字</span></span>
+  <h3><a href="https://arxiv.org/abs/2505.24081" target="_blank" rel="noopener noreferrer">ESP32-CAM 模块的基准测试参考</a></h3>
+  <p class="lit__orig">A Benchmark Reference for ESP32-CAM Module</p>
+  <p class="meta">Sayed T. Nowroz , Nermeen M. Saleh , Siam Shakur , Sean Banerjee , Fathi Amsaad · [Submitted on 29 May 2025] · 23 KB</p>
+  <p class="lit__ex">把 ESP32-CAM 的各项指标实测了一遍。买模块前想知道它到底能跑多少帧率，看这份数据。</p>
+  <p class="note"><span class="note__label">备注</span>正文取自 https://arxiv.org/html/2505.24081v1</p>
+</article>
+<article class="lit" data-cat="论文">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">论文</span><span class="lit__no">04</span><span class="lit__wc">943 字</span></span>
+  <h3><a href="https://doi.org/10.1016/j.prime.2024.100666" target="_blank" rel="noopener noreferrer">用 ESP32 做的智能电能监测系统</a></h3>
+  <p class="lit__orig">A smart energy monitoring system using ESP32 microcontroller</p>
+  <p class="meta">Hala Jarallah El-Khozondar, Shady Y. Mtair, Khaled O. Qoffa, Omer I. Qasem, Ahmad H. Munyarawi, Yasser Fathi Nassar · 2024 · 943 B</p>
+  <p class="lit__ex">一个电能监测的完整案例：采样电路、云端、告警。想做能耗类产品时的入门参考。</p>
+  <p class="note"><span class="note__label">备注</span>发表于 e-Prime - Advances in Electrical Engineering Electronics and Energy；被引 178 次；类型 article。摘要经 OpenAlex 取回，正文在出版商处需订阅。</p>
+</article>
+<article class="lit" data-cat="论文">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">论文</span><span class="lit__no">05</span><span class="lit__wc">647 字</span></span>
+  <h3><a href="https://doi.org/10.5281/zenodo.3898691" target="_blank" rel="noopener noreferrer">面向 ESP32 的 Faust 音频架构</a></h3>
+  <p class="lit__orig">A Faust architecture for the ESP32 microcontroller</p>
+  <p class="meta">Romain Michon, Daniel Overholt, Stéphane Letz, Yann Orlarey, Dominique Fober, Catinca Dumitrascu · 2020 · 647 B</p>
+  <p class="lit__ex">把 Faust 音频 DSP 语言编译到 ESP32 上的架构。做音频效果器时的工具链参考。</p>
+  <p class="note"><span class="note__label">备注</span>发表于 VBN Forskningsportal (Aalborg Universitet)；被引 24 次；类型 conference-paper。摘要经 OpenAlex 取回，正文在出版商处需订阅。</p>
+</article>
+<article class="lit" data-cat="论文">
+  <span class="lit__rail" aria-hidden="true"><span class="lit__cat">论文</span><span class="lit__no">06</span><span class="lit__wc">531 字</span></span>
+  <h3><a href="https://doi.org/10.1109/carpathiancc.2019.8765944" target="_blank" rel="noopener noreferrer">用 ESP32 做数据处理</a></h3>
+  <p class="lit__orig">Using the ESP32 Microcontroller for Data Processing</p>
+  <p class="meta">Marek Babiuch, Petr Foltýnek, Pavel Smutný · 2019 · 531 B</p>
+  <p class="lit__ex">讲在 ESP32 上做数据处理的实践经验与限制。适合判断「这个计算量单片机能扛吗」。</p>
+  <p class="note"><span class="note__label">备注</span>发表于 International Carpathian Control Conference；被引 474 次；类型 conference-paper。摘要经 OpenAlex 取回，正文在出版商处需订阅。</p>
+</article>
+    </section>
+
+    <section id="how">
+      <h2>怎么用它</h2>
+      <p>数据库是普通 SQLite，任何语言都能读。想全文找一句话：</p>
+      <div class="codeblock">
+        <div class="codeblock__bar"><span>SQL</span><button class="codeblock__copy" type="button">复制</button></div>
+        <pre><code>SELECT title, substr(body, instr(body, 'DAC') - 60, 200)
+FROM documents
+WHERE body LIKE '%DAC%' AND doc_type = 'manual'
+LIMIT 5;</code></pre>
+      </div>
+      <p>想按型号挑手册：<code>SELECT title, local_file FROM documents WHERE title LIKE '%C3%';</code></p>
+      <p>想重新抓一遍：<code>python 数据库/scrape_docs.py</code>；
+        只抓某一类加 <code>--only arxiv</code>（可选 arxiv / doi / pdf / html）。
+        脚本按 URL 去重更新，已有的 PDF 不会重复下载。</p>
+    </section>
+
+    <section id="limits">
+      <h2>这些数据的边界</h2>
+      <ul>
+        <li>PDF 抽出的文字有排版残留：表格会串行，公式会丢符号。查具体数值仍要对着 PDF 看。</li>
+        <li>技术参考手册有几百页，抽文字时只取前 120 页，够覆盖主要外设，但不含附录。</li>
+        <li>两篇走 DOI 的期刊论文只有摘要。正文在 IEEE / Elsevier 后面，没订阅就拿不到，
+          这里不假装拿到了。</li>
+        <li>英文原文没有翻译。术语按原文保留，硬翻会把 <em>strapping pin</em> 这类词翻坏。</li>
+      </ul>
+    </section>
+
+</main>
+</div>
+
+<footer class="foot">
+  <span>抓取与整理时间 2026-12-12 01:01</span>
+  <a href="index.html">返回首页</a>
+  <a href="resources.html">资源库</a>
+</footer>
+
+<script src="assets/site.js"></script>
+<script src="assets/motion.js" defer></script>
+</body>
+</html>

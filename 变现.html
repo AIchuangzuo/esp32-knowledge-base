@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>变现 · 九条真实路径 · ESP32 开发能力</title>
+<meta name="description" content="ESP32 相关的九条变现路径：智能家居安装、涂鸦面板定制、固件外包、小批量成品、教程源码、整套方案、按月远程雇佣、服务商店铺、出海接单。含公开报价页与平台挂单实证，以及收入组合与合同条款。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/motion.css">
+</head>
+<body data-drawer="closed">
+
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <a class="topbar__id" href="index.html">ESP32<span> / 开发能力</span></a>
+  <button class="iconbtn drawerbtn" data-drawer-toggle aria-expanded="false" style="display:none" aria-label="打开目录">目录</button>
+  <nav class="topbar__nav">
+    <a href="index.html">首页</a>
+    <a href="国外.html">国外</a>
+    <a href="创意发明.html">创意发明</a>
+    <a href="变现.html" aria-current="page">变现</a>
+    <a href="capabilities.html">能力全景</a>
+    <a href="models.html">型号对照</a>
+    <a href="resources.html">资源库</a>
+    <a href="文献库.html">文献库</a>
+    <a href="docs/91-对接准备-协议与数据帧.html">对接协议</a>
+  </nav>
+  <div class="topbar__end">
+    <button class="iconbtn" data-theme-toggle type="button">深色</button>
+  </div>
+</header>
+
+<div class="shell shell--wide">
+<main id="main">
+
+<section class="hero">
+  <span class="kicker">变现路径</span>
+<h1>变现 · 九条真实路径</h1>
+<p class="lede">
+  这一页不写「月入过万」。只写九件可以用 ESP32 换钱的事，每件都有能查到的公开报价或平台挂单，
+  以及最容易亏钱的地方。比上一版多了三条：<b>按月远程雇佣</b>、<b>服务商店铺</b>、<b>出海接单</b>——
+  这三条的共同点是「不用等本地客户」，能在没积累的时候先有现金流。
+</p>
+<p class="meta">
+  <span><b>9 条路径</b></span>
+  <span>5 个报价源实测抓取</span>
+  <span>数据 2026-12</span>
+</p>
+</section>
+
+<div class="note note--warn">
+  <span class="note__label">先说清楚口径</span>
+  下面的价格分三类，每个数字都标了来源：<b>公开报价页</b>（服务商自己挂的价）、
+  <b>平台挂单价</b>（接单平台上的标价或预算）、<b>估算</b>（推不出来的，我会明说是估的）。
+  标价不等于成交价，实际成交常低于标价，尤其第一次合作。
+</div>
+
+<section class="sect"><div class="sect__head"><span class="idx">01</span><h2>九条路径对照</h2></div>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr>
+    <th>路径</th><th>上手难度</th><th class="num">起步成本</th><th>首次出单</th><th>收入量级</th>
+  </tr></thead>
+  <tbody>
+    <tr>
+      <td><a href="#ha">① 智能家居上门安装</a></td>
+      <td>低（会用 ESPHome 就行）</td>
+      <td class="num">几百元</td>
+      <td>1–2 周</td>
+      <td>单次 200–3000 元</td>
+    </tr>
+    <tr>
+      <td><a href="#panel">② 涂鸦/公版面板定制</a></td>
+      <td>低（不需要画板子）</td>
+      <td class="num">≈0</td>
+      <td>1–3 周</td>
+      <td>单项目 2,000–5,000 元</td>
+    </tr>
+    <tr>
+      <td><a href="#out">③ 嵌入式固件外包</a></td>
+      <td>中（要能独立写固件）</td>
+      <td class="num">≈0</td>
+      <td>2–6 周</td>
+      <td>单项目 0.5–2 万元</td>
+    </tr>
+    <tr>
+      <td><a href="#goods">④ 小批量成品</a></td>
+      <td>中（要处理供应链）</td>
+      <td class="num">1,000–5,000 元</td>
+      <td>1–3 个月</td>
+      <td>单件毛利几十到几百</td>
+    </tr>
+    <tr>
+      <td><a href="#teach">⑤ 教程与源码</a></td>
+      <td>低，但见效慢</td>
+      <td class="num">≈0</td>
+      <td>3–6 个月</td>
+      <td>长期现金流，前期接近于零</td>
+    </tr>
+    <tr>
+      <td><a href="#copy">⑥ 整套方案复制</a></td>
+      <td>高（要懂场景）</td>
+      <td class="num">1 万以上</td>
+      <td>3–6 个月</td>
+      <td>单项目 3–10 万元</td>
+    </tr>
+    <tr class="is-new">
+      <td><a href="#hire">⑦ 按月远程雇佣</a> <span class="tag-new">新</span></td>
+      <td>中（要作品集）</td>
+      <td class="num">≈0</td>
+      <td>2–4 周</td>
+      <td>6,500–13,000 元/月</td>
+    </tr>
+    <tr class="is-new">
+      <td><a href="#shop">⑧ 服务商店铺接小单</a> <span class="tag-new">新</span></td>
+      <td>低</td>
+      <td class="num">几百元（保证金）</td>
+      <td>1–2 周</td>
+      <td>单 200–4,800 元</td>
+    </tr>
+    <tr class="is-new">
+      <td><a href="#abroad">⑨ 出海接单</a> <span class="tag-new">新</span></td>
+      <td>中（要英文）</td>
+      <td class="num">≈0</td>
+      <td>1–4 周</td>
+      <td>$100–1,100/单，大单到 $6,800</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p class="meta">带「新」标记的三条是本版新增，数据来源见各自章节。</p>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">02</span><h2 id="ha">① 智能家居上门安装</h2></div>
+<p>
+  这是九条里最容易开始的：不用写代码、不用画板、不用备库存。你会装 Home Assistant、
+  会刷 ESPHome 固件，就能接单。境外市场已经把这个做成明码标价的服务。
+</p>
+
+<h3>真实价格</h3>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>服务方</th><th>报价</th><th>包含什么</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><a href="https://electrician247.london/home-assistant-london/" target="_blank" rel="noopener noreferrer">伦敦电工服务商</a></td>
+      <td>£225 起</td>
+      <td>基础搭建、自动化配置、能耗看板</td>
+    </tr>
+    <tr>
+      <td><a href="https://store.ficusonline.com/en/categories/57-home-assistant-basic-deployment-service.html" target="_blank" rel="noopener noreferrer">Ficus Online</a></td>
+      <td>$249</td>
+      <td>基础部署（含税）</td>
+    </tr>
+    <tr>
+      <td><a href="https://kituwa.com/pages/smart-home-automation" target="_blank" rel="noopener noreferrer">Kituwa</a></td>
+      <td>$149 咨询 / $399 远程起步</td>
+      <td>咨询含 15 台设备的兼容清单；远程含实施方案</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3>你要准备什么</h3>
+<ul>
+  <li>一套自己的演示环境：Home Assistant + 几个 ESPHome 设备（温湿度、继电器、人体感应），总成本几百元</li>
+  <li>会刷 ESPHome：把 ESP32 变成 HA 能自动发现的传感器或开关，这是核心竞争力</li>
+  <li>懂一点电工常识：接继电器要断电、零火线不能接反。不碰 220 V 强电，只做弱电与设备配置，风险低很多</li>
+</ul>
+
+<h3>怎么接到第一单</h3>
+<ol>
+  <li>先给自己家做一套，把前后对比拍成视频。这是唯一可信的作品集</li>
+  <li>在本地生活平台（闲鱼、小红书、本地群）以「智能家居调试」而非「智能家居安装」接单——
+      调试不涉及施工资质，定价也更灵活</li>
+  <li>第一单按半价做，条件是允许你拍过程发出来</li>
+</ol>
+
+<div class="note note--warn">
+  <span class="note__label">最容易亏的地方</span>
+  客户家里的路由器和网络往往比设备本身更难搞。做之前先确认：WiFi 覆盖到不到位、
+  2.4 GHz 是否开着（很多新路由只开 5 GHz，ESP32 连不上）。
+  这一类问题占掉的时间可能比配置本身多一倍。报价前先上门看一眼，别远程拍脑袋。
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">03</span><h2 id="panel">② 涂鸦 / 公版面板定制</h2></div>
+<p>
+  这条的妙处是：<b>不用画板子、不用写固件</b>。客户已经有硬件和数据点，
+  只需要一个能用的手机控制面板。做的是界面配置与联调，出活快、风险低。
+</p>
+
+<h3>真实价格（来自公开报价页的分项单）</h3>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>项目</th><th>报价</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>基础套餐</td><td>¥2,000 起</td><td>10 个数据点 + 3 个页面，含 1 次联调</td></tr>
+    <tr><td>加定时任务</td><td>+¥500</td><td>增项</td></tr>
+    <tr><td>加页面</td><td>+¥1,000 / 页</td><td>增项</td></tr>
+    <tr><td>智能阀门面板</td><td>¥3,700</td><td>8 个功能点分项报价</td></tr>
+    <tr><td>智能宠物门面板</td><td>¥4,750</td><td>3 页面 + 12 个数据点</td></tr>
+    <tr><td>智能开合帘面板</td><td>¥4,000</td><td>6 个模块，含日夜双滑块</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="meta">来源：<a href="https://www.yunjuiot.com.cn/pricing" target="_blank" rel="noopener noreferrer">韵居智能公开报价页</a>，2026-12 抓取。
+  这家把分项报价单也公开了，可以直接照它的结构报价。</p>
+
+<h3>为什么适合新手</h3>
+<ul>
+  <li>交付周期 10–16 个工作日，比固件项目短得多</li>
+  <li>不需要处理认证、EMC、模具这些麻烦事</li>
+  <li>客户是已经做出硬件的厂家，需求明确，改稿少</li>
+  <li>一次做熟之后，同类需求可以复用，第二单成本几乎为零</li>
+</ul>
+
+<div class="note note--warn">
+  <span class="note__label">这条的天花板</span>
+  单价低、可替代性高。做十单也不会超过一个固件项目的钱，
+  适合用来练手和攒客户，不适合当主业。真正赚钱的是把面板客户转成固件或全栈客户。
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">04</span><h2 id="out">③ 嵌入式固件外包</h2></div>
+<p>
+  客户已经有硬件（或者已经画好板），缺固件。你做的是：把传感器读起来、
+  联网传上去、加 OTA、把功耗降下来。这是 ESP32 技能最直接的变现方式。
+</p>
+
+<h3>真实价格</h3>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>类型</th><th>报价区间</th><th>周期</th><th>按什么浮动</th></tr></thead>
+  <tbody>
+    <tr><td>嵌入式固件</td><td>¥5,000 – 2 万</td><td>15–45 天</td><td>通信协议数量、低功耗要求</td></tr>
+    <tr><td>硬件开发</td><td>¥1 万 – 5 万</td><td>30–60 天</td><td>功能复杂度、结构件数量</td></tr>
+    <tr><td>云端 + App</td><td>¥1 万 – 5 万</td><td>30–60 天</td><td>设备量级、终端数量</td></tr>
+    <tr><td>全栈一站</td><td>¥3 万 – 10 万</td><td>90 天量产</td><td>整体交付，一家全包</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="meta">来源：<a href="https://www.yunjuiot.com.cn/pricing" target="_blank" rel="noopener noreferrer">韵居智能报价页</a>与
+  <a href="https://www.proginn.com/cat/hardware" target="_blank" rel="noopener noreferrer">程序员客栈硬件分类</a>，2026-12。</p>
+
+<h3>接单平台</h3>
+<ul>
+  <li><a href="https://www.proginn.com/cat/hardware" target="_blank" rel="noopener noreferrer">程序员客栈</a>——国内较正规的接单平台，有身份与合同流程</li>
+  <li><a href="https://www.manghui.com/services.html" target="_blank" rel="noopener noreferrer">芒辉在线定制</a>——软硬一体，含小批量生产评估</li>
+  <li>本地电子厂、方案公司——最实际的来源。带着一块能跑的板子去谈，比在平台上投标有效十倍</li>
+</ul>
+
+<h3>报价怎么算</h3>
+<p>
+  别按「一个月工资」报价。按人天算：<b>单价 × 人天 + 30% 风险</b>。
+  一个「温湿度采集 + MQTT 上传 + OTA」的项目，熟手 8–12 人天，
+  新手按 20 人天算才不会亏。风险那 30% 是给「客户中途改需求」和「硬件本身有问题」留的。
+</p>
+
+<div class="note note--warn">
+  <span class="note__label">外包最痛的一点</span>
+  客户提供的硬件有问题时，你会被当成「固件没写好」。接手前必须做的事：
+  先要一块样品，自己点亮、自己量电压、自己确认每个外设能通。
+  这一步花两天，能省掉后面两周的扯皮。写进合同：硬件问题导致的返工不含在报价内。
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">05</span><h2 id="goods">④ 小批量成品</h2></div>
+<p>
+  做 20–200 件，挂在自己的小店或 Tindie 上卖。这条路径的关键不是「做出产品」，
+  而是「选一个别人嫌麻烦的小东西」。
+</p>
+
+<h3>什么样的东西好卖</h3>
+<ul>
+  <li><b>解决一个具体小痛的</b>：老式水表读数、机柜温度报警、鱼缸水位、温室卷帘</li>
+  <li><b>别人不愿意做的</b>：需要焊接、需要校准、需要配外壳</li>
+  <li><b>能立刻用的</b>：刷好固件、配好 App、寄到就能用，不是「开发板 + 教程」</li>
+</ul>
+
+<h3>成本结构（估算，需按实际采购核）</h3>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>项</th><th class="num">单件成本</th><th>备注</th></tr></thead>
+  <tbody>
+    <tr><td>主控模组</td><td class="num">¥10–35</td><td>C3 便宜，S3 N16R8 贵</td></tr>
+    <tr><td>传感器</td><td class="num">¥5–40</td><td>温湿度便宜，气体/水质贵</td></tr>
+    <tr><td>PCB（10 片起）</td><td class="num">¥3–15</td><td>拼板后单片摊薄</td></tr>
+    <tr><td>外壳（3D 打印）</td><td class="num">¥8–30</td><td>打印耗时比料贵</td></tr>
+    <tr><td>电源与杂件</td><td class="num">¥5–20</td><td>别用劣质电源，退货率都在这</td></tr>
+    <tr><td><b>合计</b></td><td class="num"><b>¥31–140</b></td><td>不含人工与运费</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+  卖价通常定在成本的 3–5 倍：成本 80 元的东西卖 240–400 元是常见区间。
+  一件赚 150 元，卖 100 件是 1.5 万元——这就是这条路径的真实天花板，
+  除非能上量或者做品牌。
+</p>
+
+<div class="note note--warn">
+  <span class="note__label">三个必踩的坑</span>
+  <b>一是认证。</b>带无线发射的产品在国内销售需要 SRRC 认证，用已认证模组可以规避大部分问题，
+  自己改天线就会重新踩线。<b>二是退货。</b>成品退货率通常 3–8%，定价时要预留。
+  <b>三是固件升级。</b>卖出去 100 台，后面每次改固件都是 100 次远程支持，OTA 必须一开始就做。
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">06</span><h2 id="teach">⑤ 教程与源码</h2></div>
+<p>
+  这条我不推荐当成主要收入，但值得同时做——因为它给前四条带客户。
+</p>
+
+<h3>真实情况</h3>
+<ul>
+  <li>平台流量分成：单价极低，靠播放量，多数人一年几百到几千元</li>
+  <li>付费专栏 / 知识星球：需要先有作品集和信任，通常做满 1–2 年才有稳定收入</li>
+  <li>卖源码与方案：单价高但转化低，一个 500 人的群可能卖出 5 份</li>
+</ul>
+
+<h3>它真正的价值</h3>
+<p>
+  教程是获客渠道，不是收入来源。写一篇「我怎么用 ESP32 给鱼缸做自动补水」，
+  带来的私信询价，价值远大于那点流量分成。所以内容要写「解决了什么具体问题」，
+  不要写「ESP32 入门教程第一篇」——后者已经饱和了。
+</p>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">07</span><h2 id="copy">⑥ 整套方案复制</h2></div>
+<p>
+  给一个具体行业做一套方案，然后卖给同行的其他家。
+  这是九条里收入最高的，也最慢——你需要先懂那个行业的真实痛点。
+</p>
+
+<h3>可复制的方案类型</h3>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>场景</th><th>报价区间</th><th>周期</th><th>为什么能复制</th></tr></thead>
+  <tbody>
+    <tr><td>水产养殖监控</td><td>¥5–10 万</td><td>90 天</td><td>传感器 + 云平台 + 数据大屏，养殖场需求高度相似</td></tr>
+    <tr><td>棋牌室联网控制</td><td>¥4–8 万</td><td>75 天</td><td>扫码控制 + 门店管理后台，连锁店可批量复制</td></tr>
+    <tr><td>户外充电桩</td><td>¥6–10 万</td><td>90 天</td><td>硬件 + 固件 + 云 + 运营后台，地区运营商需求一致</td></tr>
+    <tr><td>智能开关</td><td>¥1.5–3 万</td><td>45 天</td><td>门槛最低的切入点，适合第一次做整套方案</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="meta">来源同上（韵居智能公开报价页），2026-12。</p>
+
+<h3>怎么找到第一个行业客户</h3>
+<ol>
+  <li>从你身边能接触到的小生意开始：亲戚的店、朋友的厂、本地的一个行业群</li>
+  <li>免费给他做一套，换取「可以对外说」和真实数据</li>
+  <li>把这次做成标准件：同样的硬件、同样的云、只改外壳和参数</li>
+  <li>拿着第一家的效果去找第二家——同行业的人互相认识，这是最快的传播方式</li>
+</ol>
+
+</section><section class="sect is-new-sec"><div class="sect__head"><span class="idx">08</span><h2 id="hire">⑦ 按月远程雇佣 <span class="tag-new">新</span></h2></div>
+<p>
+  前六条都是「接项目」——收入是一次性的，做完就断。这条不一样：
+  平台上有大量<b>按月雇佣</b>的需求，企业按月付固定费用，你按约定时段远程干活。
+  现金流最稳，也最适合「还没客户但技术过关」的人先活下来。
+</p>
+
+<h3>真实挂单价（程序员客栈公开主页）</h3>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>岗位</th><th>地点</th><th>经验</th><th class="num">月费</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>单片机开发教师</td><td>中山</td><td>4 年</td>
+      <td class="num">6,525 元/月</td>
+    </tr>
+    <tr>
+      <td>嵌入式工程师（ESP32-S3 音频效果器作品）</td><td>北京 · 远程</td><td>3 年</td>
+      <td class="num">13,050 元/月</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p class="meta">来源：<a href="https://www.proginn.com/cat/hardware" target="_blank" rel="noopener noreferrer">程序员客栈 · 硬件开发兼职</a>，2026-12 抓取。
+  页面上共 2,937 位可预约的兼职工程师，月费是工程师自己挂的标价。</p>
+
+<h3>为什么这条值得先做</h3>
+<ul>
+  <li><b>不用投标。</b>挂上主页就能被搜到，企业按需约，省掉找客户这一步</li>
+  <li><b>按月结算。</b>比整包项目少了验收扯皮，也不用垫资</li>
+  <li><b>可以叠加。</b>一个月费 6,500 的兼职 + 一个整包项目，收入结构立刻不同</li>
+  <li><b>履历复利。</b>做过的公司会写进你的主页，下一次报价就能抬</li>
+</ul>
+
+<h3>门槛不在技术，在「可被检索」</h3>
+<p>
+  平台按作品集给曝光。主页上只有「熟悉 ESP32、C 语言」的人几乎不会被约。
+  真正起作用的是三样：<b>带型号的具体作品</b>（"ESP32-S3 数字音频效果器"比"嵌入式开发"强十倍）、
+  <b>可预约时段的填写</b>（多数企业约晚间与周末）、<b>已完成单数</b>。
+</p>
+
+<div class="note note--warn">
+  <span class="note__label">这条的代价</span>
+  按月雇佣本质是「兼职员工」，不是自由职业者。企业会要求固定时段在线、参加周会，
+  同时在几家挂靠会撞时间。另外这是<b>税前标价</b>，平台抽成与个税要自己算，
+  到手通常明显低于标价。别拿 13,050 直接当收入预期。
+</div>
+
+</section><section class="sect is-new-sec"><div class="sect__head"><span class="idx">09</span><h2 id="shop">⑧ 服务商店铺接小单 <span class="tag-new">新</span></h2></div>
+<p>
+  和「接项目」不同：这是把自己的能力做成<b>商品 SKU</b>，买家直接下单，不用谈判。
+  单价低但转化快，适合把零碎时间填满。
+</p>
+
+<h3>真实挂单价（猪八戒服务市场）</h3>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>价格带</th><th class="num">实测挂单价</th><th>典型对应服务</th></tr></thead>
+  <tbody>
+    <tr><td>入门档</td><td class="num">¥213 / ¥220 / ¥560</td><td>原理图评审、单个模块调试、代码走查</td></tr>
+    <tr><td>主力档</td><td class="num">¥889 / ¥988 / ¥999 / ¥1,000 / ¥1,680</td><td>小功能固件、单页面板、PCB 改版</td></tr>
+    <tr><td>高价档</td><td class="num">¥3,500 / ¥3,800 / ¥3,950 / ¥4,800</td><td>完整固件、软硬一体小方案</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="meta">来源：<a href="https://www.zhubajie.com/" target="_blank" rel="noopener noreferrer">猪八戒服务市场</a>「硬件开发 / 嵌入式开发 / 单片机开发」类目，
+  2026-12 抓取。这是服务商店铺的商品标价，不是项目预算。</p>
+
+<h3>怎么切</h3>
+<ol>
+  <li><b>只做能标准化的。</b>「ESP32 固件外包」没法标价，「ESP32 + DHT22 温湿度上报，含 OTA，7 天交付 ¥1,680」可以</li>
+  <li><b>先挂三档。</b>一个引流价（¥2xx，赚评价）、一个主力价、一个高价（赚利润）。没有低价档就没有第一单</li>
+  <li><b>把交付物写死。</b>几个数据点、几个页面、改几次、多久交付，全写进商品描述，减少扯皮</li>
+  <li><b>主动找同行比价。</b>同类商品页公开可见，照它的结构写，价格放在中位偏下</li>
+</ol>
+
+<div class="note note--warn">
+  <span class="note__label">两个必须算进去的成本</span>
+  <b>平台抽成</b>：各平台费率 5%–20% 不等，且分档，需在下单页自行核实，本页不写具体数字（没实测到）。
+  <b>低价单的时间陷阱</b>：¥213 的单和 ¥3,950 的单，沟通成本几乎一样。
+  低价档只用来攒评价，接满 5–10 单就撤，否则会把时间全吃掉。
+</div>
+
+</section><section class="sect is-new-sec"><div class="sect__head"><span class="idx">10</span><h2 id="abroad">⑨ 出海接单 <span class="tag-new">新</span></h2></div>
+<p>
+  国内平台卷价格，海外平台卷数量。这条的价值不在单价高，而在<b>「随时有活可竞标」</b>——
+  不用等本地客户出现。
+</p>
+
+<h3>真实项目预算（Freelancer.com 的 ESP32 类目）</h3>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>预算档</th><th class="num">实测值</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>小额</td><td class="num">$111 / $112 / $121 / $124 / $128 / $145 / $147 / $152 / $158</td><td>单个模块调试、小改固件</td></tr>
+    <tr><td>中额</td><td class="num">$649 / $798 / $933 / $960 / $969 / $1,105</td><td>完整固件、软硬一体</td></tr>
+    <tr><td>大额</td><td class="num">$6,827</td><td>整套系统，数量很少</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="meta">来源：<a href="https://www.freelancer.com/job-search/esp32/" target="_blank" rel="noopener noreferrer">Freelancer · ESP32 项目列表</a>，
+  2026-12 抓取。这些是雇主发布时填的预算，不是成交价；实际中标价通常更低。</p>
+
+<h3>换算过来是什么水平</h3>
+<p>
+  多数项目在 <b>$100–$1,100</b>，按 7.1 汇率约合 <b>¥710–¥7,800</b>。
+  单看单价，并不比国内整包高——<b>这是这条路径最容易被误解的地方</b>。
+  它真正的好处是：
+</p>
+<ul>
+  <li><b>供给逻辑不同。</b>国内要等客户上门，海外每天有新增标可投</li>
+  <li><b>评价可积累。</b>拿到 5 星后可以逐步提价，老客户会复购</li>
+  <li><b>美元结算。</b>同样的工作量，汇率本身就是一层缓冲</li>
+</ul>
+
+<div class="note note--warn">
+  <span class="note__label">三个真实的坑</span>
+  <b>一是沟通成本。</b>英文需求描述常写得含糊，澄清一轮可能两天，而这两天不算钱。
+  <b>二是仲裁偏向买家。</b>平台托管资金，但纠纷时举证责任在卖方，交付前一定留证据（录屏、日志、验收确认）。
+  <b>三是提现损耗。</b>汇率、手续费、结汇，实际到手要打折。别按标价算利润。
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">11</span><h2>别只选一条：收入结构怎么搭</h2></div>
+<p>
+  九条路径不是单选题。真正稳定的做法是<b>三层叠加</b>：一层保底、一层赚利润、一层攒资产。
+</p>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>层</th><th>作用</th><th>选哪条</th><th>占时间</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>保底层</b></td>
+      <td>覆盖每月固定开销，不让你因为缺钱接烂单</td>
+      <td>⑦ 按月远程雇佣，或 ⑧ 服务商店铺</td>
+      <td>40–50%</td>
+    </tr>
+    <tr>
+      <td><b>利润层</b></td>
+      <td>单笔金额最大，决定年收入上限</td>
+      <td>③ 固件外包 / ⑥ 整套方案</td>
+      <td>30–40%</td>
+    </tr>
+    <tr>
+      <td><b>资产层</b></td>
+      <td>做完能重复卖，或持续带客户</td>
+      <td>④ 小批量成品 / ⑤ 教程源码</td>
+      <td>10–20%</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p>
+  只做保底层，收入有天花板且随时可被替换；只做利润层，现金流断裂时被迫降价；
+  只做资产层，前半年基本没收入。三层都有一点，才轮得到你挑客户。
+</p>
+
+<div class="note note--warn">
+  <span class="note__label">一个常见误判</span>
+  很多人以为「先做教程涨粉，粉丝会带来订单」。实际顺序常常相反：
+  <b>先有交付案例，教程才有人看</b>。没有真实项目支撑的入门教程，现在几乎分不到流量。
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">12</span><h2>选路自测：三个问题</h2></div>
+<p>不用纠结哪条「最好」，先回答三个问题，答案会直接把范围缩到一两条。</p>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>问题</th><th>你的答案</th><th>先做这条</th></tr></thead>
+  <tbody>
+    <tr>
+      <td rowspan="2"><b>1. 现在有稳定收入吗？</b></td>
+      <td>没有，需要尽快有钱进账</td>
+      <td>⑦ 按月远程雇佣 + ⑧ 服务商店铺</td>
+    </tr>
+    <tr>
+      <td>有，可以慢慢来</td>
+      <td>④ 小批量成品 + ⑤ 教程（攒资产）</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><b>2. 手上有能跑的成品吗？</b></td>
+      <td>有，能演示</td>
+      <td>③ 固件外包 + ⑥ 整套方案（直接谈钱）</td>
+    </tr>
+    <tr>
+      <td>没有，只有开发板</td>
+      <td>① 智能家居安装（一周能做出成品）</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><b>3. 能接受三个月没收入吗？</b></td>
+      <td>能</td>
+      <td>⑥ 整套方案（周期长、单价高）</td>
+    </tr>
+    <tr>
+      <td>不能</td>
+      <td>⑦⑧ 先保现金流，用业余时间做⑥</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">13</span><h2>报价与合同的五个必写条款</h2></div>
+<p>
+  前面九条路径，亏钱的原因高度集中在同一处：<b>没写清楚</b>。下面五条，无论接哪种单都要写进报价单或聊天记录里。
+</p>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>条款</th><th>怎么写</th><th>不写会怎样</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>预付款</b></td>
+      <td>签约付 30–50%，中期再付 30%，验收付尾款</td>
+      <td>做完拿不到钱，或被迫无限改</td>
+    </tr>
+    <tr>
+      <td><b>验收标准</b></td>
+      <td>可量化：几个数据点、几个页面、什么现象算通过</td>
+      <td>「不满意」可以无限循环</td>
+    </tr>
+    <tr>
+      <td><b>硬件责任</b></td>
+      <td>客户硬件问题导致的返工，另行计费</td>
+      <td>固件背锅，白干两周</td>
+    </tr>
+    <tr>
+      <td><b>知识产权</b></td>
+      <td>写清源码交不交、交到什么程度（可编译？含库？可二次开发？）</td>
+      <td>交付后客户拿走源码找别人做二期</td>
+    </tr>
+    <tr>
+      <td><b>变更计价</b></td>
+      <td>需求变更按人天另计，单价提前写明</td>
+      <td>「顺便再加个功能」变成免费加班</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note note--warn">
+  <span class="note__label">一句实话</span>
+  九条路径没有一条能靠一块开发板自动生钱。共同点是：
+  钱来自「替别人解决了他不想自己解决的麻烦」，不来自技术本身有多新。
+  技术只是门槛，能不能收到钱取决于你能不能找到那个麻烦——
+  以及能不能在被压价时，拿得出「我做过」的证据。
+</div>
+
+</section><section class="sect"><div class="sect__head"><span class="idx">14</span><h2>这页数据的边界</h2></div>
+<ul>
+  <li>所有报价都是<b>公开报价页或平台挂单价</b>，不是成交价。实际成交常低于标价，尤其第一次合作</li>
+  <li>标明「估算」的只有一处：④ 小批量的物料成本。立创商城的商品价是 JS 渲染的，抓不到，<b>没有实测数据</b></li>
+  <li>平台抽成比例<b>没有实测</b>（各平台费率页需登录或多次跳转），所以只写区间不给具体数字</li>
+  <li>价格按 2026-12 抓取，一年后要重新看</li>
+  <li><b>没有涉及</b>需要资质的事：涉及 220 V 强电施工、医疗设备、车辆改装，这些要资质与保险，不在本页范围</li>
+  <li>Kickstarter / Tindie / Upwork 的费率页与项目页在本机<b>取不到</b>（403 或 Cloudflare 拦截），所以这三家没有引用具体数字</li>
+</ul>
+
+</section></main>
+</div>
+
+<footer class="foot">
+  <span>报价据 2026-12 公开页面与平台挂单，成交价请自行核实</span>
+  <a href="index.html">返回首页</a>
+  <a href="resources.html">资源库</a>
+</footer>
+
+<script src="assets/site.js"></script>
+<script src="assets/motion.js" defer></script>
+</body>
+</html>

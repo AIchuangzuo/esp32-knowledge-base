@@ -1,0 +1,644 @@
+/* ============================================================================
+   MOTION LAYER — 动效与交互反馈层
+   ----------------------------------------------------------------------------
+   独立于 style.css：渲染器只解析 style.css，所以本文件不影响任何现有渲染
+   与验收（acceptance.py），只作用于真实浏览器。
+
+   八条动效对应（用户给定）：
+     1 流体高亮    .navdrop / .navfluid        —— 顶栏导航，水滴滑向下一个选项
+     2 卡片追光    .spot / .spot__glow         —— 指针附近一小截边缘发光
+     3 错落浮现    .mo-reveal                  —— 标题先出，条目依次跟上，80ms
+     4 原位展开    .route.is-open .route__more —— 卡片原地舒展再缩回
+     5 磁吸按钮    .mo-mag                     —— 靠近吸附、按下微缩、松手回弹
+     6 一键总览    .spec-strip.is-overview     —— 四格摊开成两列，选中全屏
+     7 透视轮      .mo-wheel                   —— 3D 旋转切换，底色跟着卡片走
+     8 玻璃停靠栏  .mo-dock                    —— 琴键式抬起，悬停放大
+
+   全部动效尊重 prefers-reduced-motion。所有值走 CSS 变量，深浅两套主题共用。
+   ========================================================================== */
+
+:root {
+  --mo-ease:    cubic-bezier(.22, 1, .36, 1);
+  --mo-spring:  cubic-bezier(.34, 1.56, .64, 1);
+  --mo-fast:    150ms;
+  --mo-mid:     260ms;
+  --mo-slow:    440ms;
+
+  --mo-signal:  #C2410C;
+  --mo-glow:    rgba(194, 65, 12, .55);
+  --mo-tint:    rgba(194, 65, 12, .10);
+  --mo-ring:    rgba(194, 65, 12, .95);
+
+  --mo-dock-bg: rgba(255, 255, 255, .66);
+  --mo-dock-br: rgba(0, 0, 0, .10);
+  --mo-dock-hi: rgba(255, 255, 255, .80);
+  --mo-dock-sh: rgba(24, 20, 16, .18);
+
+  --mo-scrim:   rgba(20, 18, 16, .55);
+}
+
+html[data-theme="dark"] {
+  --mo-signal:  #FF8A4C;
+  --mo-glow:    rgba(255, 138, 76, .60);
+  --mo-tint:    rgba(255, 138, 76, .14);
+  --mo-ring:    rgba(255, 138, 76, .95);
+
+  --mo-dock-bg: rgba(30, 33, 38, .62);
+  --mo-dock-br: rgba(255, 255, 255, .13);
+  --mo-dock-hi: rgba(255, 255, 255, .10);
+  --mo-dock-sh: rgba(0, 0, 0, .55);
+
+  --mo-scrim:   rgba(0, 0, 0, .68);
+}
+
+/* ---------------------------------------------------------------------------
+   1. 流体高亮 —— 顶栏
+   两个元素同源驱动：.navdrop 是柔和水滴底，.navfluid 是锐利前缘线。
+   位移走 transform（快），宽度走 width（慢一档），于是移动中「前缘先行、
+   尾巴拉长」；.is-travel 期间再加一点 scaleX 与 skew，读起来像液体。
+   ------------------------------------------------------------------------ */
+.topbar__nav { position: relative; }
+
+.navdrop,
+.navfluid {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: left center;
+  transition:
+    transform var(--mo-slow) var(--mo-ease),
+    width     var(--mo-mid)  var(--mo-ease),
+    opacity   var(--mo-fast) linear;
+}
+
+.navdrop {
+  top: 50%;
+  height: 30px;
+  border-radius: 999px;
+  background: radial-gradient(120% 110% at 50% 50%, var(--mo-tint), transparent 76%);
+  transform: translate(var(--dx, 0px), -50%) scaleX(var(--sx, 1));
+}
+
+.navfluid {
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg,
+      transparent 0%, var(--mo-signal) 26%, var(--mo-signal) 74%, transparent 100%);
+  transform: translate(var(--dx, 0px), 0) scaleX(var(--sx, 1));
+  filter: drop-shadow(0 0 6px var(--mo-glow));
+}
+
+.navdrop.is-on,
+.navfluid.is-on { opacity: 1; }
+
+/* 移动瞬间：横向拉伸 + 轻微斜切，制造「水被推着走」的前缘 */
+.navdrop.is-travel  { --sx: 1.26; }
+.navfluid.is-travel { --sx: 1.34; }
+.navfluid.is-travel { transform: translate(var(--dx, 0px), 0) scaleX(var(--sx, 1)) skewX(-7deg); }
+
+/* ---------------------------------------------------------------------------
+   2. 卡片追光 —— 指针附近一小截边缘发光
+   .spot__glow 由 JS 插入（避免和已有的 ::before / ::after 打架）。
+   边缘环用 ::after + mask 挖空中心，所以只有描边在高光，卡片内部不受影响。
+   ------------------------------------------------------------------------ */
+.spot { position: relative; }
+
+.spot__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle 150px at var(--mx, 50%) var(--my, 50%),
+      var(--mo-tint), transparent 64%);
+  transition: opacity var(--mo-mid) linear;
+  z-index: 0;
+}
+
+.spot:hover > .spot__glow { opacity: 1; }
+
+.spot::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(circle 96px at var(--mx, 50%) var(--my, 50%),
+      var(--mo-ring), transparent 72%);
+  -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--mo-fast) linear;
+  z-index: 2;
+}
+
+.spot:hover::after { opacity: 1; }
+
+/* ---------------------------------------------------------------------------
+   3. 错落浮现 —— 标题先出，条目依次跟上
+   类名由 JS 添加：JS 不来（或没有 IntersectionObserver）时内容正常可见，
+   不会被「初始 opacity:0」锁死。
+   ------------------------------------------------------------------------ */
+.mo-reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity   540ms var(--mo-ease) calc(var(--i, 0) * 80ms),
+    transform 540ms var(--mo-ease) calc(var(--i, 0) * 80ms);
+  /* 注意：这里不能写 will-change: transform。
+     will-change 会为 position:fixed 的后代创建包含块，
+     .spec-strip 一旦带上它，「一键总览」的全屏卡片就被锁在父盒子里
+     （实测 1021×238，而不是铺满视口）。 */
+}
+
+.mo-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------------------------------------------------------------------------
+   4. 原位展开 —— 卡片从原位置舒展开，关闭回到原位
+   grid-template-rows 0fr → 1fr 是少数能真正「从 0 高度长出来」的写法。
+   ------------------------------------------------------------------------ */
+.route { transform-origin: center top; }
+.route.is-open { z-index: 3; }
+
+.route__more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    grid-template-rows var(--mo-mid) var(--mo-ease),
+    opacity            var(--mo-mid) var(--mo-ease);
+}
+
+.route.is-open .route__more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.route__more > div { min-height: 0; }
+
+.route__peek {
+  display: block;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--mo-signal);
+  background: var(--mo-tint);
+  border-radius: 0 6px 6px 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  letter-spacing: .01em;
+}
+
+/* 展开按钮：小、方、有仪器感 */
+.route__exp {
+  margin-top: 10px;
+  padding: 3px 9px;
+  font: inherit;
+  font-size: 11.5px;
+  letter-spacing: .04em;
+  color: var(--ink-3);
+  background: transparent;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    color var(--mo-fast) linear,
+    border-color var(--mo-fast) linear,
+    background var(--mo-fast) linear;
+}
+
+.route__exp:hover {
+  color: var(--mo-signal);
+  border-color: var(--mo-signal);
+  background: var(--mo-tint);
+}
+
+.route.is-open .route__exp { color: var(--mo-signal); border-color: var(--mo-signal); }
+
+/* ---------------------------------------------------------------------------
+   5. 磁吸按钮 —— 靠近吸附、点击微缩、松手回弹
+   JS 只写 --tx / --ty / --sc，位移交给 CSS，回弹曲线用 overshoot 的 spring。
+   ------------------------------------------------------------------------ */
+.mo-mag {
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(var(--sc, 1));
+  transition:
+    transform 480ms var(--mo-spring),
+    color var(--mo-fast) linear,
+    background var(--mo-fast) linear,
+    border-color var(--mo-fast) linear;
+  will-change: transform;
+}
+
+.mo-mag.is-press {
+  --sc: .94;
+  transition-duration: 90ms;
+}
+
+/* ---------------------------------------------------------------------------
+   6. 一键总览 —— 四格摊成两列，点选铺满屏幕
+   ------------------------------------------------------------------------ */
+.spec-strip { position: relative; }
+
+.mo-ovbtn {
+  margin-left: auto;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 11.5px;
+  letter-spacing: .06em;
+  color: var(--ink-3);
+  background: transparent;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    color var(--mo-fast) linear,
+    border-color var(--mo-fast) linear,
+    background var(--mo-fast) linear;
+}
+
+.mo-ovbtn:hover,
+.spec-strip.is-overview .mo-ovbtn {
+  color: var(--mo-signal);
+  border-color: var(--mo-signal);
+  background: var(--mo-tint);
+}
+
+.spec-strip__item {
+  transition:
+    transform 520ms var(--mo-ease) calc(var(--i, 0) * 46ms),
+    box-shadow 520ms var(--mo-ease),
+    padding 520ms var(--mo-ease),
+    background 520ms var(--mo-ease);
+  cursor: default;
+}
+
+.spec-strip.is-overview .spec-strip__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.spec-strip.is-overview .spec-strip__item {
+  padding: 16px 16px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--card);
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .02);
+}
+
+.spec-strip.is-overview .spec-strip__item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(24, 20, 16, .10);
+}
+
+.spec-strip.is-overview .spec-strip__item dt { color: var(--mo-signal); }
+
+.spec-strip__item.is-pick {
+  position: fixed;
+  inset: 32px;
+  z-index: 9998;
+  margin: 0;
+  padding: 40px 44px;
+  transform: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, .40);
+  overflow: auto;
+  animation: mo-pick-in 420ms var(--mo-ease) both;
+}
+
+.spec-strip__item.is-pick dd { font-size: 32px; }
+.spec-strip__item.is-pick dd small { font-size: 15px; margin-top: 10px; }
+
+@keyframes mo-pick-in {
+  from { opacity: 0; transform: scale(.94); }
+  to   { opacity: 1; transform: none; }
+}
+
+.mo-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  background: var(--mo-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mo-mid) var(--mo-ease);
+  -webkit-backdrop-filter: blur(3px);
+          backdrop-filter: blur(3px);
+}
+
+.mo-scrim.is-on { opacity: 1; pointer-events: auto; }
+
+/* ---------------------------------------------------------------------------
+   7. 透视轮 —— 唱片式 3D 旋转，底色跟着当前卡片走
+   ------------------------------------------------------------------------ */
+/* 转台：窄、居中、无外框，读起来像一件展品而不是一条横幅 */
+.mo-wheel {
+  position: relative;
+  max-width: 460px;
+  height: 284px;
+  margin: 32px auto 12px;
+  perspective: 1000px;
+}
+
+/* 展台底座：底色中性，型号色只做很淡的顶光 */
+.mo-wheel__stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background:
+    radial-gradient(74% 60% at 50% 100%, var(--sunken), transparent 72%);
+  transition: background 760ms var(--mo-ease);
+}
+
+.mo-wheel__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background:
+    radial-gradient(78% 92% at 50% 0%,
+      color-mix(in srgb, var(--stage-c, var(--mo-signal)) 17%, transparent),
+      transparent 68%);
+  transition: background 760ms var(--mo-ease);
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .mo-wheel__stage::before {
+  background:
+    radial-gradient(78% 92% at 50% 0%,
+      color-mix(in srgb, var(--stage-c, var(--mo-signal)) 24%, transparent),
+      transparent 70%);
+}
+
+.mo-wheel__ring {
+  position: relative;
+  width: 216px;
+  height: 224px;
+  transform-style: preserve-3d;
+  transform: rotateX(-8deg) rotateY(var(--rot, 0deg));
+  transition: transform 760ms var(--mo-ease);
+}
+
+/* 指示点：让人看出这是 4 项轮播，而不是一张孤零零的卡片。
+   放在卡片下沿之外（展台地面），别压在卡片上。 */
+.mo-wheel__dots {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+  z-index: 3;
+}
+
+.mo-wheel__dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--line);
+  cursor: pointer;
+  transition:
+    background var(--mo-mid) linear,
+    transform var(--mo-mid) var(--mo-spring),
+    width var(--mo-mid) var(--mo-ease);
+}
+
+.mo-wheel__dot.is-on {
+  width: 18px;
+  border-radius: 3px;
+  background: var(--stage-c2, var(--mo-signal));
+}
+
+.mo-wheel__card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px 18px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--tone, var(--mo-signal));
+  box-shadow: 0 18px 46px rgba(24, 20, 16, .18);
+  backface-visibility: hidden;
+  cursor: pointer;
+  transform: rotateY(calc(var(--i, 0) * 90deg)) translateZ(186px);
+}
+
+.mo-wheel__k {
+  font-size: 12px;
+  color: var(--ink-3);
+  letter-spacing: .02em;
+}
+
+.mo-wheel__v {
+  font-size: 25px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.mo-wheel__s {
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.mo-wheel__hint {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: var(--ink-3);
+  opacity: .85;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   8. 玻璃停靠栏 —— 琴键式抬起，悬停放大
+   ------------------------------------------------------------------------ */
+body.mo-has-dock { padding-bottom: 96px; }
+
+.mo-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 9000;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 8px 10px;
+  transform: translateX(-50%);
+  border-radius: 16px;
+  border: 1px solid var(--mo-dock-br);
+  background: var(--mo-dock-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+          backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow:
+    0 14px 44px var(--mo-dock-sh),
+    inset 0 1px 0 var(--mo-dock-hi);
+  animation: mo-dock-in 620ms var(--mo-ease) 260ms backwards;
+  transition:
+    transform 320ms var(--mo-ease),
+    opacity 320ms var(--mo-ease);
+}
+
+/* 下滑阅读时让开正文，上滑或指针靠近再滑回来。
+   常驻会一直压住正文标题（文档页实测压住 h2 与侧栏末项）。 */
+.mo-dock.is-hidden {
+  transform: translate(-50%, calc(100% + 26px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes mo-dock-in {
+  from { opacity: 0; transform: translate(-50%, 18px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.mo-dock__item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  text-decoration: none;
+  color: var(--ink-2);
+  background: transparent;
+  border: 1px solid transparent;
+  transform-origin: center bottom;
+  transform: translateY(var(--lift, 0px)) scale(var(--sc, 1));
+  transition:
+    transform 250ms var(--mo-spring),
+    color var(--mo-fast) linear,
+    background var(--mo-fast) linear,
+    border-color var(--mo-fast) linear;
+}
+
+.mo-dock__item:hover {
+  color: var(--mo-signal);
+  background: var(--mo-tint);
+  border-color: var(--mo-signal);
+}
+
+.mo-dock__item[aria-current="page"] {
+  color: var(--mo-signal);
+  border-color: var(--line);
+}
+
+.mo-dock__glyph {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.mo-dock__tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 3px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mo-fast) linear, transform var(--mo-fast) var(--mo-ease);
+}
+
+.mo-dock__item:hover .mo-dock__tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------------------------------------------------------------------------
+   主题与窄屏适配
+   ------------------------------------------------------------------------ */
+html[data-theme="dark"] .spec-strip.is-overview .spec-strip__item,
+html[data-theme="dark"] .mo-wheel__card,
+html[data-theme="dark"] .spec-strip__item.is-pick {
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .5);
+}
+
+@media (max-width: 900px) {
+  .mo-dock { gap: 2px; padding: 6px 8px; }
+  .mo-dock__item { width: 32px; height: 32px; border-radius: 9px; }
+  .mo-dock__glyph { font-size: 12.5px; }
+  .mo-wheel { height: 236px; }
+  .mo-wheel__ring { width: 190px; height: 200px; }
+  .mo-wheel__card { transform: rotateY(calc(var(--i, 0) * 90deg)) translateZ(158px); }
+}
+
+@media (max-width: 640px) {
+  .mo-dock { display: none; }
+  body.mo-has-dock { padding-bottom: 0; }
+  .spec-strip.is-overview .spec-strip__grid { grid-template-columns: 1fr; }
+  .spec-strip__item.is-pick { inset: 12px; padding: 24px 20px; }
+  .spec-strip__item.is-pick dd { font-size: 26px; }
+  .mo-wheel { height: 210px; }
+  .mo-wheel__ring { width: 164px; height: 178px; }
+  .mo-wheel__card { transform: rotateY(calc(var(--i, 0) * 90deg)) translateZ(118px); }
+  .mo-wheel__v { font-size: 20px; }
+}
+
+@media print {
+  .mo-dock,
+  .navdrop,
+  .navfluid,
+  .spot__glow,
+  .mo-wheel,
+  .mo-ovbtn,
+  .mo-scrim { display: none !important; }
+  .mo-reveal { opacity: 1 !important; transform: none !important; }
+}
+
+/* 尊重系统「减少动态效果」：位移与延迟全部取消，内容直接到位 */
+@media (prefers-reduced-motion: reduce) {
+  .mo-reveal,
+  .mo-reveal.is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .navdrop,
+  .navfluid,
+  .mo-mag,
+  .route__more,
+  .spec-strip__item,
+  .mo-wheel__ring,
+  .mo-wheel__stage,
+  .mo-dock__item,
+  .spot__glow,
+  .spot::after,
+  .mo-scrim {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+
+  .mo-mag,
+  .mo-dock__item { transform: none !important; }
+}
